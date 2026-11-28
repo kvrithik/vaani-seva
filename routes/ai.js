@@ -12,8 +12,16 @@ const router = express.Router();
 
 const GEMINI_MODEL = 'gemini-2.0-flash';
 
+function getGeminiKey() {
+  const key = (process.env.GEMINI_API_KEY || '').trim();
+  if (!key || key === 'PASTE_YOUR_KEY_HERE' || key === 'your_gemini_api_key_here') {
+    return null;
+  }
+  return key;
+}
+
 function geminiUrl() {
-  const key = process.env.GEMINI_API_KEY;
+  const key = getGeminiKey();
   if (!key) return null;
   return `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${key}`;
 }
@@ -60,6 +68,14 @@ router.post('/intent', async (req, res) => {
     const query = String(req.body.query || '').slice(0, 300);
     const lang = String(req.body.lang || 'en');
     if (!query) return res.status(400).json({ error: 'query required' });
+
+    if (!getGeminiKey()) {
+      return res.status(200).json({
+        serviceId: null,
+        keyMissing: true,
+        message: 'GEMINI_API_KEY not set'
+      });
+    }
 
     const data = loadChecklists();
     const serviceList = data.services.map(s => ({
@@ -114,6 +130,14 @@ router.post('/ask', async (req, res) => {
     const question = String(req.body.question || '').slice(0, 400);
     const lang = String(req.body.lang || 'en');
     if (!question) return res.status(400).json({ error: 'question required' });
+
+    if (!getGeminiKey()) {
+      return res.status(200).json({
+        answer: '',
+        keyMissing: true,
+        message: 'GEMINI_API_KEY not set'
+      });
+    }
 
     const data = loadChecklists();
     const service = serviceId ? data.services.find(s => s.id === serviceId) : null;

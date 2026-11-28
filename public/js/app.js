@@ -582,7 +582,7 @@
   function renderQuickShortcuts() {
     if (!state.servicesData || !state.servicesData.services) return;
     const lang = state.activeLang === 'mixed' ? 'en' : state.activeLang;
-    const popularIds = ['aadhaar-address', 'pan-new', 'ration-card-update', 'voter-epic'];
+    const popularIds = ['aadhaar-address', 'pan-new', 'ration-new', 'voter-id'];
     const popularServices = state.servicesData.services.filter(s => popularIds.includes(s.id));
 
     el.quickShortcutsRow.innerHTML = '';
@@ -864,6 +864,7 @@
     }
 
     let answer = '';
+    let keyMissing = false;
     try {
       const aiRes = await fetch('/api/ai/ask', {
         method: 'POST',
@@ -873,28 +874,41 @@
       if (aiRes.ok) {
         const aiData = await aiRes.json();
         answer = aiData.answer || '';
+        keyMissing = Boolean(aiData.keyMissing);
       }
     } catch (e) {
       console.warn('AI ask failed:', e.message);
     }
 
-    // Fallback: use old keyword logic if AI unavailable or empty
+    // Fallback: use offline checklist matching if AI key is not set or unavailable
     if (!answer) {
       answer = legacyAnswerQuestion(userQuestion, lang);
     }
 
     if (!answer) {
-      answer = {
-        kn: 'ಕ್ಷಮಿಸಿ, ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರ ಸಿಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
-        ta: 'மன்னிக்கவும், பதில் கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.',
-        hi: 'क्षमा करें, उत्तर नहीं मिला। कृपया फिर से पूछें।',
-        en: 'Sorry, could not find an answer. Please try again.'
-      }[lang] || 'Sorry, could not find an answer.';
+      if (keyMissing) {
+        answer = {
+          kn: 'AI ಕೀ (GEMINI_API_KEY) ಸೆಟ್ ಮಾಡಿಲ್ಲ. ದಯವಿಟ್ಟು ಶುಲ್ಕ, ವಿಳಾಸ, ಗುರುತು ಅಥವಾ ಸಮಯದ ಬಗ್ಗೆ ಕೇಳಿ.',
+          ta: 'AI விசை (GEMINI_API_KEY) அமைக்கப்படவில்லை. கட்டணம், முகவரி, அடையாளம் அல்லது நேரம் பற்றி கேளுங்கள்.',
+          hi: 'AI कुंजी (GEMINI_API_KEY) सेट नहीं है। कृपया शुल्क, पता, पहचान या समय के बारे में पूछें।',
+          en: 'AI key not set (GEMINI_API_KEY). Try asking about fees, where to apply, identity proof, address proof, or processing time.'
+        }[lang] || 'AI key not set (GEMINI_API_KEY).';
+      } else {
+        answer = {
+          kn: 'ಕ್ಷಮಿಸಿ, ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರ ಸಿಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+          ta: 'மன்னிக்கவும், பதில் கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.',
+          hi: 'क्षमा करें, उत्तर नहीं मिला। कृपया फिर से पूछें।',
+          en: 'Sorry, could not find an answer. Please try again.'
+        }[lang] || 'Sorry, could not find an answer.';
+      }
     }
 
     // Display
     if (el.modalQuestionAnswer) {
-      el.modalQuestionAnswer.innerHTML = `<strong>💡</strong> <span class="fs-6">${answer}</span>`;
+      const keyNote = keyMissing
+        ? '<div class="text-muted small mt-1"><i class="bi bi-info-circle me-1"></i>Offline checklist mode (GEMINI_API_KEY not set)</div>'
+        : '';
+      el.modalQuestionAnswer.innerHTML = `<strong>💡</strong> <span class="fs-6">${answer}</span>${keyNote}`;
       el.modalQuestionAnswer.classList.remove('d-none');
     }
     speakText(answer, lang);

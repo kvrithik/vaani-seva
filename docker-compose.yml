@@ -7,6 +7,8 @@ services:
       - "3000:3000"
     environment:
       - PORT=3000
-      - JWT_SECRET=dev-secret-key-vaani-seva
+      - JWT_SECRET=${JWT_SECRET:-dev-secret-key-vaani-seva}
       # Defaults to local fallback JSON storage if MongoDB is not provided
-      - MONGODB_URI=mongodb://127.0.0.1:27017/vaani_seva
+      - MONGODB_URI=${MONGODB_URI:-mongodb://127.0.0.1:27017/vaani_seva}
+      # Optional: AI features use offline fallback when GEMINI_API_KEY is not set
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
