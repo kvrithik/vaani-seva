@@ -412,27 +412,26 @@
 
     const lang = state.activeLang === 'mixed' ? 'hi' : state.activeLang;
 
-    // 1. Try AI intent detection first
-    let matchedService = null;
-    try {
-      const aiRes = await fetch('/api/ai/intent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query, lang: state.activeLang })
-      });
-      if (aiRes.ok) {
-        const aiData = await aiRes.json();
-        if (aiData.serviceId && state.servicesData) {
-          matchedService = state.servicesData.services.find(s => s.id === aiData.serviceId) || null;
-        }
-      }
-    } catch (e) {
-      console.warn('AI intent failed, falling back to keyword match:', e.message);
-    }
+    // 1. Fast built-in local phonetic & multilingual matcher first (instant, works without API key)
+    let matchedService = findMatchingService(query);
 
-    // 2. Fallback to keyword matching if AI unavailable
+    // 2. Fallback to AI intent detection for unusual or free-form phrasing
     if (!matchedService) {
-      matchedService = findMatchingService(query);
+      try {
+        const aiRes = await fetch('/api/ai/intent', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, lang: state.activeLang })
+        });
+        if (aiRes.ok) {
+          const aiData = await aiRes.json();
+          if (aiData.serviceId && state.servicesData) {
+            matchedService = state.servicesData.services.find(s => s.id === aiData.serviceId) || null;
+          }
+        }
+      } catch (e) {
+        console.warn('AI intent failed:', e.message);
+      }
     }
 
     if (matchedService) {

@@ -27,11 +27,73 @@ function escapeXml(value) {
     .replace(/'/g, '&apos;');
 }
 
+function getGeminiKey() {
+  const key = (process.env.GEMINI_API_KEY || '').trim();
+  if (!key || key === 'PASTE_YOUR_KEY_HERE' || key === 'your_gemini_api_key_here') {
+    return null;
+  }
+  return key;
+}
+
+async function tryGeminiTts(text) {
+  const key = getGeminiKey();
+  if (!key) return null;
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent?key=${key}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{
+        parts: [{
+          text,
+          speech_metadata: {
+            style: 'Warm, clear, unhurried, helpful tone for rural citizens.'
+          }
+        }]
+      }],
+      generationConfig: {
+        responseModalities: ['AUDIO'],
+        speechConfig: {
+          voiceConfig: {
+            prebuiltVoiceConfig: {
+              voiceName: 'Kore'
+            }
+          }
+        }
+      }
+    })
+  });
+
+  if (!res.ok) return null;
+  const data = await res.json().catch(() => null);
+  const inlineData = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+  if (!inlineData || !inlineData.data) return null;
+
+  return {
+    mimeType: inlineData.mimeType || 'audio/wav',
+    buffer: Buffer.from(inlineData.data, 'base64')
+  };
+}
+
 router.post('/', limiter, async (req, res) => {
   const lang = Object.prototype.hasOwnProperty.call(VOICES, req.body.lang) ? req.body.lang : 'en';
   const text = String(req.body.text || '').replace(/\s+/g, ' ').trim().slice(0, 1500);
   if (!text) return res.status(400).json({ code: 'missing', error: 'Nothing to read.' });
 
+  // 1. Try Gemini 3.8 Flash-Lite TTS (Kore voice) when GEMINI_API_KEY is configured
+  try {
+    const geminiAudio = await tryGeminiTts(text);
+    if (geminiAudio) {
+      res.setHeader('Content-Type', geminiAudio.mimeType);
+      res.setHeader('Cache-Control', 'no-store');
+      return res.send(geminiAudio.buffer);
+    }
+  } catch (err) {
+    // Fall through to Edge TTS / browser speechSynthesis
+  }
+
+  // 2. Fallback to Edge TTS (no API key required)
   try {
     const { MsEdgeTTS, OUTPUT_FORMAT } = await import('msedge-tts');
     const tts = new MsEdgeTTS();
