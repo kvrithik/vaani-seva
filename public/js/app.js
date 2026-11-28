@@ -18,6 +18,8 @@
     recognition: null
   };
 
+
+
   // Language display mapping & SpeechRecognition locales
   const LANG_CONFIG = {
     mixed: { label: 'Mixed / Everyday', code: 'hi-IN', voiceLang: 'mixed', fallbackSpeech: 'hi-IN' },
@@ -27,83 +29,90 @@
     en: { label: 'English', code: 'en-IN', voiceLang: 'en', fallbackSpeech: 'en-IN' }
   };
 
+
+
   // DOM Elements
   const el = {
-    authSection: document.getElementById('authSection'),
-    appSection: document.getElementById('appSection'),
-    authForm: document.getElementById('authForm'),
-    authAlert: document.getElementById('authAlert'),
-    authTitle: document.getElementById('authTitle'),
-    tabLogin: document.getElementById('tabLogin'),
-    tabSignup: document.getElementById('tabSignup'),
-    groupName: document.getElementById('groupName'),
-    groupSignupLang: document.getElementById('groupSignupLang'),
-    inputName: document.getElementById('inputName'),
-    inputAccount: document.getElementById('inputAccount'),
-    inputPassword: document.getElementById('inputPassword'),
-    selectSignupLang: document.getElementById('selectSignupLang'),
-    btnAuthSubmit: document.getElementById('btnAuthSubmit'),
+  // Auth & Setup
+  authSection: document.getElementById('authSection'),
+  appSection: document.getElementById('appSection'),
+  authForm: document.getElementById('authForm'),
+  authAlert: document.getElementById('authAlert'),
+  authTitle: document.getElementById('authTitle'),
+  tabLogin: document.getElementById('tabLogin'),
+  tabSignup: document.getElementById('tabSignup'),
+  groupName: document.getElementById('groupName'),
+  groupSignupLang: document.getElementById('groupSignupLang'),
+  inputName: document.getElementById('inputName'),
+  inputAccount: document.getElementById('inputAccount'),
+  inputPassword: document.getElementById('inputPassword'),
+  selectSignupLang: document.getElementById('selectSignupLang'),
+  btnAuthSubmit: document.getElementById('btnAuthSubmit'),
 
-    btnReadWelcome: document.getElementById('btnReadWelcome'),
-    lblHearGuide: document.getElementById('lblHearGuide'),
-    bottomNav: document.getElementById('bottomNav'),
-    navItems: document.querySelectorAll('.bottom-nav-item'),
-    views: document.querySelectorAll('.app-view'),
+  // Home UI
+  btnReadWelcome: document.getElementById('btnReadWelcome'),
+  lblHearGuide: document.getElementById('lblHearGuide'),
+  bottomNav: document.getElementById('bottomNav'),
+  navItems: document.querySelectorAll('.bottom-nav-item'),
+  views: document.querySelectorAll('.app-view'),
+  langPills: document.querySelectorAll('.lang-pill'),
+  lblActiveLang: document.getElementById('lblActiveLang'),
+  voiceStatusBadge: document.getElementById('voiceStatusBadge'),
+  voicePromptHelp: document.getElementById('voicePromptHelp'),
+  btnMainMic: document.getElementById('btnMainMic'),
+  micIcon: document.getElementById('micIcon'),
+  transcriptBox: document.getElementById('transcriptBox'),
+  transcriptText: document.getElementById('transcriptText'),
+  retryPrompt: document.getElementById('retryPrompt'),
+  btnRetrySpeak: document.getElementById('btnRetrySpeak'),
+  btnReadPrompt: document.getElementById('btnReadPrompt'),
+  btnStopAudio: document.getElementById('btnStopAudio'),
+  quickShortcutsRow: document.getElementById('quickShortcutsRow'),
+  linkViewAllServices: document.getElementById('linkViewAllServices'),
 
-    // Home View
-    langPills: document.querySelectorAll('.lang-pill'),
-    lblActiveLang: document.getElementById('lblActiveLang'),
-    voiceStatusBadge: document.getElementById('voiceStatusBadge'),
-    voicePromptHelp: document.getElementById('voicePromptHelp'),
-    btnMainMic: document.getElementById('btnMainMic'),
-    micIcon: document.getElementById('micIcon'),
-    transcriptBox: document.getElementById('transcriptBox'),
-    transcriptText: document.getElementById('transcriptText'),
-    retryPrompt: document.getElementById('retryPrompt'),
-    btnRetrySpeak: document.getElementById('btnRetrySpeak'),
-    btnReadPrompt: document.getElementById('btnReadPrompt'),
-    btnStopAudio: document.getElementById('btnStopAudio'),
-    quickShortcutsRow: document.getElementById('quickShortcutsRow'),
-    linkViewAllServices: document.getElementById('linkViewAllServices'),
+  // Services UI
+  searchServiceInput: document.getElementById('searchServiceInput'),
+  btnMiniMic: document.getElementById('btnMiniMic'),
+  catFilters: document.querySelectorAll('.cat-filter'),
+  servicesGrid: document.getElementById('servicesGrid'),
 
-    // Services View
-    searchServiceInput: document.getElementById('searchServiceInput'),
-    btnMiniMic: document.getElementById('btnMiniMic'),
-    catFilters: document.querySelectorAll('.cat-filter'),
-    servicesGrid: document.getElementById('servicesGrid'),
+  // Profile UI
+  profileAvatar: document.getElementById('profileAvatar'),
+  profileName: document.getElementById('profileName'),
+  profileAccount: document.getElementById('profileAccount'),
+  profileLangSelect: document.getElementById('profileLangSelect'),
+  historyList: document.getElementById('historyList'),
+  historyCountBadge: document.getElementById('historyCountBadge'),
+  btnLogout: document.getElementById('btnLogout'),
 
-    // Profile View
-    profileAvatar: document.getElementById('profileAvatar'),
-    profileName: document.getElementById('profileName'),
-    profileAccount: document.getElementById('profileAccount'),
-    profileLangSelect: document.getElementById('profileLangSelect'),
-    historyList: document.getElementById('historyList'),
-    historyCountBadge: document.getElementById('historyCountBadge'),
-    btnLogout: document.getElementById('btnLogout'),
+  // Modal
+  serviceDetailModal: new bootstrap.Modal(document.getElementById('serviceDetailModal')),
+  modalCategoryBadge: document.getElementById('modalCategoryBadge'),
+  serviceModalTitle: document.getElementById('serviceModalTitle'),
+  modalServiceSummary: document.getElementById('modalServiceSummary'),
+  btnModalReadAloud: document.getElementById('btnModalReadAloud'),
+  btnModalStopAudio: document.getElementById('btnModalStopAudio'),
+  btnModalAskQuestion: document.getElementById('btnModalAskQuestion'),
+  modalQuestionBox: document.getElementById('modalQuestionBox'),
+  btnCloseQuestionBox: document.getElementById('btnCloseQuestionBox'),
+  modalQuestionInput: document.getElementById('modalQuestionInput'),
+  btnModalQuestionMic: document.getElementById('btnModalQuestionMic'),
+  btnModalQuestionSubmit: document.getElementById('btnModalQuestionSubmit'),
+  modalQuestionAnswer: document.getElementById('modalQuestionAnswer'),
+  modalEligibilityList: document.getElementById('modalEligibilityList'),
+  modalPoiList: document.getElementById('modalPoiList'),
+  modalPoaList: document.getElementById('modalPoaList'),
+  modalDobList: document.getElementById('modalDobList'),
+  modalRulesContainer: document.getElementById('modalRulesContainer'),
+  modalRulesList: document.getElementById('modalRulesList'),
+  modalSourceMeta: document.getElementById('modalSourceMeta'),
+  modalSourceLinks: document.getElementById('modalSourceLinks')
+};
 
-    // Modal
-    serviceDetailModal: new bootstrap.Modal(document.getElementById('serviceDetailModal')),
-    modalCategoryBadge: document.getElementById('modalCategoryBadge'),
-    serviceModalTitle: document.getElementById('serviceModalTitle'),
-    modalServiceSummary: document.getElementById('modalServiceSummary'),
-    btnModalReadAloud: document.getElementById('btnModalReadAloud'),
-    btnModalStopAudio: document.getElementById('btnModalStopAudio'),
-    btnModalAskQuestion: document.getElementById('btnModalAskQuestion'),
-    modalQuestionBox: document.getElementById('modalQuestionBox'),
-    btnCloseQuestionBox: document.getElementById('btnCloseQuestionBox'),
-    modalQuestionInput: document.getElementById('modalQuestionInput'),
-    btnModalQuestionMic: document.getElementById('btnModalQuestionMic'),
-    btnModalQuestionSubmit: document.getElementById('btnModalQuestionSubmit'),
-    modalQuestionAnswer: document.getElementById('modalQuestionAnswer'),
-    modalEligibilityList: document.getElementById('modalEligibilityList'),
-    modalPoiList: document.getElementById('modalPoiList'),
-    modalPoaList: document.getElementById('modalPoaList'),
-    modalDobList: document.getElementById('modalDobList'),
-    modalRulesContainer: document.getElementById('modalRulesContainer'),
-    modalRulesList: document.getElementById('modalRulesList'),
-    modalSourceMeta: document.getElementById('modalSourceMeta'),
-    modalSourceLinks: document.getElementById('modalSourceLinks')
-  };
+  // Initialize Bootstrap modal and ensure audio stops on hide
+  el.serviceDetailModal._element.addEventListener('hide.bs.modal', () => {
+    stopCurrentAudio();
+  });
 
   // API Client with Auth Header
   async function api(path, options = {}) {
@@ -167,9 +176,13 @@
           stopCurrentAudio();
           updateVoiceStatus('ready', 'Tap Mic & Ask');
         };
+
+
         audio.onerror = () => {
           fallbackSpeechSynthesis(text, currentLang);
         };
+
+
         await audio.play();
         return;
       }
@@ -209,10 +222,14 @@
       stopCurrentAudio();
       updateVoiceStatus('ready', 'Tap Mic & Ask');
     };
+
+
     utterance.onerror = () => {
       stopCurrentAudio();
       updateVoiceStatus('ready', 'Tap Mic & Ask');
     };
+
+
 
     window.speechSynthesis.speak(utterance);
   }
@@ -239,6 +256,8 @@
       stopCurrentAudio();
     };
 
+
+
     recognition.onresult = (event) => {
       let interim = '';
       let final = '';
@@ -260,6 +279,8 @@
       }
     };
 
+
+
     recognition.onerror = (event) => {
       console.warn('Speech error:', event.error);
       state.isListening = false;
@@ -271,6 +292,8 @@
       }
     };
 
+
+
     recognition.onend = () => {
       state.isListening = false;
       el.btnMainMic.classList.remove('listening');
@@ -279,6 +302,8 @@
         updateVoiceStatus('ready', 'Tap Mic & Ask');
       }
     };
+
+
 
     return recognition;
   }
@@ -320,6 +345,8 @@
           onResultCallback(final.trim());
         }
       };
+
+
     } else {
       // Default handler
       state.recognition.onresult = (event) => {
@@ -342,6 +369,8 @@
           handleVoiceQuery(final.trim());
         }
       };
+
+
     }
 
     el.transcriptText.textContent = 'Listening... Speak now.';
@@ -439,8 +468,8 @@
       if (inc) return inc;
     }
 
-    // Caste Certificate / Jaati
-    if (raw.includes('caste') || raw.includes('jaati') || raw.includes('jati') || raw.includes('சாதி') || raw.includes('ಜಾತಿ') || raw.includes('जाति')) {
+    // Caste Certificate / Jaati / சாதி / ஜாஸ்தி (common speech recognition artifact for jaathi)
+    if (raw.includes('caste') || raw.includes('jaati') || raw.includes('jati') || raw.includes('jaathi') || raw.includes('சாதி') || raw.includes('ஜாஸ்தி') || raw.includes('சான்றிதழ்') || raw.includes('ಜಾತಿ') || raw.includes('जाति') || raw.includes('community')) {
       const cst = state.servicesData.services.find(s => s.id === 'caste-certificate');
       if (cst) return cst;
     }
@@ -695,14 +724,28 @@
 
     // Sources Transparency
     el.modalSourceLinks.innerHTML = '';
-    if (service.sources) {
-      el.modalSourceMeta.textContent = `Official Checklist Verified On: ${state.servicesData.verifiedOn || 'Recent'}`;
-      const portalUrl = service.sources.portalUrl || service.sources.officialUrl || '#';
-      el.modalSourceLinks.innerHTML = `
-        <a href="${portalUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary rounded-pill">
-          <i class="bi bi-box-arrow-up-right me-1"></i> Visit Official Government Portal
-        </a>
-      `;
+    const srcObj = service.source || service.sources;
+    if (srcObj) {
+      el.modalSourceMeta.textContent = `Official Checklist Verified On: ${srcObj.verifiedOn || state.servicesData.verifiedOn || 'Recent'}`;
+      if (Array.isArray(srcObj.links) && srcObj.links.length > 0) {
+        srcObj.links.forEach(lnk => {
+          const lbl = (lnk.label && (lnk.label[lang] || lnk.label.en)) || 'Official Portal';
+          const a = document.createElement('a');
+          a.href = lnk.url || '#';
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.className = 'btn btn-sm btn-outline-secondary rounded-pill me-1 mb-1';
+          a.innerHTML = `<i class="bi bi-box-arrow-up-right me-1"></i> ${lbl}`;
+          el.modalSourceLinks.appendChild(a);
+        });
+      } else {
+        const portalUrl = srcObj.portalUrl || srcObj.officialUrl || '#';
+        el.modalSourceLinks.innerHTML = `
+          <a href="${portalUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary rounded-pill">
+            <i class="bi bi-box-arrow-up-right me-1"></i> Visit Official Government Portal
+          </a>
+        `;
+      }
     }
 
     // Reset question box
