@@ -633,6 +633,9 @@
 
   // --- SERVICE DETAIL MODAL ---
   function openServiceDetail(service, actionType = 'view') {
+    // Stop any existing speech before opening/switching document modal
+    stopCurrentAudio();
+
     state.activeService = service;
     const lang = state.activeLang === 'mixed' ? 'en' : state.activeLang;
 
@@ -802,65 +805,77 @@
 
     let answer = "";
 
-    // 1. Where / How to apply / portal
-    if (q.includes('where') || q.includes('how to apply') || q.includes('portal') || q.includes('website') || q.includes('kahan') || q.includes('yelli') || q.includes('enge') || q.includes('apply')) {
+    // 1. Where / How to apply / portal / center
+    if (q.includes('where') || q.includes('how to apply') || q.includes('portal') || q.includes('website') || q.includes('kahan') || q.includes('kidhar') || q.includes('yelli') || q.includes('enge') || q.includes('apply') || q.includes('center') || q.includes('centre') || q.includes('office') || q.includes('kendr') || q.includes('ಕೇಂದ್ರ') || q.includes('மையம்')) {
       if (lang === 'hi') {
-        answer = `${title} के लिए आप नज़दीकी सीएससी जन सेवा केंद्र या आधिकारिक सरकारी पोर्टल पर आवेदन कर सकते हैं।`;
+        answer = `${title} के लिए आप नज़दीकी सीएससी जन सेवा केंद्र, ब्लॉक तहसील कार्यालय, या आधिकारिक पोर्टल पर आवेदन कर सकते हैं।`;
       } else if (lang === 'kn') {
-        answer = `${title} ಗಾಗಿ ನಿಮ್ಮ ಹತ್ತಿರದ ಗ್ರಾಮ ಒನ್ / ಸೇವಾ ಸಿಂಧು ಕೇಂದ್ರ ಅಥವಾ ಅಧಿಕೃತ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಅರ್ಜಿ ಸಲ್ಲಿಸಬಹುದು.`;
+        answer = `${title} ಗಾಗಿ ನಿಮ್ಮ ಹತ್ತಿರದ ಗ್ರಾಮ ಒನ್, ಬೆಂಗಳೂರು ಒನ್, ಸೇವಾ ಸಿಂಧು ಕೇಂದ್ರ ಅಥವಾ ನಾಡಕಚೇರಿಯಲ್ಲಿ ಅರ್ಜಿ ಸಲ್ಲಿಸಬಹುದು.`;
       } else if (lang === 'ta') {
-        answer = `${title} விண்ணப்பிக்க உங்கள் அருகிலுள்ள இ-சேவை மையம் அல்லது அதிகாரப்பூர்வ போர்ட்டலைப் பயன்படுத்தவும்.`;
+        answer = `${title} விண்ணப்பிக்க உங்கள் அருகிலுள்ள இ-சேவை மையம் அல்லது தாலுகா அலுவலகத்தைப் பயன்படுத்தவும்.`;
       } else {
-        answer = `You can apply for ${title} at your nearest CSC/Seva Kendra or on the official government portal.`;
+        answer = `You can apply for ${title} at your nearest CSC/Seva Kendra, Taluk office, or on the official government portal.`;
       }
     }
-    // 2. Address proof
-    else if (q.includes('address') || q.includes('poa') || q.includes('pata') || q.includes('vilasa') || q.includes('mugavari') || q.includes('electric') || q.includes('bill') || q.includes('rent')) {
+    // 2. Address proof / Electricity / Rent / House
+    else if (q.includes('address') || q.includes('poa') || q.includes('pata') || q.includes('vilasa') || q.includes('mugavari') || q.includes('electric') || q.includes('bijli') || q.includes('current') || q.includes('bill') || q.includes('rent') || q.includes('kiraya') || q.includes('house') || q.includes('ghar') || q.includes('mane') || q.includes('veedu') || q.includes('gas')) {
       const topPoa = poa[0] || (poa.length ? poa.join(', ') : 'बिजली बिल या राशन कार्ड');
       if (lang === 'hi') {
-        answer = `${title} में पते के प्रमाण के लिए: ${topPoa} मान्य है।`;
+        answer = `${title} में पते के प्रमाण के लिए: ${topPoa} मान्य है। बिजली बिल, राशन कार्ड या वोटर कार्ड ले जा सकते हैं।`;
       } else if (lang === 'kn') {
-        answer = `${title} ಗೆ ವಿಳಾಸದ ಪುರಾವೆಯಾಗಿ: ${topPoa} ಸಲ್ಲಿಸಬಹುದು.`;
+        answer = `${title} ಗೆ ವಿಳಾಸದ ಪುರಾವೆಯಾಗಿ: ${topPoa} ಸಲ್ಲಿಸಬಹುದು. ವಿದ್ಯುತ್ ಬಿಲ್ ಅಥವಾ ಪಡಿತರ ಚೀಟಿ ಮಾನ್ಯವಾಗಿದೆ.`;
       } else if (lang === 'ta') {
-        answer = `${title} முகவரிச் சான்றாக: ${topPoa} ஏற்றுக்கொள்ளப்படும்.`;
+        answer = `${title} முகவரிச் சான்றாக: ${topPoa} ஏற்றுக்கொள்ளப்படும். மின்சார பில் அல்லது ரேஷன் அட்டை போதுமானது.`;
       } else {
-        answer = `For address proof for ${title}, accepted document is: ${topPoa}.`;
+        answer = `For address proof for ${title}, accepted document is: ${topPoa}. Electricity bill, ration card, or voter card is valid.`;
       }
     }
-    // 3. Identity proof
-    else if (q.includes('identity') || q.includes('poi') || q.includes('pehechan') || q.includes('gurutu') || q.includes('adayaalam') || q.includes('photo') || q.includes('card')) {
+    // 3. Identity proof / Photo / Name / Card / Aadhaar
+    else if (q.includes('identity') || q.includes('poi') || q.includes('pehechan') || q.includes('gurutu') || q.includes('adayaalam') || q.includes('photo') || q.includes('card') || q.includes('aadhaar') || q.includes('aadhar') || q.includes('voter') || q.includes('pan')) {
       const topPoi = poi[0] || (poi.length ? poi.join(', ') : 'आधार या वोटर कार्ड');
       if (lang === 'hi') {
-        answer = `${title} में पहचान के प्रमाण के लिए: ${topPoi} मान्य है।`;
+        answer = `${title} में पहचान के प्रमाण के लिए: ${topPoi} मान्य है। मूल कार्ड और दो पासपोर्ट फोटो साथ रखें।`;
       } else if (lang === 'kn') {
-        answer = `${title} ಗೆ ಗುರುತಿನ ಪುರಾವೆಯಾಗಿ: ${topPoi} ಸಲ್ಲಿಸಬಹುದು.`;
+        answer = `${title} ಗೆ ಗುರುತಿನ ಪುರಾವೆಯಾಗಿ: ${topPoi} ಸಲ್ಲಿಸಬಹುದು. ಮೂಲ ದಾಖಲೆ ಮತ್ತು 2 ಪಾಸ್‌ಪೋರ್ಟ್ ಸೈಜ್ ಫೋಟೋ ತೆಗೆದುಕೊಂಡು ಹೋಗಿ.`;
       } else if (lang === 'ta') {
-        answer = `${title} அடையாளச் சான்றாக: ${topPoi} ஏற்றுக்கொள்ளப்படும்.`;
+        answer = `${title} அடையாளச் சான்றாக: ${topPoi} ஏற்றுக்கொள்ளப்படும். அசல் அட்டை மற்றும் 2 பாஸ்போர்ட் புகைப்படங்களை கொண்டு செல்லவும்.`;
       } else {
-        answer = `For identity proof for ${title}, accepted document is: ${topPoi}.`;
+        answer = `For identity proof for ${title}, accepted document is: ${topPoi}. Carry the original card and 2 passport photos.`;
       }
     }
-    // 4. Fee / Cost
-    else if (q.includes('fee') || q.includes('money') || q.includes('cost') || q.includes('paisa') || q.includes('shulka') || q.includes('katnam') || q.includes('charge')) {
+    // 4. Fee / Money / Cost / Charges
+    else if (q.includes('fee') || q.includes('money') || q.includes('cost') || q.includes('paisa') || q.includes('shulka') || q.includes('katnam') || q.includes('charge') || q.includes('kitna') || q.includes('eshtu') || q.includes('evvalavu')) {
       if (lang === 'hi') {
-        answer = `वाणी सेवा पूरी तरह मुफ़्त मार्गदर्शक है। सरकारी केंद्र में केवल आधिकारिक सरकारी रसीद शुल्क ही दें।`;
+        answer = `वाणी सेवा पूरी तरह मुफ़्त है। सरकारी केंद्र में केवल ₹25 से ₹50 की आधिकारिक सरकारी रसीद शुल्क ही लगती है, दलालों को पैसे न दें।`;
       } else if (lang === 'kn') {
-        answer = `ವಾಣಿ ಸೇವೆ ಸಂಪೂರ್ಣ ಉಚಿತ ಮಾರ್ಗದರ್ಶಿ. ಸರ್ಕಾರಿ ಕಚೇರಿಯಲ್ಲಿ ಅಧಿಕೃತ ರಶೀದಿ ಶುಲ್ಕವನ್ನು ಮಾತ್ರ ಪಾವತಿಸಿ.`;
+        answer = `ವಾಣಿ ಸೇವೆ ಸಂಪೂರ್ಣ ಉಚಿತ ಮಾರ್ಗದರ್ಶಿ. ಸರ್ಕಾರಿ ಕೇಂದ್ರದಲ್ಲಿ ಕೇವಲ ಅಧಿಕೃತ ರಶೀದಿ ಶುಲ್ಕ (ಸಾಮಾನ್ಯವಾಗಿ ₹25-50) ನೀಡಿ, ಮಧ್ಯವರ್ತಿಗಳಿಗೆ ಹಣ ನೀಡಬೇಡಿ.`;
       } else if (lang === 'ta') {
-        answer = `வாணி சேவை முற்றிலும் இலவச வழிகாட்டி. அரசு மையத்தில் அதிகாரப்பூர்வ ரசீது கட்டணத்தை மட்டுமே செலுத்துங்கள்.`;
+        answer = `வாணி சேவை முற்றிலும் இலவச வழிகாட்டி. அரசு மையத்தில் அதிகாரப்பூர்வ ரசீது கட்டணத்தை (சுமார் ₹25-50) மட்டுமே செலுத்துங்கள்.`;
       } else {
-        answer = `Vaani Seva is free. Pay only the official receipt fee prescribed at the authorized government counter.`;
+        answer = `Vaani Seva is free. Pay only the nominal official government receipt fee (typically ₹25-₹50) at the counter. Do not pay middlemen.`;
       }
     }
-    // 5. Eligibility
-    else if (q.includes('eligib') || q.includes('who') || q.includes('kon') || q.includes('yaaru') || q.includes('yaar')) {
+    // 5. Time / How many days / Delivery / Validity
+    else if (q.includes('time') || q.includes('day') || q.includes('din') || q.includes('dina') || q.includes('naal') || q.includes('kab') || q.includes('yaavaga') || q.includes('eppothu') || q.includes('valid') || q.includes('samay')) {
+      if (lang === 'hi') {
+        answer = `${title} आमतौर पर 7 से 15 कार्य दिवसों में बन जाता है। आवेदन के बाद मिली पावती रसीद से स्थिति जाँची जा सकती है।`;
+      } else if (lang === 'kn') {
+        answer = `${title} ಸಾಮಾನ್ಯವಾಗಿ 7 ರಿಂದ 15 ದಿನಗಳಲ್ಲಿ ದೊರೆಯುತ್ತದೆ. ರಸೀದಿಯಲ್ಲಿರುವ ಅರ್ಜಿ ಸಂಖ್ಯೆಯಿಂದ ಸ್ಥಿತಿ ತಿಳಿಯಬಹುದು.`;
+      } else if (lang === 'ta') {
+        answer = `${title} பொதுவாக 7 முதல் 15 வேலை நாட்களில் கிடைக்கும். ஒப்புதல் ரசீது மூலம் நிலையை சரிபார்க்கலாம்.`;
+      } else {
+        answer = `${title} usually takes 7 to 15 working days. You can track status using the application acknowledgment number.`;
+      }
+    }
+    // 6. Eligibility / Who can apply
+    else if (q.includes('eligib') || q.includes('who') || q.includes('kon') || q.includes('yaaru') || q.includes('yaar') || q.includes('patra')) {
       const topElig = elig[0] || 'सभी पात्र नागरिक';
       if (lang === 'hi') {
-        answer = `पात्रता: ${topElig}। सही दस्तावेज़ों के साथ कोई भी पात्र नागरिक आवेदन कर सकता है।`;
+        answer = `पात्रता: ${topElig}। सही दस्तावेज़ों के साथ कोई भी नागरिक आवेदन कर सकता है।`;
       } else if (lang === 'kn') {
-        answer = `ಅರ್ಹತೆ: ${topElig}. ಸರಿಯಾದ ದಾಖಲೆಗಳಿರುವ ಅರ್ಹ ನಾಗರಿಕರು ಅರ್ಜಿ ಸಲ್ಲಿಸಬಹುದು.`;
+        answer = `ಅರ್ಹತೆ: ${topElig}. ಸರಿಯಾದ ದಾಖಲೆಗಳಿರುವ ನಾಗರಿಕರು ಅರ್ಜಿ ಸಲ್ಲಿಸಬಹುದು.`;
       } else if (lang === 'ta') {
-        answer = `தகுதி: ${topElig}. சரியான ஆவணங்களுடன் தகுதியான குடிமக்கள் விண்ணப்பிக்கலாம்.`;
+        answer = `தகுதி: ${topElig}. சரியான ஆவணங்களுடன் குடிமக்கள் விண்ணப்பிக்கலாம்.`;
       } else {
         answer = `Eligibility: ${topElig}. Any eligible citizen with valid proofs can apply.`;
       }
@@ -976,6 +991,9 @@
 
   // --- VIEW SWITCHING ---
   function switchView(viewId) {
+    // Immediately stop any voice playing when moving between pages/tabs
+    stopCurrentAudio();
+
     el.views.forEach(v => v.classList.add('d-none'));
     const target = document.getElementById(viewId);
     if (target) target.classList.remove('d-none');
@@ -1096,6 +1114,14 @@
     el.btnStopAudio.addEventListener('click', stopCurrentAudio);
     el.btnModalStopAudio.addEventListener('click', stopCurrentAudio);
     el.btnModalReadAloud.addEventListener('click', readCurrentModalAloud);
+
+    // Stop audio immediately when service detail modal is dismissed or closed
+    const modalElement = document.getElementById('serviceDetailModal');
+    if (modalElement) {
+      modalElement.addEventListener('hide.bs.modal', () => {
+        stopCurrentAudio();
+      });
+    }
 
     // Question button inside Modal
     if (el.btnModalAskQuestion) {
