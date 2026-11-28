@@ -1,0 +1,491 @@
+:root {
+  --linen: #F1ECE3;
+  --linen-deep: #E4DDD2;
+  --navy: #14213D;
+  --navy-rgb: 20, 33, 61;
+  --amber: #FFB020;
+  --amber-rgb: 255, 176, 32;
+  --amber-deep: #E59A10;
+
+  --bs-primary: var(--navy);
+  --bs-primary-rgb: var(--navy-rgb);
+  --bs-secondary: var(--amber);
+  --bs-secondary-rgb: var(--amber-rgb);
+  --bs-body-bg: var(--linen);
+  --bs-body-color: var(--navy);
+  --bs-emphasis-color: var(--navy);
+  --bs-secondary-color: rgba(20, 33, 61, 0.68);
+  --bs-tertiary-color: rgba(20, 33, 61, 0.55);
+  --bs-border-color: rgba(20, 33, 61, 0.16);
+  --bs-link-color: var(--navy);
+  --bs-link-hover-color: var(--navy);
+  --bs-primary-bg-subtle: #E7E1D6;
+  --bs-primary-border-subtle: rgba(20, 33, 61, 0.22);
+  --bs-primary-text-emphasis: var(--navy);
+  --bs-secondary-bg-subtle: #FFF3D6;
+  --bs-secondary-text-emphasis: var(--navy);
+  --bs-light-rgb: 241, 236, 227;
+  --bs-dark-rgb: 20, 33, 61;
+
+  --card-shadow: 0 4px 14px rgba(20, 33, 61, 0.08);
+  --card-hover-shadow: 0 10px 24px rgba(20, 33, 61, 0.14);
+}
+
+body {
+  font-family: 'Noto Sans', 'Segoe UI', system-ui, sans-serif;
+  background: var(--linen);
+  color: var(--navy);
+  min-height: 100vh;
+  padding-bottom: 75px;
+}
+
+button, .btn, .nav-link, .lang-pill, .service-shortcut {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Bootstrap pieces that stay compiled as blue/green on the CDN build */
+.btn-primary {
+  --bs-btn-color: #F1ECE3;
+  --bs-btn-bg: #14213D;
+  --bs-btn-border-color: #14213D;
+  --bs-btn-hover-color: #F1ECE3;
+  --bs-btn-hover-bg: #0d1730;
+  --bs-btn-hover-border-color: #0d1730;
+  --bs-btn-active-color: #F1ECE3;
+  --bs-btn-active-bg: #0a1226;
+  --bs-btn-active-border-color: #0a1226;
+  --bs-btn-focus-shadow-rgb: 255, 176, 32;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: #14213D;
+  --bs-btn-border-color: #14213D;
+  --bs-btn-hover-color: #F1ECE3;
+  --bs-btn-hover-bg: #14213D;
+  --bs-btn-hover-border-color: #14213D;
+  --bs-btn-active-color: #F1ECE3;
+  --bs-btn-active-bg: #14213D;
+  --bs-btn-focus-shadow-rgb: 255, 176, 32;
+}
+
+.btn-outline-secondary,
+.btn-outline-danger,
+.btn-secondary {
+  --bs-btn-color: #14213D;
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: rgba(20, 33, 61, 0.45);
+  --bs-btn-hover-color: #F1ECE3;
+  --bs-btn-hover-bg: #14213D;
+  --bs-btn-hover-border-color: #14213D;
+  --bs-btn-active-color: #F1ECE3;
+  --bs-btn-active-bg: #14213D;
+  --bs-btn-focus-shadow-rgb: 255, 176, 32;
+}
+
+.btn-secondary {
+  --bs-btn-color: #14213D;
+  --bs-btn-bg: #FFB020;
+  --bs-btn-border-color: #FFB020;
+  --bs-btn-hover-color: #14213D;
+  --bs-btn-hover-bg: #E59A10;
+  --bs-btn-hover-border-color: #E59A10;
+}
+
+.text-primary,
+.text-success,
+.text-warning,
+.text-warning-emphasis,
+.text-danger,
+.text-danger-emphasis,
+.link-primary {
+  color: var(--navy) !important;
+}
+
+.text-muted,
+.text-secondary {
+  color: rgba(20, 33, 61, 0.68) !important;
+}
+
+.bg-primary {
+  background-color: var(--navy) !important;
+}
+
+.bg-primary-subtle,
+.bg-success-subtle,
+.bg-secondary-subtle,
+.bg-light,
+.bg-light-subtle {
+  background-color: var(--linen-deep) !important;
+  color: var(--navy) !important;
+}
+
+.bg-white {
+  background-color: var(--linen) !important;
+}
+
+.text-white {
+  color: var(--linen) !important;
+}
+
+.badge.bg-primary-subtle,
+.badge.bg-secondary-subtle,
+.badge.bg-success-subtle,
+.badge.bg-light {
+  color: var(--navy) !important;
+  border-color: rgba(20, 33, 61, 0.16) !important;
+}
+
+.form-control,
+.form-select,
+.input-group-text {
+  background-color: #F8F5F0;
+  color: var(--navy);
+  border-color: rgba(20, 33, 61, 0.2);
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--amber);
+  box-shadow: 0 0 0 0.2rem rgba(255, 176, 32, 0.35);
+}
+
+.nav-pills .nav-link {
+  color: var(--navy);
+}
+
+.nav-pills .nav-link.active {
+  background-color: var(--navy);
+  color: var(--linen);
+}
+
+.alert-danger,
+.alert-warning {
+  background: #FFF3D6;
+  color: var(--navy);
+  border: 1px solid var(--amber);
+}
+
+.modal-content {
+  background: var(--linen);
+  color: var(--navy);
+}
+
+/* Header */
+.app-header {
+  background: var(--linen);
+  border-bottom: 3px solid var(--amber);
+  box-shadow: 0 2px 8px rgba(20, 33, 61, 0.06);
+}
+
+.privacy-badge {
+  background: var(--navy);
+  color: var(--linen);
+  border: 1px solid var(--navy);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Language pills */
+.lang-selector-bar {
+  overflow-x: auto;
+  white-space: nowrap;
+  padding: 6px 2px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.lang-pill {
+  border: 1.5px solid rgba(20, 33, 61, 0.28);
+  background: var(--linen);
+  color: var(--navy);
+  border-radius: 24px;
+  padding: 8px 16px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.lang-pill:hover {
+  background: var(--linen-deep);
+  border-color: var(--navy);
+}
+
+.lang-pill.active {
+  background: var(--navy);
+  color: var(--linen);
+  border-color: var(--navy);
+}
+
+/* Voice card — linen surface, navy type, amber only on the mic and the top rule */
+.voice-card {
+  background: var(--linen);
+  border-radius: 20px;
+  border: 1px solid rgba(20, 33, 61, 0.16);
+  box-shadow: var(--card-shadow);
+  padding: 24px 16px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.voice-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: var(--amber);
+}
+
+.mic-btn-wrapper {
+  position: relative;
+  display: inline-block;
+  margin: 16px 0;
+}
+
+.mic-btn {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: var(--amber);
+  color: var(--navy);
+  border: 3px solid var(--navy);
+  font-size: 2.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 18px rgba(20, 33, 61, 0.18);
+  transition: transform 0.2s, box-shadow 0.2s;
+  cursor: pointer;
+  z-index: 2;
+  position: relative;
+}
+
+.mic-btn:hover {
+  transform: scale(1.05);
+  background: var(--amber-deep);
+}
+
+.mic-btn.listening {
+  background: var(--amber);
+  color: var(--navy);
+  animation: pulse-ring 1.5s infinite cubic-bezier(0.66, 0, 0, 1);
+}
+
+.mic-btn.speaking {
+  background: var(--navy);
+  color: var(--amber);
+  border-color: var(--amber);
+  animation: pulse-ring 1.5s infinite cubic-bezier(0.66, 0, 0, 1);
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 rgba(255, 176, 32, 0.7); }
+  70% { box-shadow: 0 0 0 22px rgba(255, 176, 32, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 176, 32, 0); }
+}
+
+.voice-status-badge {
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 20px;
+  display: inline-block;
+  background: var(--linen-deep);
+  color: var(--navy);
+  border-color: rgba(20, 33, 61, 0.2) !important;
+}
+
+.voice-status-badge.is-listening,
+.voice-status-badge.is-processing {
+  background: var(--amber);
+  color: var(--navy);
+  border-color: var(--amber) !important;
+}
+
+.voice-status-badge.is-speaking {
+  background: var(--navy);
+  color: var(--linen);
+  border-color: var(--navy) !important;
+}
+
+.voice-transcript-box {
+  background: var(--linen-deep);
+  border: 1.5px dashed rgba(20, 33, 61, 0.35);
+  border-radius: 12px;
+  padding: 12px 16px;
+  min-height: 48px;
+  font-size: 1rem;
+  color: var(--navy);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.service-shortcut {
+  background: var(--linen);
+  border: 1px solid rgba(20, 33, 61, 0.16);
+  border-radius: 14px;
+  padding: 12px 14px;
+  box-shadow: 0 2px 6px rgba(20, 33, 61, 0.05);
+  transition: all 0.2s;
+  text-decoration: none;
+  color: var(--navy);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.service-shortcut:hover {
+  border-color: var(--navy);
+  transform: translateY(-2px);
+  box-shadow: var(--card-hover-shadow);
+  color: var(--navy);
+}
+
+.service-shortcut .icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: var(--amber);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  flex-shrink: 0;
+}
+
+.service-card {
+  background: var(--linen);
+  border: 1px solid rgba(20, 33, 61, 0.16);
+  border-radius: 16px;
+  box-shadow: var(--card-shadow);
+  transition: all 0.25s ease;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.service-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--card-hover-shadow);
+  border-color: var(--navy);
+}
+
+.service-card .card-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.doc-matrix-tag {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  background: var(--navy);
+  color: var(--linen);
+}
+
+.tag-poa {
+  background: var(--amber);
+  color: var(--navy);
+}
+
+/* Bottom navigation — the navy band */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--navy);
+  border-top: 3px solid var(--amber);
+  z-index: 1030;
+  box-shadow: 0 -2px 10px rgba(20, 33, 61, 0.18);
+}
+
+.bottom-nav-item {
+  color: rgba(241, 236, 227, 0.72);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 4px;
+  flex: 1;
+  transition: all 0.2s;
+  min-height: 58px;
+}
+
+.bottom-nav-item i {
+  font-size: 1.35rem;
+  margin-bottom: 2px;
+}
+
+.bottom-nav-item.active {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+.bottom-nav-item.active i {
+  transform: scale(1.1);
+}
+
+.doc-section-card {
+  border-radius: 12px;
+  border-left: 4px solid var(--navy);
+  background: var(--linen-deep);
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.doc-section-card.poa,
+.doc-section-card.rules {
+  border-left-color: var(--amber);
+}
+
+.history-item {
+  border: 1px solid rgba(20, 33, 61, 0.16);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 10px;
+  background: var(--linen);
+  transition: background 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.history-item:hover {
+  background: var(--linen-deep);
+}
+
+.card,
+#modalSourcesBox {
+  background: var(--linen) !important;
+  color: var(--navy);
+}
+
+a {
+  color: var(--navy);
+}
+
+a:hover {
+  color: var(--navy);
+}

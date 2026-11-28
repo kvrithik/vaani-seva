@@ -1,0 +1,19 @@
+[
+  {
+    "id": "usr_1795800357247_l9ysnu",
+    "name": "Priya Sharma",
+    "emailOrPhone": "priya.sharma@example.com",
+    "passwordHash": "$2a$10$xJ2BbjuDoT9K0kpXUF5bLuc6dqZPsIwQ.kANJF5Il/fWDXzS6axeK",
+    "preferredLanguage": "kn",
+    "searchHistory": [
+      {
+        "serviceId": "aadhaar-address",
+        "serviceTitle": "ಆಧಾರ್ ವಿಳಾಸ ಬದಲಾವಣೆ",
+        "actionType": "voice",
+        "languageUsed": "kn",
+        "searchedAt": "2026-11-27T17:25:57.477Z"
+      }
+    ],
+    "createdAt": "2026-11-27T17:25:57.250Z"
+  }
+]

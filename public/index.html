@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Vaani Seva — Voice-First Civic Document Guide</title>
+  
+  <!-- Bootstrap 5 CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <!-- Google Fonts: Noto Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+  <!-- Top App Bar -->
+  <header class="app-header py-2 px-3 sticky-top">
+    <div class="container d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-2">
+        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+          <i class="bi bi-mic-fill fs-5"></i>
+        </div>
+        <div>
+          <h1 class="h6 mb-0 fw-bold text-primary">Vaani Seva <span class="badge bg-secondary-subtle text-secondary fs-8 ms-1">वाणी सेवा</span></h1>
+          <small class="text-muted d-none d-sm-inline" style="font-size: 0.75rem;">Civic Document Reference Assistant</small>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <span class="privacy-badge d-none d-md-inline-flex">
+          <i class="bi bi-shield-check"></i> No Personal Data Collected
+        </span>
+        <!-- Speaker read-welcome button -->
+        <button id="btnReadWelcome" class="btn btn-outline-primary btn-sm rounded-pill px-3" title="Listen to Voice Guide">
+          <i class="bi bi-volume-up-fill me-1"></i> <span id="lblHearGuide">Hear Guide</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="container my-3">
+    
+    <!-- AUTH GATE: Sign In / Sign Up (visible when logged out) -->
+    <section id="authSection" class="row justify-content-center py-4">
+      <div class="col-12 col-md-8 col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+          <div class="text-center mb-3">
+            <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-2" style="width: 56px; height: 56px;">
+              <i class="bi bi-person-badge fs-2"></i>
+            </div>
+            <h2 class="h5 fw-bold" id="authTitle">Welcome to Vaani Seva</h2>
+            <p class="text-muted small">Please sign in to access your civic document checklists and voice assistant.</p>
+          </div>
+
+          <!-- Auth Alert -->
+          <div id="authAlert" class="alert alert-danger d-none py-2 px-3 small" role="alert"></div>
+
+          <!-- Auth Tabs -->
+          <ul class="nav nav-pills nav-fill mb-3" id="authTabs">
+            <li class="nav-item">
+              <button class="nav-link active fw-semibold" id="tabLogin" type="button">Sign In</button>
+            </li>
+            <li class="nav-item">
+              <button class="nav-link fw-semibold" id="tabSignup" type="button">Create Account</button>
+            </li>
+          </ul>
+
+          <!-- Auth Form -->
+          <form id="authForm">
+            <!-- Name (shown only on Signup) -->
+            <div class="mb-3 d-none" id="groupName">
+              <label class="form-label small fw-semibold" for="inputName">Full Name</label>
+              <input type="text" class="form-control" id="inputName" placeholder="Enter your full name" autocomplete="name">
+            </div>
+
+            <!-- Email or Mobile -->
+            <div class="mb-3">
+              <label class="form-label small fw-semibold" for="inputAccount">Mobile Number or Email</label>
+              <input type="text" class="form-control" id="inputAccount" placeholder="10-digit mobile or email address" required autocomplete="username">
+              <div class="form-text text-danger-emphasis small">
+                <i class="bi bi-exclamation-circle"></i> Do not enter Aadhaar or PAN numbers.
+              </div>
+            </div>
+
+            <!-- Password -->
+            <div class="mb-3">
+              <label class="form-label small fw-semibold" for="inputPassword">Password</label>
+              <input type="password" class="form-control" id="inputPassword" placeholder="Minimum 6 characters" required autocomplete="current-password">
+            </div>
+
+            <!-- Preferred Language on Signup -->
+            <div class="mb-3 d-none" id="groupSignupLang">
+              <label class="form-label small fw-semibold">Preferred Language</label>
+              <select class="form-select" id="selectSignupLang">
+                <option value="mixed" selected>Everyday Mixed / Hinglish</option>
+                <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                <option value="ta">தமிழ் (Tamil)</option>
+                <option value="hi">हिन्दी (Hindi)</option>
+                <option value="en">English</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 rounded-3 py-2 fw-semibold" id="btnAuthSubmit">
+              Sign In
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUTHENTICATED APP SECTION (visible when logged in) -->
+    <div id="appSection" class="d-none">
+
+      <!-- ================= PAGE 1: HOME ================= -->
+      <section id="viewHome" class="app-view">
+        <!-- Language Selector Bar -->
+        <div class="mb-3">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="small fw-bold text-muted text-uppercase tracking-wider">
+              <i class="bi bi-translate me-1"></i> Speak & Read In:
+            </span>
+            <span class="badge bg-primary-subtle text-primary" id="lblActiveLang">Mixed</span>
+          </div>
+          <div class="lang-selector-bar d-flex gap-2">
+            <button class="lang-pill active" data-lang="mixed">🌐 Mixed / Everyday</button>
+            <button class="lang-pill" data-lang="kn">ಕನ್ನಡ (Kannada)</button>
+            <button class="lang-pill" data-lang="ta">தமிழ் (Tamil)</button>
+            <button class="lang-pill" data-lang="hi">हिन्दी (Hindi)</button>
+            <button class="lang-pill" data-lang="en">English</button>
+          </div>
+        </div>
+
+        <!-- Voice Interaction Card -->
+        <div class="voice-card mb-4">
+          <div class="d-flex align-items-center justify-content-center gap-2 mb-2">
+            <span class="voice-status-badge border" id="voiceStatusBadge">
+              <i class="bi bi-circle-fill me-1" style="color:#FFB020"></i> Tap Mic & Ask
+            </span>
+          </div>
+
+          <p class="text-secondary fw-semibold mb-1" id="voicePromptHelp">
+            "Aadhaar address update madabeku, yaav documents beku?"
+          </p>
+          <small class="text-muted d-block mb-3">Ask in Kannada, Tamil, Hindi, or English</small>
+
+          <!-- Big Mic Button -->
+          <div class="mic-btn-wrapper">
+            <button class="mic-btn" id="btnMainMic" title="Tap to Speak">
+              <i class="bi bi-mic-fill" id="micIcon"></i>
+            </button>
+          </div>
+
+          <!-- Live Recognized Transcript Box -->
+          <div class="voice-transcript-box mb-3" id="transcriptBox">
+            <span class="text-muted fst-italic" id="transcriptText">Your spoken words will appear here...</span>
+          </div>
+
+          <!-- Unclear noise retry prompt button (hidden by default) -->
+          <div id="retryPrompt" class="alert alert-warning d-none py-2 px-3 small align-items-center justify-content-between mb-2">
+            <span><i class="bi bi-soundwave me-1"></i> Could not hear clearly. Please tap mic and speak again.</span>
+            <button class="btn btn-sm btn-outline-warning ms-2" id="btnRetrySpeak">Retry</button>
+          </div>
+
+          <!-- Speaker button to re-hear prompt -->
+          <div class="d-flex justify-content-center gap-2">
+            <button class="btn btn-sm btn-light border rounded-pill px-3" id="btnReadPrompt">
+              <i class="bi bi-volume-up-fill text-primary me-1"></i> Read Prompt Aloud
+            </button>
+            <button class="btn btn-sm btn-light border rounded-pill px-3 d-none" id="btnStopAudio">
+              <i class="bi bi-stop-fill text-danger me-1"></i> Stop Audio
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Civic Services Shortcuts -->
+        <div class="mb-4">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h3 class="h6 fw-bold mb-0 text-dark">
+              <i class="bi bi-lightning-charge-fill me-1" style="color:#FFB020"></i> Common Citizen Services
+            </h3>
+            <a href="#" class="small text-primary fw-semibold text-decoration-none" id="linkViewAllServices">
+              View All <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+
+          <div class="row g-2" id="quickShortcutsRow">
+            <!-- Quick cards injected dynamically by JS -->
+          </div>
+        </div>
+
+        <!-- Privacy & Assistance Note -->
+        <div class="card border-0 bg-light-subtle rounded-3 p-3 text-center">
+          <small class="text-muted">
+            <i class="bi bi-info-circle text-primary me-1"></i>
+            <strong>Pre-visit reference only:</strong> Official checklists are verified against UIDAI, Income Tax, and State Portals. Never enter real document numbers.
+          </small>
+        </div>
+      </section>
+
+      <!-- ================= PAGE 2: SERVICES DIRECTORY ================= -->
+      <section id="viewServices" class="app-view d-none">
+        <div class="mb-3">
+          <h2 class="h5 fw-bold text-primary mb-1">
+            <i class="bi bi-grid-fill me-1"></i> Services Directory
+          </h2>
+          <p class="text-muted small">DigiLocker-style reference for official proof requirements.</p>
+        </div>
+
+        <!-- Search Bar with Mini Mic -->
+        <div class="input-group mb-3 shadow-sm rounded-3">
+          <span class="input-group-text bg-white border-end-0">
+            <i class="bi bi-search text-muted"></i>
+          </span>
+          <input type="text" class="form-control border-start-0 border-end-0" id="searchServiceInput" placeholder="Search by service name, e.g. PAN, Aadhaar, Ration...">
+          <button class="btn btn-outline-secondary bg-white border-start-0" type="button" id="btnMiniMic" title="Search by Voice">
+            <i class="bi bi-mic-fill text-primary"></i>
+          </button>
+        </div>
+
+        <!-- Category Filters -->
+        <div class="d-flex gap-2 overflow-x-auto pb-2 mb-3">
+          <button class="btn btn-sm btn-primary rounded-pill px-3 cat-filter active" data-cat="all">All Services</button>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 cat-filter" data-cat="identity-tax">Identity & Tax</button>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 cat-filter" data-cat="food-welfare">Food & Welfare</button>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 cat-filter" data-cat="civic">Civic Certificates</button>
+        </div>
+
+        <!-- Services Grid -->
+        <div class="row g-3" id="servicesGrid">
+          <!-- Injected dynamically by JS -->
+        </div>
+      </section>
+
+      <!-- ================= PAGE 3: PROFILE & SEARCH HISTORY ================= -->
+      <section id="viewProfile" class="app-view d-none">
+        <div class="mb-3">
+          <h2 class="h5 fw-bold text-primary mb-1">
+            <i class="bi bi-person-circle me-1"></i> My Profile & History
+          </h2>
+          <p class="text-muted small">Your saved language preference and recent document searches.</p>
+        </div>
+
+        <!-- User Information Card -->
+        <div class="card border-0 shadow-sm rounded-4 p-3 mb-3 bg-white">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold fs-4" style="width: 54px; height: 54px;" id="profileAvatar">
+              U
+            </div>
+            <div>
+              <h3 class="h6 fw-bold mb-0 text-dark" id="profileName">User Name</h3>
+              <div class="text-muted small" id="profileAccount">user@example.com</div>
+              <span class="badge small mt-1" style="background:#14213D;color:#F1ECE3">
+                <i class="bi bi-shield-check"></i> Account Verified
+              </span>
+            </div>
+          </div>
+
+          <hr class="my-3 text-muted">
+
+          <!-- Language Preference -->
+          <div class="mb-2">
+            <label class="form-label small fw-semibold text-secondary" for="profileLangSelect">Default Preferred Language</label>
+            <select class="form-select" id="profileLangSelect">
+              <option value="mixed">Everyday Mixed / Hinglish</option>
+              <option value="kn">ಕನ್ನಡ (Kannada)</option>
+              <option value="ta">தமிழ் (Tamil)</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Search History Card -->
+        <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h4 class="h6 fw-bold mb-0 text-dark">
+              <i class="bi bi-clock-history me-1 text-primary"></i> Recently Checked Services
+            </h4>
+            <span class="badge bg-light text-muted border" id="historyCountBadge">0 searches</span>
+          </div>
+
+          <div id="historyList">
+            <!-- Injected dynamically by JS -->
+            <p class="text-muted small text-center my-3">No searched services yet. Ask a question or search above!</p>
+          </div>
+        </div>
+
+        <!-- Logout Button -->
+        <div class="text-center">
+          <button class="btn btn-outline-danger w-100 rounded-3 py-2 fw-semibold" id="btnLogout">
+            <i class="bi bi-box-arrow-right me-1"></i> Log Out
+          </button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ================= DETAIL MODAL / DRAWER FOR CHECKLIST ================= -->
+  <div class="modal fade" id="serviceDetailModal" tabindex="-1" aria-labelledby="serviceModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+      <div class="modal-content rounded-4 border-0 shadow">
+        
+        <div class="modal-header border-bottom-0 pb-0">
+          <div>
+            <span class="badge bg-primary-subtle text-primary mb-1" id="modalCategoryBadge">Category</span>
+            <h3 class="modal-title h5 fw-bold text-dark" id="serviceModalTitle">Service Title</h3>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body pt-2">
+          <!-- Summary Box -->
+          <p class="text-secondary small mb-3" id="modalServiceSummary"></p>
+
+          <!-- Voice Listen & Ask Question Actions inside Modal -->
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <button class="btn btn-primary btn-sm rounded-pill px-3" id="btnModalReadAloud">
+              <i class="bi bi-volume-up-fill me-1"></i> Read Checklist Aloud
+            </button>
+            <button class="btn btn-outline-primary btn-sm rounded-pill px-3" id="btnModalAskQuestion">
+              <i class="bi bi-question-circle me-1"></i> Ask a question about this document
+            </button>
+            <button class="btn btn-outline-danger btn-sm rounded-pill px-3 d-none" id="btnModalStopAudio">
+              <i class="bi bi-stop-fill me-1"></i> Stop Voice
+            </button>
+          </div>
+
+          <!-- Ask a Question Interactive Box inside Modal (collapsible/expandable) -->
+          <div id="modalQuestionBox" class="card border border-primary-subtle bg-light-subtle rounded-3 p-3 mb-3 d-none">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="small fw-bold text-primary">
+                <i class="bi bi-chat-dots-fill me-1"></i> Have a doubt about this document?
+              </span>
+              <button type="button" class="btn-close btn-sm" id="btnCloseQuestionBox" aria-label="Close"></button>
+            </div>
+            <p class="small text-muted mb-2">Ask by typing or tap the mic. We will explain requirements, proofs, and application rules for this document.</p>
+            <div class="input-group input-group-sm mb-2">
+              <input type="text" id="modalQuestionInput" class="form-control" placeholder="E.g., What if I don't have salary slip? Or where to apply?">
+              <button class="btn btn-outline-primary" type="button" id="btnModalQuestionMic" title="Speak question">
+                <i class="bi bi-mic-fill"></i>
+              </button>
+              <button class="btn btn-primary" type="button" id="btnModalQuestionSubmit">Ask</button>
+            </div>
+            <div id="modalQuestionAnswer" class="small text-dark p-2 bg-white rounded border d-none">
+              <!-- Injected Answer -->
+            </div>
+          </div>
+
+          <!-- Eligibility Summary -->
+          <div class="mb-3">
+            <h4 class="h6 fw-bold text-dark mb-2">
+              <i class="bi bi-check2-circle text-success me-1"></i> Who Can Apply (Eligibility)
+            </h4>
+            <ul class="small text-secondary ps-3 mb-0" id="modalEligibilityList">
+              <!-- Injected by JS -->
+            </ul>
+          </div>
+
+          <!-- Document Matrix (POI, POA, DOB) -->
+          <div class="mb-3">
+            <h4 class="h6 fw-bold text-dark mb-2">
+              <i class="bi bi-file-earmark-text text-primary me-1"></i> Accepted Document Checklist
+            </h4>
+            
+            <!-- Proof of Identity -->
+            <div class="doc-section-card poi">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="doc-matrix-tag tag-poi">POI</span>
+                <strong class="small text-primary">Proof of Identity</strong>
+              </div>
+              <ul class="small text-secondary ps-3 mb-0" id="modalPoiList"></ul>
+            </div>
+
+            <!-- Proof of Address -->
+            <div class="doc-section-card poa">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="doc-matrix-tag tag-poa">POA</span>
+                <strong class="small text-warning-emphasis">Proof of Address</strong>
+              </div>
+              <ul class="small text-secondary ps-3 mb-0" id="modalPoaList"></ul>
+            </div>
+
+            <!-- Proof of Date of Birth -->
+            <div class="doc-section-card dob">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <span class="doc-matrix-tag tag-dob">DOB</span>
+                <strong class="small text-success">Proof of Date of Birth</strong>
+              </div>
+              <ul class="small text-secondary ps-3 mb-0" id="modalDobList"></ul>
+            </div>
+
+            <!-- Special Rules / Alerts -->
+            <div class="doc-section-card rules" id="modalRulesContainer">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <i class="bi bi-exclamation-triangle-fill text-danger"></i>
+                <strong class="small text-danger">Important Government Instructions</strong>
+              </div>
+              <ul class="small text-secondary ps-3 mb-0" id="modalRulesList"></ul>
+            </div>
+          </div>
+
+          <!-- Official Portal & Verification Transparency -->
+          <div class="card bg-light border-0 rounded-3 p-3" id="modalSourcesBox">
+            <div class="small fw-bold text-dark mb-1">
+              <i class="bi bi-link-45deg text-primary"></i> Official Verification Source
+            </div>
+            <div class="small text-muted mb-2" id="modalSourceMeta">Verified Checklist</div>
+            <div id="modalSourceLinks"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-secondary btn-sm rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= FIXED BOTTOM NAVIGATION ================= -->
+  <nav class="bottom-nav d-none" id="bottomNav">
+    <div class="container d-flex justify-content-around p-0">
+      <a href="#home" class="bottom-nav-item active" data-target="viewHome" id="navItemHome">
+        <i class="bi bi-house-door-fill"></i>
+        <span>Home</span>
+      </a>
+      <a href="#services" class="bottom-nav-item" data-target="viewServices" id="navItemServices">
+        <i class="bi bi-grid-fill"></i>
+        <span>Services</span>
+      </a>
+      <a href="#profile" class="bottom-nav-item" data-target="viewProfile" id="navItemProfile">
+        <i class="bi bi-person-fill"></i>
+        <span>Profile</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Bootstrap 5 Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Main Application Script -->
+  <script src="/js/app.js"></script>
+</body>
+</html>

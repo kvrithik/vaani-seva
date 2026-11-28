@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    container_name: vaani_seva_app
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - JWT_SECRET=dev-secret-key-vaani-seva
+      # Defaults to local fallback JSON storage if MongoDB is not provided
+      - MONGODB_URI=mongodb://127.0.0.1:27017/vaani_seva
