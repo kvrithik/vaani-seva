@@ -187,10 +187,23 @@
       return;
     }
 
+    // Cancel any previous speech
+    window.speechSynthesis.cancel();
+
     const utterance = new SpeechSynthesisUtterance(text);
     const config = LANG_CONFIG[langCode] || LANG_CONFIG.en;
-    utterance.lang = config.fallbackSpeech || 'en-IN';
-    utterance.rate = 0.95;
+    const targetLang = config.fallbackSpeech || 'en-IN';
+    utterance.lang = targetLang;
+    utterance.rate = 0.92; // Slightly measured pace for clear rural comprehension
+
+    // Pick a regional voice if available
+    const voices = window.speechSynthesis.getVoices() || [];
+    const matchedVoice = voices.find(v => v.lang === targetLang) ||
+                         voices.find(v => v.lang.startsWith(targetLang.split('-')[0])) ||
+                         voices.find(v => v.lang.includes('IN'));
+    if (matchedVoice) {
+      utterance.voice = matchedVoice;
+    }
 
     utterance.onend = () => {
       stopCurrentAudio();
@@ -290,7 +303,10 @@
 
     stopCurrentAudio();
     const langConfig = LANG_CONFIG[state.activeLang] || LANG_CONFIG.mixed;
-    state.recognition.lang = targetRecognitionLocale || langConfig.code || 'hi-IN';
+    const requestedLocale = targetRecognitionLocale || langConfig.code || 'hi-IN';
+    
+    // Explicitly configure speech recognition language for accuracy
+    state.recognition.lang = requestedLocale;
 
     if (onResultCallback) {
       state.recognition.onresult = (event) => {
@@ -368,12 +384,12 @@
 
     if (matchedService) {
       el.retryPrompt.classList.add('d-none');
-      const lang = state.activeLang === 'mixed' ? 'en' : state.activeLang;
+      const lang = state.activeLang === 'mixed' ? 'hi' : state.activeLang;
       const title = matchedService.title[lang] || matchedService.title.en;
 
       // Speak confirmation
-      const confirmationText = getLocalizedConfirmation(matchedService, state.activeLang);
-      speakText(confirmationText, state.activeLang);
+      const confirmationText = getLocalizedConfirmation(matchedService, lang);
+      speakText(confirmationText, lang);
 
       // Open detail modal & save to history
       setTimeout(() => {
@@ -382,7 +398,16 @@
     } else {
       updateVoiceStatus('ready', 'Tap Mic & Ask');
       el.retryPrompt.classList.remove('d-none');
-      speakText('Could not find that document. Try saying Aadhaar, PAN card, Income certificate, Ration card, or Voter ID.', 'en');
+      const lang = state.activeLang === 'mixed' ? 'hi' : state.activeLang;
+      let notFoundMsg = "Could not find that document. Try saying Aadhaar, PAN card, Income certificate, or Ration card.";
+      if (lang === 'hi') {
+        notFoundMsg = "दस्तावेज़ नहीं मिला। कृपया आधार, पैन कार्ड, आय प्रमाण पत्र या राशन कार्ड बोलें।";
+      } else if (lang === 'kn') {
+        notFoundMsg = "ದಾಖಲೆ ಕಂಡುಬಂದಿಲ್ಲ. ದಯವಿಟ್ಟು ಆಧಾರ್, ಪ್ಯಾನ್ ಕಾರ್ಡ್, ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ ಅಥವಾ ಪಡಿತರ ಚೀಟಿ ಎಂದು ಹೇಳಿ.";
+      } else if (lang === 'ta') {
+        notFoundMsg = "ஆவணம் கிடைக்கவில்லை. ஆதார், பான் கார்டு, வருமானச் சான்றிதழ் அல்லது ரேஷன் கார்டு என கூறவும்.";
+      }
+      speakText(notFoundMsg, lang);
     }
   }
 
@@ -401,14 +426,50 @@
     const raw = queryText.toLowerCase().trim();
     const cleaned = cleanQuery(queryText);
 
-    // Specific intent patterns
-    // Income / Income Tax Certificate
-    if (raw.includes('income tax') || raw.includes('income certificate') || raw.includes('tax certificate') || raw.includes('aadaaya') || raw.includes('aadhaya') || raw.includes('aay praman') || raw.includes('varumaana')) {
+    // 1. Direct High-Priority Intent Matches for Common Government Services
+    // Ration Card / Ration / Padhithara / Rashan / ரேஷன்
+    if (raw.includes('ration') || raw.includes('ratio') || raw.includes('rashan') || raw.includes('राशन') || raw.includes('ಪಡಿತರ') || raw.includes('ರೇஷன்') || raw.includes('ரேசன்') || raw.includes('அட்டை') || raw.includes('food card')) {
+      const rat = state.servicesData.services.find(s => s.id === 'ration-new');
+      if (rat) return rat;
+    }
+
+    // Income / Income Certificate / Aadaaya / Varumaanam
+    if (raw.includes('income tax') || raw.includes('income certificate') || raw.includes('income') || raw.includes('tax certificate') || raw.includes('aadaaya') || raw.includes('aadhaya') || raw.includes('aay praman') || raw.includes('varumaana') || raw.includes('வருமான') || raw.includes('ಆದಾಯ') || raw.includes('आय प्रमाण')) {
       const inc = state.servicesData.services.find(s => s.id === 'income-certificate');
       if (inc) return inc;
     }
 
-    // Direct keyword check (on both raw and cleaned query)
+    // Caste Certificate / Jaati
+    if (raw.includes('caste') || raw.includes('jaati') || raw.includes('jati') || raw.includes('சாதி') || raw.includes('ಜಾತಿ') || raw.includes('जाति')) {
+      const cst = state.servicesData.services.find(s => s.id === 'caste-certificate');
+      if (cst) return cst;
+    }
+
+    // Aadhaar Address / Update
+    if (raw.includes('aadhaar') || raw.includes('aadhar') || raw.includes('adhar') || raw.includes('आधार') || raw.includes('ಆಧಾರ್') || raw.includes('ஆதார்')) {
+      const aadh = state.servicesData.services.find(s => s.id === 'aadhaar-address');
+      if (aadh) return aadh;
+    }
+
+    // PAN Card / New PAN
+    if (raw.includes('pan') || raw.includes('pancard') || raw.includes('पैन') || raw.includes('ಪ್ಯಾನ್') || raw.includes('பான்')) {
+      const pan = state.servicesData.services.find(s => s.id === 'pan-new');
+      if (pan) return pan;
+    }
+
+    // Voter ID / Election Card
+    if (raw.includes('voter') || raw.includes('epic') || raw.includes('election') || raw.includes('chunav') || raw.includes('matdata') || raw.includes('ವೋಟರ್') || raw.includes('வாக்காளர்') || raw.includes('मतदाता')) {
+      const vot = state.servicesData.services.find(s => s.id === 'voter-id');
+      if (vot) return vot;
+    }
+
+    // Old Age Pension
+    if (raw.includes('pension') || raw.includes('vridha') || raw.includes('vruddha') || raw.includes('முதியோர்') || raw.includes('ವೃದ್ಧಾಪ್ಯ') || raw.includes('वृद्धावस्था')) {
+      const pen = state.servicesData.services.find(s => s.id === 'pension-oldage');
+      if (pen) return pen;
+    }
+
+    // 2. Direct keyword check (on both raw and cleaned query)
     for (const service of state.servicesData.services) {
       if (service.keywords) {
         for (const kw of service.keywords) {
@@ -428,7 +489,7 @@
       }
     }
 
-    // Token & Levenshtein / Substring matching
+    // 3. Token & Substring matching
     const tokens = (cleaned || raw).split(/\s+/).filter(w => w.length >= 3);
     for (const service of state.servicesData.services) {
       for (const token of tokens) {
@@ -661,33 +722,64 @@
     }
   }
 
+  function simplifyDocText(text) {
+    if (!text) return '';
+    // Strip technical boilerplate like "Carry the card, and do not read the number into this app" or "The State list is the one that counts"
+    return text.replace(/Carry the card.*$/i, '')
+               .replace(/The State list.*$/i, '')
+               .replace(/This is a preparation list.*$/i, '')
+               .replace(/कार्ड साथ रखें.*$/i, '')
+               .replace(/राज्य की सूची.*$/i, '')
+               .replace(/ಕಾರ್ಡ್ ತೆಗೆದುಕೊಂಡು.*$/i, '')
+               .replace(/ರಾಜ್ಯದ ಪಟ್ಟಿಯೇ.*$/i, '')
+               .replace(/அட்டையை எடுத்துச்.*$/i, '')
+               .replace(/மாநிலப் பட்டியலே.*$/i, '')
+               .replace(/[.।]$/, '')
+               .trim();
+  }
+
   function readCurrentModalAloud() {
     if (!state.activeService) return;
-    const lang = state.activeLang === 'mixed' ? 'en' : state.activeLang;
+    const lang = state.activeLang === 'mixed' ? 'hi' : state.activeLang;
     const s = state.activeService;
     const title = s.title[lang] || s.title.en;
-    const summary = s.summary[lang] || s.summary.en;
 
-    const poiList = (s.documents?.poi && (s.documents.poi[lang] || s.documents.poi.en)) || [];
-    const poaList = (s.documents?.poa && (s.documents.poa[lang] || s.documents.poa.en)) || [];
-    const rulesList = (s.rules && (s.rules[lang] || s.rules.en)) || [];
+    const rawPoi = (s.documents?.poi && (s.documents.poi[lang] || s.documents.poi.en)) || [];
+    const rawPoa = (s.documents?.poa && (s.documents.poa[lang] || s.documents.poa.en)) || [];
+    const rawDob = (s.documents?.dob && (s.documents.dob[lang] || s.documents.dob.en)) || [];
+
+    const poi = rawPoi.map(simplifyDocText).filter(Boolean);
+    const poa = rawPoa.map(simplifyDocText).filter(Boolean);
+    const dob = rawDob.map(simplifyDocText).filter(Boolean);
 
     let speech = "";
     if (lang === 'hi') {
-      speech = `${title}। ${summary}। आवश्यक दस्तावेज़: पहचान के प्रमाण के लिए: ${poiList.slice(0, 2).join(' या ')}। पते के प्रमाण के लिए: ${poaList.slice(0, 2).join(' या ')}। `;
-      if (rulesList.length > 0) speech += `महत्वपूर्ण नियम: ${rulesList[0]}`;
+      speech = `${title} के मुख्य दस्तावेज़: `;
+      if (poi.length) speech += `पहचान के लिए: ${poi[0]}। `;
+      if (poa.length) speech += `पते के लिए: ${poa[0]}। `;
+      if (dob.length) speech += `जन्म तारीख के लिए: ${dob[0]}। `;
+      speech += `सरकारी केंद्र जाने से पहले इन कागज़ों की मूल और फोटोकॉपी साथ रखें।`;
     } else if (lang === 'kn') {
-      speech = `${title}. ${summary}. ಅಗತ್ಯ ದಾಖಲೆಗಳು: ಗುರುತಿನ ಪುರಾವೆಗೆ: ${poiList.slice(0, 2).join(' ಅಥವಾ ')}. ವಿಳಾಸದ ಪುರಾವೆಗೆ: ${poaList.slice(0, 2).join(' ಅಥವಾ ')}. `;
-      if (rulesList.length > 0) speech += `ಮುಖ್ಯ ನಿಯಮ: ${rulesList[0]}`;
+      speech = `${title} ಗೆ ಬೇಕಾದ ಮುಖ್ಯ ದಾಖಲೆಗಳು: `;
+      if (poi.length) speech += `ಗುರುತಿನ ಪುರಾವೆ: ${poi[0]}. `;
+      if (poa.length) speech += `ವಿಳಾಸದ ಪುರಾವೆ: ${poa[0]}. `;
+      if (dob.length) speech += `ಹುಟ್ಟಿದ ದಿನಾಂಕದ ಪುರಾವೆ: ${dob[0]}. `;
+      speech += `ಸರ್ಕಾರಿ ಕಚೇರಿಗೆ ಹೋಗುವ ಮೊದಲು ಮೂಲ ದಾಖಲೆ ಮತ್ತು ಜೆರಾಕ್ಸ್ ಜೊತೆಯಲ್ಲಿರಲಿ.`;
     } else if (lang === 'ta') {
-      speech = `${title}. ${summary}. தேவையான ஆவணங்கள்: அடையாளச் சான்றுக்கு: ${poiList.slice(0, 2).join(' அல்லது ')}. முகவரிச் சான்றுக்கு: ${poaList.slice(0, 2).join(' அல்லது ')}. `;
-      if (rulesList.length > 0) speech += `முக்கிய குறிப்பு: ${rulesList[0]}`;
+      speech = `${title} முக்கிய ஆவணங்கள்: `;
+      if (poi.length) speech += `அடையாளச் சான்று: ${poi[0]}. `;
+      if (poa.length) speech += `முகவரிச் சான்று: ${poa[0]}. `;
+      if (dob.length) speech += `பிறந்த தேதி சான்று: ${dob[0]}. `;
+      speech += `அரசு மையத்திற்கு செல்லும் முன் அசல் ஆவணம் மற்றும் நகல் வைத்திருக்கவும்.`;
     } else {
-      speech = `${title}. ${summary}. Here are the main required documents. For Identity proof, you can use: ${poiList.slice(0, 2).join(', or ')}. For Address proof, you can use: ${poaList.slice(0, 2).join(', or ')}. `;
-      if (rulesList.length > 0) speech += `Important note: ${rulesList[0]}`;
+      speech = `Main documents for ${title}: `;
+      if (poi.length) speech += `For Identity: ${poi[0]}. `;
+      if (poa.length) speech += `For Address: ${poa[0]}. `;
+      if (dob.length) speech += `For Date of Birth: ${dob[0]}. `;
+      speech += `Keep original documents and photocopies ready before visiting the government centre.`;
     }
 
-    speakText(speech, state.activeLang);
+    speakText(speech, lang);
   }
 
   // --- DOCUMENT QUESTION ANSWERING LOGIC ---
@@ -695,46 +787,105 @@
     if (!state.activeService) return;
     const s = state.activeService;
     const q = userQuestion.toLowerCase().trim();
-    const lang = state.activeLang === 'mixed' ? 'en' : state.activeLang;
+    const lang = state.activeLang === 'mixed' ? 'hi' : state.activeLang;
     const title = s.title[lang] || s.title.en;
 
-    const poi = (s.documents?.poi && (s.documents.poi[lang] || s.documents.poi.en)) || [];
-    const poa = (s.documents?.poa && (s.documents.poa[lang] || s.documents.poa.en)) || [];
-    const dob = (s.documents?.dob && (s.documents.dob[lang] || s.documents.dob.en)) || [];
+    const rawPoi = (s.documents?.poi && (s.documents.poi[lang] || s.documents.poi.en)) || [];
+    const rawPoa = (s.documents?.poa && (s.documents.poa[lang] || s.documents.poa.en)) || [];
+    const rawDob = (s.documents?.dob && (s.documents.dob[lang] || s.documents.dob.en)) || [];
     const rules = (s.rules && (s.rules[lang] || s.rules.en)) || [];
     const elig = (s.eligibility && (s.eligibility[lang] || s.eligibility.en)) || [];
 
+    const poi = rawPoi.map(simplifyDocText).filter(Boolean);
+    const poa = rawPoa.map(simplifyDocText).filter(Boolean);
+    const dob = rawDob.map(simplifyDocText).filter(Boolean);
+
     let answer = "";
 
+    // 1. Where / How to apply / portal
     if (q.includes('where') || q.includes('how to apply') || q.includes('portal') || q.includes('website') || q.includes('kahan') || q.includes('yelli') || q.includes('enge') || q.includes('apply')) {
-      if (s.sources?.portalUrl) {
-        answer = `You can apply for ${title} on the official portal (${s.sources.portalUrl}) or at your nearest citizen service centre.`;
+      if (lang === 'hi') {
+        answer = `${title} के लिए आप नज़दीकी सीएससी जन सेवा केंद्र या आधिकारिक सरकारी पोर्टल पर आवेदन कर सकते हैं।`;
+      } else if (lang === 'kn') {
+        answer = `${title} ಗಾಗಿ ನಿಮ್ಮ ಹತ್ತಿರದ ಗ್ರಾಮ ಒನ್ / ಸೇವಾ ಸಿಂಧು ಕೇಂದ್ರ ಅಥವಾ ಅಧಿಕೃತ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಅರ್ಜಿ ಸಲ್ಲಿಸಬಹುದು.`;
+      } else if (lang === 'ta') {
+        answer = `${title} விண்ணப்பிக்க உங்கள் அருகிலுள்ள இ-சேவை மையம் அல்லது அதிகாரப்பூர்வ போர்ட்டலைப் பயன்படுத்தவும்.`;
       } else {
-        answer = `You can apply for ${title} through the authorized government office, Seva Sindhu / e-Sevai centre, or online portal.`;
+        answer = `You can apply for ${title} at your nearest CSC/Seva Kendra or on the official government portal.`;
       }
-    } else if (q.includes('address') || q.includes('poa') || q.includes('pata') || q.includes('vilasa') || q.includes('mugavari')) {
-      answer = `For address proof for ${title}, accepted papers are: ${poa.join(', ')}.`;
-    } else if (q.includes('identity') || q.includes('poi') || q.includes('pehechan') || q.includes('gurutu') || q.includes('adayaalam')) {
-      answer = `For identity proof for ${title}, accepted papers are: ${poi.join(', ')}.`;
-    } else if (q.includes('fee') || q.includes('money') || q.includes('cost') || q.includes('paisa') || q.includes('shulka') || q.includes('katnam')) {
-      answer = `Vaani Seva does not charge any fee. Official government fee will be displayed directly on the authorised portal or government counter.`;
-    } else if (q.includes('salary') || q.includes('wage') || q.includes('slip') || q.includes('income') || q.includes('job') || q.includes('work')) {
-      answer = rules.length > 1 ? rules[1] : `If you do not have salary slips, carry a simple self-declaration of your income for the revenue or verification officer.`;
-    } else if (q.includes('eligib') || q.includes('who') || q.includes('kon') || q.includes('yaaru') || q.includes('yaar')) {
-      answer = elig.join(' ') || `Any eligible resident can apply with valid proof of identity and residence.`;
-    } else {
-      // General overview answer
-      answer = `${title}: ${s.summary[lang] || s.summary.en} Accepted identity proofs: ${poi.slice(0, 2).join(', ')}. Accepted address proofs: ${poa.slice(0, 2).join(', ')}.`;
+    }
+    // 2. Address proof
+    else if (q.includes('address') || q.includes('poa') || q.includes('pata') || q.includes('vilasa') || q.includes('mugavari') || q.includes('electric') || q.includes('bill') || q.includes('rent')) {
+      const topPoa = poa[0] || (poa.length ? poa.join(', ') : 'बिजली बिल या राशन कार्ड');
+      if (lang === 'hi') {
+        answer = `${title} में पते के प्रमाण के लिए: ${topPoa} मान्य है।`;
+      } else if (lang === 'kn') {
+        answer = `${title} ಗೆ ವಿಳಾಸದ ಪುರಾವೆಯಾಗಿ: ${topPoa} ಸಲ್ಲಿಸಬಹುದು.`;
+      } else if (lang === 'ta') {
+        answer = `${title} முகவரிச் சான்றாக: ${topPoa} ஏற்றுக்கொள்ளப்படும்.`;
+      } else {
+        answer = `For address proof for ${title}, accepted document is: ${topPoa}.`;
+      }
+    }
+    // 3. Identity proof
+    else if (q.includes('identity') || q.includes('poi') || q.includes('pehechan') || q.includes('gurutu') || q.includes('adayaalam') || q.includes('photo') || q.includes('card')) {
+      const topPoi = poi[0] || (poi.length ? poi.join(', ') : 'आधार या वोटर कार्ड');
+      if (lang === 'hi') {
+        answer = `${title} में पहचान के प्रमाण के लिए: ${topPoi} मान्य है।`;
+      } else if (lang === 'kn') {
+        answer = `${title} ಗೆ ಗುರುತಿನ ಪುರಾವೆಯಾಗಿ: ${topPoi} ಸಲ್ಲಿಸಬಹುದು.`;
+      } else if (lang === 'ta') {
+        answer = `${title} அடையாளச் சான்றாக: ${topPoi} ஏற்றுக்கொள்ளப்படும்.`;
+      } else {
+        answer = `For identity proof for ${title}, accepted document is: ${topPoi}.`;
+      }
+    }
+    // 4. Fee / Cost
+    else if (q.includes('fee') || q.includes('money') || q.includes('cost') || q.includes('paisa') || q.includes('shulka') || q.includes('katnam') || q.includes('charge')) {
+      if (lang === 'hi') {
+        answer = `वाणी सेवा पूरी तरह मुफ़्त मार्गदर्शक है। सरकारी केंद्र में केवल आधिकारिक सरकारी रसीद शुल्क ही दें।`;
+      } else if (lang === 'kn') {
+        answer = `ವಾಣಿ ಸೇವೆ ಸಂಪೂರ್ಣ ಉಚಿತ ಮಾರ್ಗದರ್ಶಿ. ಸರ್ಕಾರಿ ಕಚೇರಿಯಲ್ಲಿ ಅಧಿಕೃತ ರಶೀದಿ ಶುಲ್ಕವನ್ನು ಮಾತ್ರ ಪಾವತಿಸಿ.`;
+      } else if (lang === 'ta') {
+        answer = `வாணி சேவை முற்றிலும் இலவச வழிகாட்டி. அரசு மையத்தில் அதிகாரப்பூர்வ ரசீது கட்டணத்தை மட்டுமே செலுத்துங்கள்.`;
+      } else {
+        answer = `Vaani Seva is free. Pay only the official receipt fee prescribed at the authorized government counter.`;
+      }
+    }
+    // 5. Eligibility
+    else if (q.includes('eligib') || q.includes('who') || q.includes('kon') || q.includes('yaaru') || q.includes('yaar')) {
+      const topElig = elig[0] || 'सभी पात्र नागरिक';
+      if (lang === 'hi') {
+        answer = `पात्रता: ${topElig}। सही दस्तावेज़ों के साथ कोई भी पात्र नागरिक आवेदन कर सकता है।`;
+      } else if (lang === 'kn') {
+        answer = `ಅರ್ಹತೆ: ${topElig}. ಸರಿಯಾದ ದಾಖಲೆಗಳಿರುವ ಅರ್ಹ ನಾಗರಿಕರು ಅರ್ಜಿ ಸಲ್ಲಿಸಬಹುದು.`;
+      } else if (lang === 'ta') {
+        answer = `தகுதி: ${topElig}. சரியான ஆவணங்களுடன் தகுதியான குடிமக்கள் விண்ணப்பிக்கலாம்.`;
+      } else {
+        answer = `Eligibility: ${topElig}. Any eligible citizen with valid proofs can apply.`;
+      }
+    }
+    // 6. Default general guidance
+    else {
+      if (lang === 'hi') {
+        answer = `${title} के लिए मुख्य पहचान: ${poi[0] || 'आधार कार्ड'}, और पता: ${poa[0] || 'बिजली बिल या राशन कार्ड'} लेकर जाएँ।`;
+      } else if (lang === 'kn') {
+        answer = `${title} ಗಾಗಿ ಮುಖ್ಯ ಗುರುತು: ${poi[0] || 'ಆಧಾರ್ ಕಾರ್ಡ್'}, ಮತ್ತು ವಿಳಾಸ: ${poa[0] || 'ವಿದ್ಯುತ್ ಬಿಲ್ ಅಥವಾ ರೇಷನ್ ಕಾರ್ಡ್'} ತೆಗೆದುಕೊಂಡು ಹೋಗಿ.`;
+      } else if (lang === 'ta') {
+        answer = `${title} க்கு அடையாளச் சான்று: ${poi[0] || 'ஆதார்'}, முகவரிச் சான்று: ${poa[0] || 'மின்சார பில்'} கொண்டு செல்லவும்.`;
+      } else {
+        answer = `For ${title}, carry primary identity (${poi[0] || 'Aadhaar'}) and address proof (${poa[0] || 'Electricity bill/Ration card'}).`;
+      }
     }
 
-    // Display answer
+    // Display answer cleanly
     if (el.modalQuestionAnswer) {
-      el.modalQuestionAnswer.innerHTML = `<strong>Answer:</strong> ${answer}`;
+      el.modalQuestionAnswer.innerHTML = `<strong>💡 উত্তর / उत्तर / ಉತ್ತರ / Answer:</strong><div class="mt-1 fs-6">${answer}</div>`;
       el.modalQuestionAnswer.classList.remove('d-none');
     }
 
-    // Read aloud answer cleanly
-    speakText(answer, state.activeLang);
+    // Read aloud answer in active language
+    speakText(answer, lang);
   }
 
   // --- USER PROFILE & HISTORY ---
