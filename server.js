@@ -9,6 +9,7 @@ const rateLimit = require('express-rate-limit');
 const authRoutes = require('./routes/auth');
 const serviceRoutes = require('./routes/services');
 const ttsRoutes = require('./routes/tts');
+const aiRoutes = require('./routes/ai');
 const { loadChecklists } = require('./routes/services');
 
 const app = express();
@@ -26,7 +27,7 @@ app.use(helmet({
       styleSrc: ["'self'", 'https://cdn.jsdelivr.net', 'https://fonts.googleapis.com'],
       fontSrc: ["'self'", 'https://fonts.gstatic.com', 'https://cdn.jsdelivr.net'],
       imgSrc: ["'self'", 'data:'],
-      connectSrc: ["'self'"],
+      connectSrc: ["'self'", 'https://generativelanguage.googleapis.com'],
       mediaSrc: ["'self'", 'blob:'],
       objectSrc: ["'none'"],
       baseUri: ["'self'"],
@@ -73,6 +74,7 @@ app.use('/api/auth/signup', authLimiter);
 app.use('/api/auth', authRoutes);
 app.use('/api/services', serviceRoutes);
 app.use('/api/tts', ttsRoutes);
+app.use('/api/ai', aiRoutes);
 
 app.use('/api', (req, res) => {
   res.status(404).json({ code: 'missing', error: 'Not found' });

@@ -407,34 +407,51 @@
   }
 
   // --- QUERY & KEYWORD MATCHING ---
-  function handleVoiceQuery(query) {
-    updateVoiceStatus('processing', 'Checking services...');
-    const matchedService = findMatchingService(query);
+  async function handleVoiceQuery(query) {
+    updateVoiceStatus('processing', 'Understanding...');
+
+    const lang = state.activeLang === 'mixed' ? 'hi' : state.activeLang;
+
+    // 1. Try AI intent detection first
+    let matchedService = null;
+    try {
+      const aiRes = await fetch('/api/ai/intent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query, lang: state.activeLang })
+      });
+      if (aiRes.ok) {
+        const aiData = await aiRes.json();
+        if (aiData.serviceId && state.servicesData) {
+          matchedService = state.servicesData.services.find(s => s.id === aiData.serviceId) || null;
+        }
+      }
+    } catch (e) {
+      console.warn('AI intent failed, falling back to keyword match:', e.message);
+    }
+
+    // 2. Fallback to keyword matching if AI unavailable
+    if (!matchedService) {
+      matchedService = findMatchingService(query);
+    }
 
     if (matchedService) {
       el.retryPrompt.classList.add('d-none');
-      const lang = state.activeLang === 'mixed' ? 'hi' : state.activeLang;
-      const title = matchedService.title[lang] || matchedService.title.en;
-
-      // Speak confirmation
       const confirmationText = getLocalizedConfirmation(matchedService, lang);
       speakText(confirmationText, lang);
-
-      // Open detail modal & save to history
       setTimeout(() => {
         openServiceDetail(matchedService, 'voice');
       }, 500);
     } else {
       updateVoiceStatus('ready', 'Tap Mic & Ask');
       el.retryPrompt.classList.remove('d-none');
-      const lang = state.activeLang === 'mixed' ? 'hi' : state.activeLang;
-      let notFoundMsg = "Could not find that document. Try saying Aadhaar, PAN card, Income certificate, or Ration card.";
+      let notFoundMsg = "Could not find that service. Please try saying: Aadhaar, PAN card, Caste certificate, Income certificate, or Ration card.";
       if (lang === 'hi') {
-        notFoundMsg = "दस्तावेज़ नहीं मिला। कृपया आधार, पैन कार्ड, आय प्रमाण पत्र या राशन कार्ड बोलें।";
+        notFoundMsg = "सेवा नहीं मिली। कृपया बोलें: आधार, पैन कार्ड, जाति प्रमाण पत्र, आय प्रमाण पत्र, या राशन कार्ड।";
       } else if (lang === 'kn') {
-        notFoundMsg = "ದಾಖಲೆ ಕಂಡುಬಂದಿಲ್ಲ. ದಯವಿಟ್ಟು ಆಧಾರ್, ಪ್ಯಾನ್ ಕಾರ್ಡ್, ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ ಅಥವಾ ಪಡಿತರ ಚೀಟಿ ಎಂದು ಹೇಳಿ.";
+        notFoundMsg = "ಸೇವೆ ಕಂಡುಬಂದಿಲ್ಲ. ದಯವಿಟ್ಟು ಹೇಳಿ: ಆಧಾರ್, ಪ್ಯಾನ್ ಕಾರ್ಡ್, ಜಾತಿ ಪ್ರಮಾಣಪತ್ರ, ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ, ಅಥವಾ ಪಡಿತರ ಚೀಟಿ.";
       } else if (lang === 'ta') {
-        notFoundMsg = "ஆவணம் கிடைக்கவில்லை. ஆதார், பான் கார்டு, வருமானச் சான்றிதழ் அல்லது ரேஷன் கார்டு என கூறவும்.";
+        notFoundMsg = "சேவை கிடைக்கவில்லை. கூறவும்: ஆதார், பான் கார்டு, சாதிச் சான்றிதழ், வருமானச் சான்றிதழ், அல்லது ரேஷன் கார்டு.";
       }
       speakText(notFoundMsg, lang);
     }
@@ -828,122 +845,90 @@
     speakText(speech, lang);
   }
 
-  // --- DOCUMENT QUESTION ANSWERING LOGIC ---
-  function answerDocumentQuestion(userQuestion) {
-    if (!state.activeService) return;
-    const s = state.activeService;
-    const q = userQuestion.toLowerCase().trim();
+  // --- DOCUMENT QUESTION ANSWERING (AI-powered) ---
+  async function answerDocumentQuestion(userQuestion) {
+    if (!userQuestion || !userQuestion.trim()) return;
     const lang = state.activeLang === 'mixed' ? 'hi' : state.activeLang;
-    const title = s.title[lang] || s.title.en;
+    const serviceId = state.activeService ? state.activeService.id : null;
 
-    const rawPoi = (s.documents?.poi && (s.documents.poi[lang] || s.documents.poi.en)) || [];
-    const rawPoa = (s.documents?.poa && (s.documents.poa[lang] || s.documents.poa.en)) || [];
-    const rawDob = (s.documents?.dob && (s.documents.dob[lang] || s.documents.dob.en)) || [];
-    const rules = (s.rules && (s.rules[lang] || s.rules.en)) || [];
-    const elig = (s.eligibility && (s.eligibility[lang] || s.eligibility.en)) || [];
-
-    const poi = rawPoi.map(simplifyDocText).filter(Boolean);
-    const poa = rawPoa.map(simplifyDocText).filter(Boolean);
-    const dob = rawDob.map(simplifyDocText).filter(Boolean);
-
-    let answer = "";
-
-    // 1. Where / How to apply / portal / center
-    if (q.includes('where') || q.includes('how to apply') || q.includes('portal') || q.includes('website') || q.includes('kahan') || q.includes('kidhar') || q.includes('yelli') || q.includes('enge') || q.includes('apply') || q.includes('center') || q.includes('centre') || q.includes('office') || q.includes('kendr') || q.includes('ಕೇಂದ್ರ') || q.includes('மையம்')) {
-      if (lang === 'hi') {
-        answer = `${title} के लिए आप नज़दीकी सीएससी जन सेवा केंद्र, ब्लॉक तहसील कार्यालय, या आधिकारिक पोर्टल पर आवेदन कर सकते हैं।`;
-      } else if (lang === 'kn') {
-        answer = `${title} ಗಾಗಿ ನಿಮ್ಮ ಹತ್ತಿರದ ಗ್ರಾಮ ಒನ್, ಬೆಂಗಳೂರು ಒನ್, ಸೇವಾ ಸಿಂಧು ಕೇಂದ್ರ ಅಥವಾ ನಾಡಕಚೇರಿಯಲ್ಲಿ ಅರ್ಜಿ ಸಲ್ಲಿಸಬಹುದು.`;
-      } else if (lang === 'ta') {
-        answer = `${title} விண்ணப்பிக்க உங்கள் அருகிலுள்ள இ-சேவை மையம் அல்லது தாலுகா அலுவலகத்தைப் பயன்படுத்தவும்.`;
-      } else {
-        answer = `You can apply for ${title} at your nearest CSC/Seva Kendra, Taluk office, or on the official government portal.`;
-      }
-    }
-    // 2. Address proof / Electricity / Rent / House
-    else if (q.includes('address') || q.includes('poa') || q.includes('pata') || q.includes('vilasa') || q.includes('mugavari') || q.includes('electric') || q.includes('bijli') || q.includes('current') || q.includes('bill') || q.includes('rent') || q.includes('kiraya') || q.includes('house') || q.includes('ghar') || q.includes('mane') || q.includes('veedu') || q.includes('gas')) {
-      const topPoa = poa[0] || (poa.length ? poa.join(', ') : 'बिजली बिल या राशन कार्ड');
-      if (lang === 'hi') {
-        answer = `${title} में पते के प्रमाण के लिए: ${topPoa} मान्य है। बिजली बिल, राशन कार्ड या वोटर कार्ड ले जा सकते हैं।`;
-      } else if (lang === 'kn') {
-        answer = `${title} ಗೆ ವಿಳಾಸದ ಪುರಾವೆಯಾಗಿ: ${topPoa} ಸಲ್ಲಿಸಬಹುದು. ವಿದ್ಯುತ್ ಬಿಲ್ ಅಥವಾ ಪಡಿತರ ಚೀಟಿ ಮಾನ್ಯವಾಗಿದೆ.`;
-      } else if (lang === 'ta') {
-        answer = `${title} முகவரிச் சான்றாக: ${topPoa} ஏற்றுக்கொள்ளப்படும். மின்சார பில் அல்லது ரேஷன் அட்டை போதுமானது.`;
-      } else {
-        answer = `For address proof for ${title}, accepted document is: ${topPoa}. Electricity bill, ration card, or voter card is valid.`;
-      }
-    }
-    // 3. Identity proof / Photo / Name / Card / Aadhaar
-    else if (q.includes('identity') || q.includes('poi') || q.includes('pehechan') || q.includes('gurutu') || q.includes('adayaalam') || q.includes('photo') || q.includes('card') || q.includes('aadhaar') || q.includes('aadhar') || q.includes('voter') || q.includes('pan')) {
-      const topPoi = poi[0] || (poi.length ? poi.join(', ') : 'आधार या वोटर कार्ड');
-      if (lang === 'hi') {
-        answer = `${title} में पहचान के प्रमाण के लिए: ${topPoi} मान्य है। मूल कार्ड और दो पासपोर्ट फोटो साथ रखें।`;
-      } else if (lang === 'kn') {
-        answer = `${title} ಗೆ ಗುರುತಿನ ಪುರಾವೆಯಾಗಿ: ${topPoi} ಸಲ್ಲಿಸಬಹುದು. ಮೂಲ ದಾಖಲೆ ಮತ್ತು 2 ಪಾಸ್‌ಪೋರ್ಟ್ ಸೈಜ್ ಫೋಟೋ ತೆಗೆದುಕೊಂಡು ಹೋಗಿ.`;
-      } else if (lang === 'ta') {
-        answer = `${title} அடையாளச் சான்றாக: ${topPoi} ஏற்றுக்கொள்ளப்படும். அசல் அட்டை மற்றும் 2 பாஸ்போர்ட் புகைப்படங்களை கொண்டு செல்லவும்.`;
-      } else {
-        answer = `For identity proof for ${title}, accepted document is: ${topPoi}. Carry the original card and 2 passport photos.`;
-      }
-    }
-    // 4. Fee / Money / Cost / Charges
-    else if (q.includes('fee') || q.includes('money') || q.includes('cost') || q.includes('paisa') || q.includes('shulka') || q.includes('katnam') || q.includes('charge') || q.includes('kitna') || q.includes('eshtu') || q.includes('evvalavu')) {
-      if (lang === 'hi') {
-        answer = `वाणी सेवा पूरी तरह मुफ़्त है। सरकारी केंद्र में केवल ₹25 से ₹50 की आधिकारिक सरकारी रसीद शुल्क ही लगती है, दलालों को पैसे न दें।`;
-      } else if (lang === 'kn') {
-        answer = `ವಾಣಿ ಸೇವೆ ಸಂಪೂರ್ಣ ಉಚಿತ ಮಾರ್ಗದರ್ಶಿ. ಸರ್ಕಾರಿ ಕೇಂದ್ರದಲ್ಲಿ ಕೇವಲ ಅಧಿಕೃತ ರಶೀದಿ ಶುಲ್ಕ (ಸಾಮಾನ್ಯವಾಗಿ ₹25-50) ನೀಡಿ, ಮಧ್ಯವರ್ತಿಗಳಿಗೆ ಹಣ ನೀಡಬೇಡಿ.`;
-      } else if (lang === 'ta') {
-        answer = `வாணி சேவை முற்றிலும் இலவச வழிகாட்டி. அரசு மையத்தில் அதிகாரப்பூர்வ ரசீது கட்டணத்தை (சுமார் ₹25-50) மட்டுமே செலுத்துங்கள்.`;
-      } else {
-        answer = `Vaani Seva is free. Pay only the nominal official government receipt fee (typically ₹25-₹50) at the counter. Do not pay middlemen.`;
-      }
-    }
-    // 5. Time / How many days / Delivery / Validity
-    else if (q.includes('time') || q.includes('day') || q.includes('din') || q.includes('dina') || q.includes('naal') || q.includes('kab') || q.includes('yaavaga') || q.includes('eppothu') || q.includes('valid') || q.includes('samay')) {
-      if (lang === 'hi') {
-        answer = `${title} आमतौर पर 7 से 15 कार्य दिवसों में बन जाता है। आवेदन के बाद मिली पावती रसीद से स्थिति जाँची जा सकती है।`;
-      } else if (lang === 'kn') {
-        answer = `${title} ಸಾಮಾನ್ಯವಾಗಿ 7 ರಿಂದ 15 ದಿನಗಳಲ್ಲಿ ದೊರೆಯುತ್ತದೆ. ರಸೀದಿಯಲ್ಲಿರುವ ಅರ್ಜಿ ಸಂಖ್ಯೆಯಿಂದ ಸ್ಥಿತಿ ತಿಳಿಯಬಹುದು.`;
-      } else if (lang === 'ta') {
-        answer = `${title} பொதுவாக 7 முதல் 15 வேலை நாட்களில் கிடைக்கும். ஒப்புதல் ரசீது மூலம் நிலையை சரிபார்க்கலாம்.`;
-      } else {
-        answer = `${title} usually takes 7 to 15 working days. You can track status using the application acknowledgment number.`;
-      }
-    }
-    // 6. Eligibility / Who can apply
-    else if (q.includes('eligib') || q.includes('who') || q.includes('kon') || q.includes('yaaru') || q.includes('yaar') || q.includes('patra')) {
-      const topElig = elig[0] || 'सभी पात्र नागरिक';
-      if (lang === 'hi') {
-        answer = `पात्रता: ${topElig}। सही दस्तावेज़ों के साथ कोई भी नागरिक आवेदन कर सकता है।`;
-      } else if (lang === 'kn') {
-        answer = `ಅರ್ಹತೆ: ${topElig}. ಸರಿಯಾದ ದಾಖಲೆಗಳಿರುವ ನಾಗರಿಕರು ಅರ್ಜಿ ಸಲ್ಲಿಸಬಹುದು.`;
-      } else if (lang === 'ta') {
-        answer = `தகுதி: ${topElig}. சரியான ஆவணங்களுடன் குடிமக்கள் விண்ணப்பிக்கலாம்.`;
-      } else {
-        answer = `Eligibility: ${topElig}. Any eligible citizen with valid proofs can apply.`;
-      }
-    }
-    // 6. Default general guidance
-    else {
-      if (lang === 'hi') {
-        answer = `${title} के लिए मुख्य पहचान: ${poi[0] || 'आधार कार्ड'}, और पता: ${poa[0] || 'बिजली बिल या राशन कार्ड'} लेकर जाएँ।`;
-      } else if (lang === 'kn') {
-        answer = `${title} ಗಾಗಿ ಮುಖ್ಯ ಗುರುತು: ${poi[0] || 'ಆಧಾರ್ ಕಾರ್ಡ್'}, ಮತ್ತು ವಿಳಾಸ: ${poa[0] || 'ವಿದ್ಯುತ್ ಬಿಲ್ ಅಥವಾ ರೇಷನ್ ಕಾರ್ಡ್'} ತೆಗೆದುಕೊಂಡು ಹೋಗಿ.`;
-      } else if (lang === 'ta') {
-        answer = `${title} க்கு அடையாளச் சான்று: ${poi[0] || 'ஆதார்'}, முகவரிச் சான்று: ${poa[0] || 'மின்சார பில்'} கொண்டு செல்லவும்.`;
-      } else {
-        answer = `For ${title}, carry primary identity (${poi[0] || 'Aadhaar'}) and address proof (${poa[0] || 'Electricity bill/Ration card'}).`;
-      }
-    }
-
-    // Display answer cleanly
+    // Show loading state
     if (el.modalQuestionAnswer) {
-      el.modalQuestionAnswer.innerHTML = `<strong>💡 উত্তর / उत्तर / ಉತ್ತರ / Answer:</strong><div class="mt-1 fs-6">${answer}</div>`;
+      const loadingText = {
+        kn: '⏳ ಉತ್ತರ ಹುಡುಕುತ್ತಿದ್ದೇನೆ...',
+        ta: '⏳ பதில் தேடுகிறேன்...',
+        hi: '⏳ उत्तर खोज रहे हैं...',
+        en: '⏳ Finding answer...'
+      }[lang] || '⏳ Finding answer...';
+      el.modalQuestionAnswer.innerHTML = `<em class="text-muted">${loadingText}</em>`;
       el.modalQuestionAnswer.classList.remove('d-none');
     }
 
-    // Read aloud answer in active language
+    let answer = '';
+    try {
+      const aiRes = await fetch('/api/ai/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ serviceId, question: userQuestion, lang })
+      });
+      if (aiRes.ok) {
+        const aiData = await aiRes.json();
+        answer = aiData.answer || '';
+      }
+    } catch (e) {
+      console.warn('AI ask failed:', e.message);
+    }
+
+    // Fallback: use old keyword logic if AI unavailable or empty
+    if (!answer) {
+      answer = legacyAnswerQuestion(userQuestion, lang);
+    }
+
+    if (!answer) {
+      answer = {
+        kn: 'ಕ್ಷಮಿಸಿ, ಈ ಪ್ರಶ್ನೆಗೆ ಉತ್ತರ ಸಿಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+        ta: 'மன்னிக்கவும், பதில் கிடைக்கவில்லை. மீண்டும் முயற்சிக்கவும்.',
+        hi: 'क्षमा करें, उत्तर नहीं मिला। कृपया फिर से पूछें।',
+        en: 'Sorry, could not find an answer. Please try again.'
+      }[lang] || 'Sorry, could not find an answer.';
+    }
+
+    // Display
+    if (el.modalQuestionAnswer) {
+      el.modalQuestionAnswer.innerHTML = `<strong>💡</strong> <span class="fs-6">${answer}</span>`;
+      el.modalQuestionAnswer.classList.remove('d-none');
+    }
     speakText(answer, lang);
+  }
+
+  // Legacy keyword-based fallback (kept as backup when AI unavailable)
+  function legacyAnswerQuestion(userQuestion, lang) {
+    if (!state.activeService) return '';
+    const s = state.activeService;
+    const q = userQuestion.toLowerCase().trim();
+    const title = s.title[lang] || s.title.en;
+    const poi = (s.documents?.poi?.[lang] || s.documents?.poi?.en || []);
+    const poa = (s.documents?.poa?.[lang] || s.documents?.poa?.en || []);
+    const elig = (s.eligibility?.[lang] || s.eligibility?.en || []);
+
+    if (q.includes('fee') || q.includes('cost') || q.includes('paisa') || q.includes('shulka') || q.includes('katnam')) {
+      return { hi: 'सरकारी केंद्र में केवल ₹25–50 की रसीद शुल्क लगती है।', kn: 'ಸರ್ಕಾರಿ ಕೇಂದ್ರದಲ್ಲಿ ₹25-50 ರಶೀದಿ ಶುಲ್ಕ ಮಾತ್ರ.', ta: 'அரசு மையத்தில் ₹25-50 ரசீது கட்டணம் மட்டும்.', en: 'Only ₹25–50 official receipt fee at government centre.' }[lang] || '';
+    }
+    if (q.includes('where') || q.includes('apply') || q.includes('kahan') || q.includes('yelli') || q.includes('enge')) {
+      return { hi: `${title} के लिए नज़दीकी CSC केंद्र या तहसील कार्यालय जाएँ।`, kn: `${title} ಗೆ ನಿಮ್ಮ ಹತ್ತಿರದ ಗ್ರಾಮ ಒನ್ ಅಥವಾ ನಾಡಕಚೇರಿ ಹೋಗಿ.`, ta: `${title} க்கு அருகிலுள்ள இ-சேவை மையம் செல்லவும்.`, en: `Visit your nearest CSC or Taluk office for ${title}.` }[lang] || '';
+    }
+    if (q.includes('time') || q.includes('day') || q.includes('din') || q.includes('naal')) {
+      return { hi: `${title} 7 से 15 कार्य दिवसों में मिलता है।`, kn: `${title} ಸಾಮಾನ್ಯವಾಗಿ 7-15 ದಿನಗಳಲ್ಲಿ ದೊರೆಯುತ್ತದೆ.`, ta: `${title} 7-15 நாட்களில் கிடைக்கும்.`, en: `${title} typically takes 7–15 working days.` }[lang] || '';
+    }
+    if (poi.length && (q.includes('identity') || q.includes('id proof') || q.includes('photo') || q.includes('pehechan'))) {
+      return { hi: `पहचान के लिए: ${poi[0]}`, kn: `ಗುರುತಿನ ಪುರಾವೆ: ${poi[0]}`, ta: `அடையாளச் சான்று: ${poi[0]}`, en: `Identity proof: ${poi[0]}` }[lang] || '';
+    }
+    if (poa.length && (q.includes('address') || q.includes('pata') || q.includes('vilasa') || q.includes('mugavari'))) {
+      return { hi: `पते के लिए: ${poa[0]}`, kn: `ವಿಳಾಸದ ಪುರಾವೆ: ${poa[0]}`, ta: `முகவரிச் சான்று: ${poa[0]}`, en: `Address proof: ${poa[0]}` }[lang] || '';
+    }
+    if (elig.length && (q.includes('eligib') || q.includes('who') || q.includes('yaaru') || q.includes('yaar'))) {
+      return { hi: `पात्रता: ${elig[0]}`, kn: `ಅರ್ಹತೆ: ${elig[0]}`, ta: `தகுதி: ${elig[0]}`, en: `Eligibility: ${elig[0]}` }[lang] || '';
+    }
+    return '';
   }
 
   // --- USER PROFILE & HISTORY ---
