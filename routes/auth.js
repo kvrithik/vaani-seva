@@ -12,7 +12,8 @@ function secret() {
 }
 
 function dbReady() {
-  return true;
+  const mongoose = require('mongoose');
+  return mongoose.connection.readyState === 1;
 }
 
 function normalizeAccount(raw) {

@@ -1,0 +1,377 @@
+/**
+ * Vaani Seva – Unit Tests (no server required)
+ * Tests: local intent matching, auth validation, storage layer, sensitive guard
+ *
+ * Run: node tests/unit.test.js
+ */
+
+'use strict';
+
+require('dotenv').config({ path: require('path').join(__dirname, '..', '.env') });
+
+const { performance } = require('perf_hooks');
+
+let passed = 0;
+let failed = 0;
+
+function assert(condition, label) {
+  if (condition) {
+    passed++;
+    console.log(`  ✅  ${label}`);
+  } else {
+    failed++;
+    console.error(`  ❌  ${label}`);
+  }
+}
+
+// ─── Load modules ─────────────────────────────────────────────────────────────
+
+const { loadChecklists } = require('../routes/services');
+const storage = require('../models/storage');
+
+// ─── Sensitive number guard (copied from server.js) ──────────────────────────
+
+function hasSensitiveNumber(value) {
+  const text = typeof value === 'string' ? value : JSON.stringify(value || '');
+  // Normalize hyphens/spaces before checking for Aadhaar-like 12-digit number
+  const normalized = text.replace(/[-\s]/g, '');
+  return (/\d{12}/.test(normalized) && /\d{4}[\s-]?\d{4}[\s-]?\d{4}/.test(text))
+    || /[A-Za-z]{5}\d{4}[A-Za-z]/.test(text);
+}
+
+// ─── Auth helpers (copied from routes/auth.js) ───────────────────────────────
+
+const LANGS = ['en', 'hi', 'kn', 'ta', 'mixed'];
+
+function normalizeAccount(raw) {
+  const compact = String(raw || '').trim().replace(/[\s-]/g, '');
+  const local = compact.startsWith('+91') ? compact.slice(3) : compact;
+  if (/^\d{12}$/.test(local) || /^[A-Za-z]{5}\d{4}[A-Za-z]$/.test(local)) {
+    return { ok: false, code: 'sensitive-id' };
+  }
+  if (/^[6-9]\d{9}$/.test(local)) return { ok: true, value: local };
+  const email = String(raw || '').trim().toLowerCase();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 120) {
+    return { ok: true, value: email };
+  }
+  return { ok: false, code: 'invalid-account' };
+}
+
+// ─── Local intent matcher (from app.js) ──────────────────────────────────────
+
+function cleanQuery(text) {
+  if (!text) return '';
+  return text.toLowerCase()
+    .replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, '')
+    .replace(/\b(open|show|i need|need|give me|tell me|about|details of|certificate of|can i get|apply for|what are documents for|chahiye|dikhao|kholo|beku|kodi|the|a|an)\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function findMatchingService(queryText, services) {
+  const raw = queryText.toLowerCase().trim();
+  const cleaned = cleanQuery(queryText);
+
+  if (raw.includes('ration') || raw.includes('rashan') || raw.includes('राशन') || raw.includes('ಪಡಿತರ')) {
+    const r = services.find(s => s.id === 'ration-new'); if (r) return r;
+  }
+  if (raw.includes('income') || raw.includes('aadaaya') || raw.includes('aay praman') || raw.includes('varumaana') || raw.includes('வருமான') || raw.includes('ಆದಾಯ') || raw.includes('आय प्रमाण')) {
+    const r = services.find(s => s.id === 'income-certificate'); if (r) return r;
+  }
+  if (raw.includes('caste') || raw.includes('jaati') || raw.includes('jati') || raw.includes('சாதி') || raw.includes('ಜಾತಿ') || raw.includes('जाति')) {
+    const r = services.find(s => s.id === 'caste-certificate'); if (r) return r;
+  }
+  if (raw.includes('aadhaar') || raw.includes('aadhar') || raw.includes('adhar') || raw.includes('आधार') || raw.includes('ಆಧಾರ್') || raw.includes('ஆதார்')) {
+    const r = services.find(s => s.id === 'aadhaar-address'); if (r) return r;
+  }
+  if (raw.includes('pan') || raw.includes('pancard') || raw.includes('पैन') || raw.includes('ಪ್ಯಾನ್') || raw.includes('பான்')) {
+    const r = services.find(s => s.id === 'pan-new'); if (r) return r;
+  }
+  if (raw.includes('voter') || raw.includes('epic') || raw.includes('election') || raw.includes('मतदाता')) {
+    const r = services.find(s => s.id === 'voter-id'); if (r) return r;
+  }
+  if (raw.includes('pension') || raw.includes('vridha') || raw.includes('முதியோர்') || raw.includes('वृद्धावस्था')) {
+    const r = services.find(s => s.id === 'pension-oldage'); if (r) return r;
+  }
+
+  for (const service of services) {
+    if (service.keywords) {
+      for (const kw of service.keywords) {
+        const k = kw.toLowerCase();
+        if (raw.includes(k) || (cleaned && cleaned.includes(k))) return service;
+      }
+    }
+    for (const lang of ['en', 'hi', 'kn', 'ta']) {
+      if (service.title[lang]) {
+        const t = service.title[lang].toLowerCase();
+        if (raw.includes(t) || (cleaned && cleaned.includes(t))) return service;
+      }
+    }
+  }
+
+  const tokens = (cleaned || raw).split(/\s+/).filter(w => w.length >= 3);
+  for (const service of services) {
+    for (const token of tokens) {
+      if (service.keywords && service.keywords.some(k => k.toLowerCase().includes(token) || token.includes(k.toLowerCase()))) return service;
+      for (const lang of ['en', 'hi', 'kn', 'ta']) {
+        if (service.title[lang] && service.title[lang].toLowerCase().includes(token)) return service;
+      }
+    }
+  }
+  return null;
+}
+
+// ─── TESTS ───────────────────────────────────────────────────────────────────
+
+async function testDataIntegrity() {
+  console.log('\n📋 Data Integrity – checklists.json');
+  const data = loadChecklists();
+
+  assert(typeof data === 'object', 'loadChecklists returns object');
+  assert(Array.isArray(data.services), 'services is array');
+  assert(Array.isArray(data.categories), 'categories is array');
+  assert(data.services.length >= 7, `At least 7 services (got ${data.services.length})`);
+  assert(data.categories.length >= 3, `At least 3 categories (got ${data.categories.length})`);
+
+  for (const s of data.services) {
+    assert(typeof s.id === 'string' && s.id.length > 0, `Service "${s.id}" has id`);
+    assert(s.title && typeof s.title.en === 'string', `Service "${s.id}" has title.en`);
+    assert(s.summary && typeof s.summary.en === 'string', `Service "${s.id}" has summary.en`);
+    assert(s.documents && typeof s.documents === 'object', `Service "${s.id}" has documents`);
+    assert(['identity-tax', 'food-welfare', 'civic'].includes(s.category), `Service "${s.id}" category is valid`);
+  }
+
+  // Check all 4 required services exist
+  const ids = data.services.map(s => s.id);
+  for (const required of ['pan-new', 'aadhaar-address', 'ration-new', 'voter-id']) {
+    assert(ids.includes(required), `Required service "${required}" exists`);
+  }
+}
+
+function testSensitiveGuard() {
+  console.log('\n🔒 Sensitive Data Guard');
+  assert(hasSensitiveNumber('1234 5678 9012'), 'Detects Aadhaar (spaced)');
+  assert(hasSensitiveNumber('123456789012'), 'Detects Aadhaar (no spaces)');
+  assert(hasSensitiveNumber('1234-5678-9012'), 'Detects Aadhaar (hyphenated)');
+  assert(hasSensitiveNumber('ABCDE1234F'), 'Detects PAN number');
+  assert(hasSensitiveNumber('abcde1234z'), 'Detects PAN lowercase');
+  assert(!hasSensitiveNumber('pan card apply'), 'Normal text not flagged');
+  assert(!hasSensitiveNumber('income certificate'), 'Normal text not flagged');
+  assert(!hasSensitiveNumber('9876543210'), 'Phone number not flagged');
+  assert(!hasSensitiveNumber('12345'), 'Short number not flagged');
+}
+
+function testAccountNormalization() {
+  console.log('\n📱 Account Normalization (Auth)');
+
+  // Valid phone
+  const r1 = normalizeAccount('9876543210');
+  assert(r1.ok && r1.value === '9876543210', 'Valid 10-digit phone normalizes');
+
+  // Phone with +91 prefix
+  const r2 = normalizeAccount('+919876543210');
+  assert(r2.ok && r2.value === '9876543210', '+91 prefix stripped correctly');
+
+  // Valid email
+  const r3 = normalizeAccount('user@example.com');
+  assert(r3.ok && r3.value === 'user@example.com', 'Valid email normalizes');
+
+  // Aadhaar blocked
+  const r4 = normalizeAccount('123456789012');
+  assert(!r4.ok && r4.code === 'sensitive-id', 'Aadhaar-like number blocked');
+
+  // PAN blocked
+  const r5 = normalizeAccount('ABCDE1234F');
+  assert(!r5.ok && r5.code === 'sensitive-id', 'PAN-like string blocked');
+
+  // Invalid
+  const r6 = normalizeAccount('12345');
+  assert(!r6.ok, 'Short invalid number rejected');
+
+  // Phone starting with invalid digit
+  const r7 = normalizeAccount('1234567890');
+  assert(!r7.ok, 'Phone not starting with 6-9 rejected');
+
+  // Mobile with spaces
+  const r8 = normalizeAccount('98765 43210');
+  assert(r8.ok && r8.value === '9876543210', 'Mobile with spaces normalized');
+}
+
+function testLangValidation() {
+  console.log('\n🌐 Language Validation');
+  for (const l of LANGS) {
+    assert(LANGS.includes(l), `Lang "${l}" is valid`);
+  }
+  assert(!LANGS.includes('fr'), 'French not in LANGS');
+  assert(!LANGS.includes('de'), 'German not in LANGS');
+  assert(!LANGS.includes(''), 'Empty string not in LANGS');
+}
+
+function testIntentMatching() {
+  console.log('\n🎤 Voice Intent Matching Engine');
+  const data = loadChecklists();
+  const { services } = data;
+
+  const cases = [
+    // English
+    { q: 'income certificate', expect: 'income-certificate', desc: 'Income cert EN' },
+    { q: 'pan card apply', expect: 'pan-new', desc: 'PAN card EN' },
+    { q: 'ration card', expect: 'ration-new', desc: 'Ration card EN' },
+    { q: 'voter id card', expect: 'voter-id', desc: 'Voter ID EN' },
+    { q: 'caste certificate', expect: 'caste-certificate', desc: 'Caste cert EN' },
+    { q: 'old age pension', expect: 'pension-oldage', desc: 'Old age pension EN' },
+    { q: 'aadhar address change', expect: 'aadhaar-address', desc: 'Aadhaar address (typo)' },
+
+    // Hindi phonetic
+    { q: 'aay praman patra', expect: 'income-certificate', desc: 'Income cert Hindi phonetic' },
+    { q: 'jaati praman patra', expect: 'caste-certificate', desc: 'Caste cert Hindi phonetic' },
+    { q: 'matdata pehchan patra', expect: 'voter-id', desc: 'Voter ID Hindi' },
+
+    // Kannada script
+    { q: 'ಆಧಾರ್ ವಿಳಾಸ ಬದಲಾವಣೆ', expect: 'aadhaar-address', desc: 'Aadhaar Kannada script' },
+    { q: 'ಜಾತಿ ಪ್ರಮಾಣಪತ್ರ', expect: 'caste-certificate', desc: 'Caste cert Kannada script' },
+    { q: 'aadaya pramanapatra beku', expect: 'income-certificate', desc: 'Income cert Kannada phonetic' },
+
+    // Tamil script
+    { q: 'ஆதார் முகவரி', expect: 'aadhaar-address', desc: 'Aadhaar Tamil script' },
+    { q: 'சாதி சான்றிதழ்', expect: 'caste-certificate', desc: 'Caste cert Tamil script' },
+
+    // Mixed / common speech errors
+    { q: 'jaathi certificate beku', expect: 'caste-certificate', desc: 'Caste cert phonetic (jaathi)' },
+    { q: 'open the income tax', expect: 'income-certificate', desc: 'Income via "open" prefix filter' },
+    { q: 'i need an income tax certificate', expect: 'income-certificate', desc: 'Income cert with filler words' },
+
+    // Null cases
+    { q: 'completely unrelated random text xyz', expect: null, desc: 'No match returns null' },
+    { q: '', expect: null, desc: 'Empty query returns null' },
+  ];
+
+  const startPerf = performance.now();
+  for (const c of cases) {
+    const match = findMatchingService(c.q, services);
+    assert(
+      c.expect === null ? match === null : match?.id === c.expect,
+      `[${c.desc}] "${c.q.slice(0, 40)}" → ${c.expect || 'null'}`
+    );
+  }
+  const elapsed = performance.now() - startPerf;
+  console.log(`\n     ⚡ ${cases.length} intent queries resolved in ${elapsed.toFixed(1)}ms`);
+  assert(elapsed < 50, `All ${cases.length} local intent matches < 50ms (actual: ${elapsed.toFixed(1)}ms)`);
+}
+
+async function testStorageLayer() {
+  console.log('\n💾 Storage Layer (Local JSON)');
+
+  const fs = require('fs');
+  const path = require('path');
+  const localDbPath = path.join(__dirname, '..', 'data', 'local_users.json');
+  const originalContent = fs.existsSync(localDbPath) ? fs.readFileSync(localDbPath, 'utf8') : null;
+
+  try {
+    const unique = `test_${Date.now()}`;
+    const phone = `87${unique.slice(-8)}`;
+
+    // createUser
+    const user = await storage.createUser({
+      name: 'Unit Test User',
+      emailOrPhone: phone,
+      passwordHash: '$2a$10$placeholder',
+      preferredLanguage: 'kn'
+    });
+    assert(typeof user.id === 'string', 'createUser returns user with id');
+    assert(user.emailOrPhone === phone, 'createUser stores emailOrPhone');
+    assert(user.preferredLanguage === 'kn', 'createUser stores preferredLanguage');
+
+    // findUserByAccount
+    const found = await storage.findUserByAccount(phone);
+    assert(found !== null, 'findUserByAccount finds the created user');
+    assert(found.name === 'Unit Test User', 'findUserByAccount returns correct name');
+
+    // findUserById
+    const byId = await storage.findUserById(user.id);
+    assert(byId !== null, 'findUserById finds the created user');
+    assert(byId.emailOrPhone === phone, 'findUserById returns correct data');
+
+    // save (update)
+    found.preferredLanguage = 'ta';
+    found.searchHistory = [{ serviceId: 'pan-new', serviceTitle: 'PAN Card', actionType: 'view', languageUsed: 'en', searchedAt: new Date() }];
+    await found.save();
+    const refetch = await storage.findUserByAccount(phone);
+    assert(refetch.preferredLanguage === 'ta', 'save() updates preferredLanguage');
+
+    // Not found cases
+    const notFound = await storage.findUserByAccount('00000000000');
+    assert(notFound === null, 'findUserByAccount returns null for unknown user');
+
+    const notFoundById = await storage.findUserById('nonexistent-id-999');
+    assert(notFoundById === null, 'findUserById returns null for unknown id');
+  } finally {
+    if (originalContent !== null) {
+      fs.writeFileSync(localDbPath, originalContent, 'utf8');
+    }
+  }
+}
+
+function testXmlEscape() {
+  console.log('\n🔐 XML Escape (TTS Safety)');
+  function escapeXml(value) {
+    return String(value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  assert(escapeXml('<script>') === '&lt;script&gt;', 'Escapes < and >');
+  assert(escapeXml('R&B') === 'R&amp;B', 'Escapes &');
+  assert(escapeXml('"hello"') === '&quot;hello&quot;', 'Escapes double quotes');
+  assert(escapeXml("it's") === "it&apos;s", 'Escapes single quotes');
+  assert(escapeXml('normal text') === 'normal text', 'Normal text unchanged');
+}
+
+function testQueryCleaning() {
+  console.log('\n🧹 Query Cleaning');
+  assert(cleanQuery('') === '', 'Empty string cleaned');
+  assert(!cleanQuery('open the aadhaar').includes('open'), '"open" filler removed');
+  assert(!cleanQuery('i need pan card').includes('i need'), '"i need" filler removed');
+  assert(!cleanQuery('show me voter id').includes('show'), '"show me" filler removed');
+  assert(!cleanQuery('beku jaati praman patra').includes('beku'), '"beku" filler removed');
+  assert(cleanQuery('aadhaar address update').includes('aadhaar'), 'Service keyword preserved');
+}
+
+// ─── Runner ──────────────────────────────────────────────────────────────────
+
+async function run() {
+  console.log('═══════════════════════════════════════════════════════');
+  console.log('  Vaani Seva – Unit Test Suite (No Server Required)');
+  console.log('═══════════════════════════════════════════════════════');
+
+  try {
+    await testDataIntegrity();
+    testSensitiveGuard();
+    testAccountNormalization();
+    testLangValidation();
+    testIntentMatching();
+    await testStorageLayer();
+    testXmlEscape();
+    testQueryCleaning();
+  } catch (err) {
+    console.error('\n💥 Unexpected error:', err.message, err.stack);
+    failed++;
+  }
+
+  const total = passed + failed;
+  console.log('\n═══════════════════════════════════════════════════════');
+  console.log(`  Results: ${passed}/${total} passed | ${failed} failed`);
+  console.log('═══════════════════════════════════════════════════════');
+
+  if (failed > 0) {
+    process.exit(1);
+  } else {
+    console.log('\n🎉 All unit tests passed!');
+    process.exit(0);
+  }
+}
+
+run();

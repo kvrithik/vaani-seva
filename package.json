@@ -1,11 +1,13 @@
 {
   "name": "vaani-seva",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Vaani Seva — a pre-visit civic document guide for everyday citizens in India.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "test": "node tests/unit.test.js",
+    "test:integration": "node tests/test.js"
   },
   "engines": {
     "node": ">=18"

@@ -42,7 +42,10 @@ app.use(express.json({ limit: '20kb' }));
 
 function hasSensitiveNumber(value) {
   const text = typeof value === 'string' ? value : JSON.stringify(value || '');
-  return /\d{4}\s?\d{4}\s?\d{4}/.test(text) || /[A-Za-z]{5}\d{4}[A-Za-z]/.test(text);
+  // Normalize hyphens/spaces before checking for Aadhaar-like 12-digit number
+  const normalized = text.replace(/[-\s]/g, '');
+  return /\d{12}/.test(normalized) && /\d{4}[\s-]?\d{4}[\s-]?\d{4}/.test(text)
+    || /[A-Za-z]{5}\d{4}[A-Za-z]/.test(text);
 }
 
 app.use('/api', (req, res, next) => {

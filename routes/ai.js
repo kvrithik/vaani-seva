@@ -51,7 +51,6 @@ async function callGemini(prompt) {
   const data = await res.json();
   return (
     data?.candidates?.[0]?.content?.parts?.[0]?.text ||
-    data?.candidates?.[0]?.content?.parts?.[0]?.text ||
     ''
   ).trim();
 }
