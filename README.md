@@ -1,4 +1,4 @@
-# 🎙️ Vaani Seva (वाणी सेवा)
+# 🎙️ Vaani Seva 
 
 > **A Voice-First Civic Document Guide for Everyday Citizens in India.**
 
