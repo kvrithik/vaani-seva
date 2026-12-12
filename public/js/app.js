@@ -29,6 +29,90 @@
     en: { label: 'English', code: 'en-IN', voiceLang: 'en', fallbackSpeech: 'en-IN' }
   };
 
+  // Localized UI copy for the Service Detail Modal checklist & share features
+  const MODAL_I18N = {
+    en: {
+      checklistTitle: 'Accepted Document Checklist',
+      noDocsTitle: 'No Documents Required',
+      poiTitle: 'Proof of Identity',
+      poaTitle: 'Proof of Address',
+      dobTitle: 'Proof of Date of Birth',
+      readinessText: (checked, total) => `${checked} of ${total} required proofs ready`,
+      readyBadge: 'All Ready',
+      shareBtn: 'Share Checklist',
+      sharePanelTitle: 'Share or copy checklist summary',
+      shareWhatsApp: 'Share on WhatsApp',
+      copySummary: 'Copy Summary',
+      copied: 'Copied!',
+      nativeShare: 'Share via Device',
+      summaryHeader: 'Vaani Seva — Document Checklist',
+      feeLabel: 'Official Fee',
+      timelineLabel: 'Processing Timeline',
+      docsLabel: 'Required Documents',
+      portalLabel: 'Official Portal'
+    },
+    hi: {
+      checklistTitle: 'स्वीकृत दस्तावेज़ चेकलिस्ट',
+      noDocsTitle: 'कोई दस्तावेज़ आवश्यक नहीं',
+      poiTitle: 'पहचान का प्रमाण',
+      poaTitle: 'पते का प्रमाण',
+      dobTitle: 'जन्म तिथि का प्रमाण',
+      readinessText: (checked, total) => `${total} में से ${checked} आवश्यक प्रमाण तैयार`,
+      readyBadge: 'सभी तैयार',
+      shareBtn: 'चेकलिस्ट साझा करें',
+      sharePanelTitle: 'चेकलिस्ट सारांश साझा या कॉपी करें',
+      shareWhatsApp: 'WhatsApp पर साझा करें',
+      copySummary: 'सारांश कॉपी करें',
+      copied: 'कॉपी हो गया!',
+      nativeShare: 'अन्य ऐप से साझा करें',
+      summaryHeader: 'वाणी सेवा — दस्तावेज़ चेकलिस्ट',
+      feeLabel: 'आधिकारिक शुल्क',
+      timelineLabel: 'प्रसंस्करण समय',
+      docsLabel: 'आवश्यक दस्तावेज़',
+      portalLabel: 'आधिकारिक पोर्टल'
+    },
+    kn: {
+      checklistTitle: 'ಸ್ವೀಕೃತ ದಾಖಲೆಗಳ ಪಟ್ಟಿ',
+      noDocsTitle: 'ಯಾವುದೇ ದಾಖಲೆಗಳ ಅಗತ್ಯವಿಲ್ಲ',
+      poiTitle: 'ಗುರುತಿನ ಪುರಾವೆ',
+      poaTitle: 'ವಿಳಾಸದ ಪುರಾವೆ',
+      dobTitle: 'ಜನ್ಮ ದಿನಾಂಕದ ಪುರಾವೆ',
+      readinessText: (checked, total) => `${total} ರಲ್ಲಿ ${checked} ಅಗತ್ಯ ಪುರಾವೆಗಳು ಸಿದ್ಧ`,
+      readyBadge: 'ಎಲ್ಲಾ ಸಿದ್ಧ',
+      shareBtn: 'ಪಟ್ಟಿ ಹಂಚಿಕೊಳ್ಳಿ',
+      sharePanelTitle: 'ಪಟ್ಟಿ ಸಾರಾಂಶವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ ಅಥವಾ ನಕಲಿಸಿ',
+      shareWhatsApp: 'WhatsApp ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ',
+      copySummary: 'ಸಾರಾಂಶ ನಕಲಿಸಿ',
+      copied: 'ನಕಲಿಸಲಾಗಿದೆ!',
+      nativeShare: 'ಸಾಧನದ ಮೂಲಕ ಹಂಚಿಕೊಳ್ಳಿ',
+      summaryHeader: 'ವಾಣಿ ಸೇವಾ — ದಾಖಲೆಗಳ ಪಟ್ಟಿ',
+      feeLabel: 'ಅಧಿಕೃತ ಶುಲ್ಕ',
+      timelineLabel: 'ಪ್ರಕ್ರಿಯೆ ಸಮಯ',
+      docsLabel: 'ಅಗತ್ಯ ದಾಖಲೆಗಳು',
+      portalLabel: 'ಅಧಿಕೃತ ಜಾಲತಾಣ'
+    },
+    ta: {
+      checklistTitle: 'ஏற்கப்படும் ஆவணப் பட்டியல்',
+      noDocsTitle: 'ஆவணங்கள் தேவையில்லை',
+      poiTitle: 'அடையாளச் சான்று',
+      poaTitle: 'முகவரிச் சான்று',
+      dobTitle: 'பிறந்த தேதி சான்று',
+      readinessText: (checked, total) => `${total} இல் ${checked} தேவையான சான்றுகள் தயார்`,
+      readyBadge: 'அனைத்தும் தயார்',
+      shareBtn: 'பட்டியலைப் பகிரவும்',
+      sharePanelTitle: 'பட்டியல் சுருக்கத்தைப் பகிரவும் அல்லது நகலெடுக்கவும்',
+      shareWhatsApp: 'WhatsApp இல் பகிரவும்',
+      copySummary: 'சுருக்கத்தை நகலெடுக்கவும்',
+      copied: 'நகலெடுக்கப்பட்டது!',
+      nativeShare: 'சாதனம் மூலம் பகிரவும்',
+      summaryHeader: 'வாணி சேவா — ஆவணப் பட்டியல்',
+      feeLabel: 'அதிகாரப்பூர்வ கட்டணம்',
+      timelineLabel: 'செயலாக்க காலம்',
+      docsLabel: 'தேவையான ஆவணங்கள்',
+      portalLabel: 'அதிகாரப்பூர்வ தளம்'
+    }
+  };
+
 
 
   // DOM Elements
@@ -78,7 +162,15 @@
 
   // Profile UI
   profileAvatar: document.getElementById('profileAvatar'),
+  profileNameRow: document.getElementById('profileNameRow'),
   profileName: document.getElementById('profileName'),
+  btnEditProfileName: document.getElementById('btnEditProfileName'),
+  profileNameEditRow: document.getElementById('profileNameEditRow'),
+  inputEditProfileName: document.getElementById('inputEditProfileName'),
+  btnSaveProfileName: document.getElementById('btnSaveProfileName'),
+  btnCancelProfileName: document.getElementById('btnCancelProfileName'),
+  profileNameError: document.getElementById('profileNameError'),
+  profileUpdateToast: document.getElementById('profileUpdateToast'),
   profileAccount: document.getElementById('profileAccount'),
   profileLangSelect: document.getElementById('profileLangSelect'),
   historyList: document.getElementById('historyList'),
@@ -93,6 +185,20 @@
   btnModalReadAloud: document.getElementById('btnModalReadAloud'),
   btnModalStopAudio: document.getElementById('btnModalStopAudio'),
   btnModalAskQuestion: document.getElementById('btnModalAskQuestion'),
+  btnModalShareChecklist: document.getElementById('btnModalShareChecklist'),
+  lblModalShareChecklist: document.getElementById('lblModalShareChecklist'),
+  modalSharePanel: document.getElementById('modalSharePanel'),
+  lblSharePanelTitle: document.getElementById('lblSharePanelTitle'),
+  btnCloseSharePanel: document.getElementById('btnCloseSharePanel'),
+  modalSharePreview: document.getElementById('modalSharePreview'),
+  btnShareWhatsApp: document.getElementById('btnShareWhatsApp'),
+  lblShareWhatsApp: document.getElementById('lblShareWhatsApp'),
+  btnCopySummary: document.getElementById('btnCopySummary'),
+  lblCopySummary: document.getElementById('lblCopySummary'),
+  btnNativeShare: document.getElementById('btnNativeShare'),
+  lblNativeShare: document.getElementById('lblNativeShare'),
+  shareCopyToast: document.getElementById('shareCopyToast'),
+  lblShareCopied: document.getElementById('lblShareCopied'),
   modalQuestionBox: document.getElementById('modalQuestionBox'),
   btnCloseQuestionBox: document.getElementById('btnCloseQuestionBox'),
   modalQuestionInput: document.getElementById('modalQuestionInput'),
@@ -100,6 +206,16 @@
   btnModalQuestionSubmit: document.getElementById('btnModalQuestionSubmit'),
   modalQuestionAnswer: document.getElementById('modalQuestionAnswer'),
   modalEligibilityList: document.getElementById('modalEligibilityList'),
+  lblModalChecklistTitle: document.getElementById('lblModalChecklistTitle'),
+  lblModalNoDocsTitle: document.getElementById('lblModalNoDocsTitle'),
+  checklistReadinessBar: document.getElementById('checklistReadinessBar'),
+  readinessText: document.getElementById('readinessText'),
+  readinessBadge: document.getElementById('readinessBadge'),
+  readinessProgressWrap: document.getElementById('readinessProgressWrap'),
+  readinessProgressFill: document.getElementById('readinessProgressFill'),
+  lblModalPoiTitle: document.getElementById('lblModalPoiTitle'),
+  lblModalPoaTitle: document.getElementById('lblModalPoaTitle'),
+  lblModalDobTitle: document.getElementById('lblModalDobTitle'),
   modalPoiList: document.getElementById('modalPoiList'),
   modalPoaList: document.getElementById('modalPoaList'),
   modalDobList: document.getElementById('modalDobList'),
@@ -677,12 +793,197 @@
   }
 
   // --- SERVICE DETAIL MODAL ---
+  let shareCopyToastTimer = null;
+
+  function getModalLang(rawLang = state.activeLang) {
+    const resolved = rawLang === 'mixed' ? 'en' : rawLang;
+    return MODAL_I18N[resolved] ? resolved : 'en';
+  }
+
+  function getModalCopy(rawLang = state.activeLang) {
+    return MODAL_I18N[getModalLang(rawLang)];
+  }
+
+  function isNotRequiredDocItem(text) {
+    return /not required|आवश्यक नहीं|ಅಗತ್ಯವಿಲ್ಲ|தேவையில்லை/i.test(text || '');
+  }
+
+  function toArray(val) {
+    if (Array.isArray(val)) return val;
+    if (typeof val === 'string' && val.trim()) return [val.trim()];
+    return [];
+  }
+
+  function applyModalTranslations(lang) {
+    const t = getModalCopy(lang);
+    if (el.lblModalChecklistTitle) el.lblModalChecklistTitle.textContent = t.checklistTitle;
+    if (el.lblModalNoDocsTitle) el.lblModalNoDocsTitle.textContent = t.noDocsTitle;
+    if (el.lblModalPoiTitle) el.lblModalPoiTitle.textContent = t.poiTitle;
+    if (el.lblModalPoaTitle) el.lblModalPoaTitle.textContent = t.poaTitle;
+    if (el.lblModalDobTitle) el.lblModalDobTitle.textContent = t.dobTitle;
+    if (el.lblModalShareChecklist) el.lblModalShareChecklist.textContent = t.shareBtn;
+    if (el.lblSharePanelTitle) {
+      el.lblSharePanelTitle.innerHTML = `<i class="bi bi-send-check-fill me-1"></i> ${t.sharePanelTitle}`;
+    }
+    if (el.lblShareWhatsApp) el.lblShareWhatsApp.textContent = t.shareWhatsApp;
+    if (el.lblCopySummary) el.lblCopySummary.textContent = t.copySummary;
+    if (el.lblShareCopied) el.lblShareCopied.textContent = t.copied;
+    if (el.lblNativeShare) el.lblNativeShare.textContent = t.nativeShare;
+  }
+
+  function updateChecklistReadiness() {
+    if (!el.checklistReadinessBar || !el.readinessText || !el.readinessBadge || !el.readinessProgressFill) return;
+    const t = getModalCopy();
+    const docCardsContainer = document.getElementById('modalDocCardsContainer');
+    const inputs = docCardsContainer
+      ? Array.from(docCardsContainer.querySelectorAll('.doc-check-input'))
+      : [];
+    const total = inputs.length;
+    const checked = inputs.filter(input => input.checked).length;
+    const pct = total > 0 ? Math.round((checked / total) * 100) : 0;
+    const isComplete = total > 0 && checked === total;
+
+    el.readinessText.textContent = t.readinessText(checked, total);
+    el.readinessBadge.textContent = isComplete ? `✓ ${t.readyBadge}` : `${pct}%`;
+    el.readinessProgressFill.style.width = `${pct}%`;
+    if (el.readinessProgressWrap) {
+      el.readinessProgressWrap.setAttribute('aria-valuenow', String(pct));
+    }
+    el.checklistReadinessBar.classList.toggle('is-complete', isComplete);
+  }
+
+  function renderDocChecklistSection(listEl, items, categoryKey) {
+    if (!listEl) return;
+    listEl.innerHTML = '';
+    items.forEach((item, index) => {
+      const li = document.createElement('li');
+      if (isNotRequiredDocItem(item)) {
+        li.className = 'doc-checklist-note text-muted small';
+        const icon = document.createElement('i');
+        icon.className = 'bi bi-dash-circle me-2 flex-shrink-0';
+        const span = document.createElement('span');
+        span.textContent = item;
+        li.appendChild(icon);
+        li.appendChild(span);
+        listEl.appendChild(li);
+        return;
+      }
+
+      li.className = 'doc-checklist-item';
+      const label = document.createElement('label');
+      label.className = 'doc-check-label';
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.className = 'form-check-input doc-check-input';
+      checkbox.dataset.docCategory = categoryKey;
+      checkbox.dataset.docIndex = String(index);
+
+      const span = document.createElement('span');
+      span.className = 'doc-check-text';
+      span.textContent = item;
+
+      checkbox.addEventListener('change', () => {
+        label.classList.toggle('is-checked', checkbox.checked);
+        updateChecklistReadiness();
+      });
+
+      label.appendChild(checkbox);
+      label.appendChild(span);
+      li.appendChild(label);
+      listEl.appendChild(li);
+    });
+  }
+
+  function buildChecklistShareSummary(service, rawLang = state.activeLang) {
+    if (!service) return '';
+    const lang = getModalLang(rawLang);
+    const t = getModalCopy(lang);
+    const title = (service.title && (service.title[lang] || service.title.en)) || '';
+    const fee = (service.officialFee && (service.officialFee[lang] || service.officialFee.en)) || '-';
+    const timeline = (service.processingTime && (service.processingTime[lang] || service.processingTime.en)) || '-';
+    const srcObj = service.officialSource || service.source || service.sources;
+    const portalUrl = (srcObj && (srcObj.portalUrl || srcObj.officialUrl || srcObj.statusCheckUrl)) || 'https://www.india.gov.in';
+
+    const lines = [
+      t.summaryHeader,
+      title,
+      '',
+      `${t.feeLabel}: ${fee}`,
+      `${t.timelineLabel}: ${timeline}`,
+      ''
+    ];
+
+    if (service.noDocumentsRequired) {
+      const reason = (service.noDocReason && (service.noDocReason[lang] || service.noDocReason.en)) || t.noDocsTitle;
+      lines.push(`${t.noDocsTitle}: ${reason}`);
+    } else {
+      lines.push(`${t.docsLabel}:`);
+      const sections = [
+        { code: 'POI', title: t.poiTitle, items: toArray(service.documents?.poi && (service.documents.poi[lang] || service.documents.poi.en)) },
+        { code: 'POA', title: t.poaTitle, items: toArray(service.documents?.poa && (service.documents.poa[lang] || service.documents.poa.en)) },
+        { code: 'DOB', title: t.dobTitle, items: toArray(service.documents?.dob && (service.documents.dob[lang] || service.documents.dob.en)) }
+      ];
+      sections.forEach(sec => {
+        if (!sec.items.length) return;
+        lines.push(`${sec.code} — ${sec.title}:`);
+        sec.items.forEach(doc => lines.push(`• ${doc}`));
+      });
+    }
+
+    lines.push('');
+    lines.push(`${t.portalLabel}: ${portalUrl}`);
+    return lines.join('\n').trim();
+  }
+
+  async function copyTextToClipboard(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_) {
+        // Fallback below for non-secure or restricted contexts
+      }
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (_) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function resetSharePanel() {
+    if (shareCopyToastTimer) {
+      clearTimeout(shareCopyToastTimer);
+      shareCopyToastTimer = null;
+    }
+    if (el.shareCopyToast) el.shareCopyToast.classList.add('d-none');
+    if (el.modalSharePanel) el.modalSharePanel.classList.add('d-none');
+    if (el.modalSharePreview) el.modalSharePreview.textContent = '';
+    if (el.btnShareWhatsApp) el.btnShareWhatsApp.href = '#';
+    if (el.btnNativeShare) {
+      el.btnNativeShare.classList.toggle('d-none', typeof navigator.share !== 'function');
+    }
+  }
+
   function openServiceDetail(service, actionType = 'view') {
     // Stop any existing speech before opening/switching document modal
     stopCurrentAudio();
 
     state.activeService = service;
-    const lang = state.activeLang === 'mixed' ? 'en' : state.activeLang;
+    const lang = getModalLang();
+    applyModalTranslations(lang);
+    resetSharePanel();
 
     el.modalCategoryBadge.textContent = service.category.toUpperCase();
     el.serviceModalTitle.textContent = service.title[lang] || service.title.en;
@@ -702,14 +1003,14 @@
 
     // Eligibility list
     el.modalEligibilityList.innerHTML = '';
-    const elig = (service.eligibility && (service.eligibility[lang] || service.eligibility.en)) || [];
+    const elig = toArray(service.eligibility && (service.eligibility[lang] || service.eligibility.en));
     elig.forEach(item => {
       const li = document.createElement('li');
       li.textContent = item;
       el.modalEligibilityList.appendChild(li);
     });
 
-    // No documents required banner vs document cards
+    // No documents required banner vs interactive document checklist cards
     const noDocsBanner = document.getElementById('modalNoDocsBanner');
     const noDocsReasonEl = document.getElementById('modalNoDocsReason');
     const docCardsContainer = document.getElementById('modalDocCardsContainer');
@@ -717,44 +1018,30 @@
     if (service.noDocumentsRequired) {
       if (noDocsBanner) noDocsBanner.classList.remove('d-none');
       if (docCardsContainer) docCardsContainer.classList.add('d-none');
+      if (el.modalPoiList) el.modalPoiList.innerHTML = '';
+      if (el.modalPoaList) el.modalPoaList.innerHTML = '';
+      if (el.modalDobList) el.modalDobList.innerHTML = '';
       if (noDocsReasonEl) {
         noDocsReasonEl.textContent = (service.noDocReason && (service.noDocReason[lang] || service.noDocReason.en)) || 'No documents required.';
       }
+      updateChecklistReadiness();
     } else {
       if (noDocsBanner) noDocsBanner.classList.add('d-none');
       if (docCardsContainer) docCardsContainer.classList.remove('d-none');
 
-      // POI list
-      el.modalPoiList.innerHTML = '';
-      const poi = (service.documents?.poi && (service.documents.poi[lang] || service.documents.poi.en)) || [];
-      poi.forEach(item => {
-        const li = document.createElement('li');
-        li.textContent = item;
-        el.modalPoiList.appendChild(li);
-      });
+      const poi = toArray(service.documents?.poi && (service.documents.poi[lang] || service.documents.poi.en));
+      const poa = toArray(service.documents?.poa && (service.documents.poa[lang] || service.documents.poa.en));
+      const dob = toArray(service.documents?.dob && (service.documents.dob[lang] || service.documents.dob.en));
 
-      // POA list
-      el.modalPoaList.innerHTML = '';
-      const poa = (service.documents?.poa && (service.documents.poa[lang] || service.documents.poa.en)) || [];
-      poa.forEach(item => {
-        const li = document.createElement('li');
-        li.textContent = item;
-        el.modalPoaList.appendChild(li);
-      });
-
-      // DOB list
-      el.modalDobList.innerHTML = '';
-      const dob = (service.documents?.dob && (service.documents.dob[lang] || service.documents.dob.en)) || [];
-      dob.forEach(item => {
-        const li = document.createElement('li');
-        li.textContent = item;
-        el.modalDobList.appendChild(li);
-      });
+      renderDocChecklistSection(el.modalPoiList, poi, 'poi');
+      renderDocChecklistSection(el.modalPoaList, poa, 'poa');
+      renderDocChecklistSection(el.modalDobList, dob, 'dob');
+      updateChecklistReadiness();
     }
 
     // Rules / Important Government Instructions list
     el.modalRulesList.innerHTML = '';
-    const rules = (service.govtInstructions && (service.govtInstructions[lang] || service.govtInstructions.en)) || (service.rules && (service.rules[lang] || service.rules.en)) || [];
+    const rules = toArray((service.govtInstructions && (service.govtInstructions[lang] || service.govtInstructions.en)) || (service.rules && (service.rules[lang] || service.rules.en)));
     if (rules.length > 0) {
       el.modalRulesContainer.classList.remove('d-none');
       rules.forEach(item => {
@@ -1067,6 +1354,59 @@
   }
 
   // --- USER PROFILE & HISTORY ---
+  let profileToastTimer = null;
+
+  function getProfileStorageKey(field) {
+    const uid = (state.user && (state.user.id || state.user.emailOrPhone)) || 'default';
+    return `vaani_profile_${field}_${uid}`;
+  }
+
+  function showProfileUpdateToast() {
+    if (!el.profileUpdateToast) return;
+    el.profileUpdateToast.classList.remove('d-none');
+    if (profileToastTimer) clearTimeout(profileToastTimer);
+    profileToastTimer = setTimeout(() => {
+      if (el.profileUpdateToast) el.profileUpdateToast.classList.add('d-none');
+    }, 2500);
+  }
+
+  async function saveProfileChanges(updates) {
+    if (!state.user) return;
+    if (Object.prototype.hasOwnProperty.call(updates, 'name')) {
+      state.user.name = updates.name;
+      localStorage.setItem(getProfileStorageKey('name'), updates.name);
+    }
+    renderProfile();
+
+    if (state.token) {
+      try {
+        const res = await api('/api/auth/profile', {
+          method: 'PATCH',
+          body: updates
+        });
+        if (res && res.user) {
+          state.user = res.user;
+          renderProfile();
+        }
+      } catch (err) {
+        console.warn('Profile sync failed:', err.message);
+      }
+    }
+    showProfileUpdateToast();
+  }
+
+  function setProfileNameEditMode(isEditing) {
+    if (!el.profileNameRow || !el.profileNameEditRow) return;
+    if (el.profileNameError) el.profileNameError.classList.add('d-none');
+    el.profileNameRow.classList.toggle('d-none', isEditing);
+    el.profileNameEditRow.classList.toggle('d-none', !isEditing);
+    if (isEditing && el.inputEditProfileName) {
+      el.inputEditProfileName.value = (state.user && state.user.name) || '';
+      el.inputEditProfileName.focus();
+      el.inputEditProfileName.select();
+    }
+  }
+
   async function loadUserProfile() {
     try {
       const data = await api('/api/auth/me');
@@ -1080,9 +1420,13 @@
 
   function renderProfile() {
     if (!state.user) return;
-    el.profileName.textContent = state.user.name;
+    const savedLocalName = localStorage.getItem(getProfileStorageKey('name'));
+    const displayName = state.user.name || savedLocalName || 'User';
+
+    el.profileName.textContent = displayName;
     el.profileAccount.textContent = state.user.emailOrPhone;
-    el.profileAvatar.textContent = (state.user.name || 'U').charAt(0).toUpperCase();
+    el.profileAvatar.textContent = displayName.charAt(0).toUpperCase();
+
     el.profileLangSelect.value = state.user.preferredLanguage || state.activeLang;
 
     // Render search history
@@ -1286,6 +1630,64 @@
       });
     }
 
+    // Share Checklist inside Modal
+    if (el.btnModalShareChecklist) {
+      el.btnModalShareChecklist.addEventListener('click', () => {
+        if (!state.activeService || !el.modalSharePanel) return;
+        const isOpening = el.modalSharePanel.classList.contains('d-none');
+        if (isOpening) {
+          const summary = buildChecklistShareSummary(state.activeService, state.activeLang);
+          if (el.modalSharePreview) el.modalSharePreview.textContent = summary;
+          if (el.btnShareWhatsApp) {
+            el.btnShareWhatsApp.href = `https://wa.me/?text=${encodeURIComponent(summary)}`;
+          }
+          if (el.shareCopyToast) el.shareCopyToast.classList.add('d-none');
+          el.modalSharePanel.classList.remove('d-none');
+        } else {
+          el.modalSharePanel.classList.add('d-none');
+        }
+      });
+    }
+
+    if (el.btnCloseSharePanel) {
+      el.btnCloseSharePanel.addEventListener('click', () => {
+        if (el.modalSharePanel) el.modalSharePanel.classList.add('d-none');
+      });
+    }
+
+    if (el.btnCopySummary) {
+      el.btnCopySummary.addEventListener('click', async () => {
+        if (!state.activeService) return;
+        const summary = (el.modalSharePreview && el.modalSharePreview.textContent)
+          || buildChecklistShareSummary(state.activeService, state.activeLang);
+        const copied = await copyTextToClipboard(summary);
+        if (copied && el.shareCopyToast) {
+          el.shareCopyToast.classList.remove('d-none');
+          if (shareCopyToastTimer) clearTimeout(shareCopyToastTimer);
+          shareCopyToastTimer = setTimeout(() => {
+            if (el.shareCopyToast) el.shareCopyToast.classList.add('d-none');
+          }, 3000);
+        }
+      });
+    }
+
+    if (el.btnNativeShare) {
+      el.btnNativeShare.addEventListener('click', async () => {
+        if (!state.activeService || typeof navigator.share !== 'function') return;
+        const lang = getModalLang();
+        const title = state.activeService.title?.[lang] || state.activeService.title?.en || 'Vaani Seva Checklist';
+        const summary = (el.modalSharePreview && el.modalSharePreview.textContent)
+          || buildChecklistShareSummary(state.activeService, state.activeLang);
+        try {
+          await navigator.share({ title, text: summary });
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            console.warn('Web Share failed:', err.message);
+          }
+        }
+      });
+    }
+
     // Question button inside Modal
     if (el.btnModalAskQuestion) {
       el.btnModalAskQuestion.addEventListener('click', () => {
@@ -1366,6 +1768,39 @@
       e.preventDefault();
       switchView('viewServices');
     });
+
+    // Inline display name editing
+    if (el.btnEditProfileName) {
+      el.btnEditProfileName.addEventListener('click', () => setProfileNameEditMode(true));
+    }
+    if (el.btnCancelProfileName) {
+      el.btnCancelProfileName.addEventListener('click', () => setProfileNameEditMode(false));
+    }
+    const submitProfileName = async () => {
+      if (!el.inputEditProfileName) return;
+      const cleanName = el.inputEditProfileName.value.trim().replace(/\s+/g, ' ');
+      if (!cleanName || cleanName.length > 40) {
+        if (el.profileNameError) el.profileNameError.classList.remove('d-none');
+        el.inputEditProfileName.focus();
+        return;
+      }
+      setProfileNameEditMode(false);
+      await saveProfileChanges({ name: cleanName });
+    };
+    if (el.btnSaveProfileName) {
+      el.btnSaveProfileName.addEventListener('click', submitProfileName);
+    }
+    if (el.inputEditProfileName) {
+      el.inputEditProfileName.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitProfileName();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          setProfileNameEditMode(false);
+        }
+      });
+    }
 
     // Profile language change
     el.profileLangSelect.addEventListener('change', async (e) => {

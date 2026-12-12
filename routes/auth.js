@@ -50,6 +50,7 @@ function publicUser(user) {
     name: user.name,
     emailOrPhone: user.emailOrPhone,
     preferredLanguage: user.preferredLanguage || 'mixed',
+    avatarUrl: user.avatarUrl || '',
     searchHistory
   };
 }
@@ -146,6 +147,54 @@ router.patch('/language', requireAuth, async (req, res, next) => {
       });
     }
     req.user.preferredLanguage = preferredLanguage;
+    await req.user.save();
+    return res.json({ user: publicUser(req.user) });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.patch('/profile', requireAuth, async (req, res, next) => {
+  try {
+    const hasName = Object.prototype.hasOwnProperty.call(req.body || {}, 'name');
+    const hasAvatar = Object.prototype.hasOwnProperty.call(req.body || {}, 'avatarUrl');
+
+    if (!hasName && !hasAvatar) {
+      return res.status(400).json({
+        code: 'missing',
+        error: 'Provide a display name or avatar to update.'
+      });
+    }
+
+    if (hasName) {
+      const cleanName = String(req.body.name || '').trim().replace(/\s+/g, ' ');
+      if (!cleanName || cleanName.length > 40) {
+        return res.status(400).json({
+          code: 'invalid-name',
+          error: 'Display name must be between 1 and 40 characters.'
+        });
+      }
+      req.user.name = cleanName;
+    }
+
+    if (hasAvatar) {
+      const avatar = req.body.avatarUrl;
+      if (avatar === '' || avatar === null) {
+        req.user.avatarUrl = '';
+      } else if (
+        typeof avatar === 'string' &&
+        /^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(avatar) &&
+        avatar.length <= 100000
+      ) {
+        req.user.avatarUrl = avatar;
+      } else {
+        return res.status(400).json({
+          code: 'invalid-avatar',
+          error: 'Invalid profile photo format or size.'
+        });
+      }
+    }
+
     await req.user.save();
     return res.json({ user: publicUser(req.user) });
   } catch (err) {

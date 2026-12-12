@@ -21,6 +21,7 @@ const userSchema = new mongoose.Schema(
       enum: ['en', 'hi', 'kn', 'ta', 'mixed'],
       default: 'mixed'
     },
+    avatarUrl: { type: String, default: '', maxlength: 120000 },
     searchHistory: { type: [historySchema], default: [] }
   },
   { timestamps: true }

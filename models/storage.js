@@ -78,6 +78,7 @@ const db = {
       emailOrPhone: data.emailOrPhone,
       passwordHash: data.passwordHash,
       preferredLanguage: data.preferredLanguage || 'mixed',
+      avatarUrl: data.avatarUrl || '',
       searchHistory: [],
       createdAt: new Date().toISOString()
     };
