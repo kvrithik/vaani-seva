@@ -38,7 +38,7 @@ app.use(helmet({
   }
 }));
 
-app.use(express.json({ limit: '20kb' }));
+app.use(express.json({ limit: '120kb' }));
 
 function hasSensitiveNumber(value) {
   const text = typeof value === 'string' ? value : JSON.stringify(value || '');
@@ -49,11 +49,17 @@ function hasSensitiveNumber(value) {
 }
 
 app.use('/api', (req, res, next) => {
-  if (req.body && Object.keys(req.body).length && hasSensitiveNumber(req.body)) {
-    return res.status(400).json({
-      code: 'sensitive-id',
-      error: 'Do not enter an Aadhaar number or PAN. Say only the service name.'
-    });
+  if (req.body && Object.keys(req.body).length) {
+    // Exclude valid image Data URLs from numeric pattern scanning so base64 bytes do not trigger false positives
+    const bodyToScan = typeof req.body.avatarUrl === 'string' && req.body.avatarUrl.startsWith('data:image/')
+      ? { ...req.body, avatarUrl: undefined }
+      : req.body;
+    if (hasSensitiveNumber(bodyToScan)) {
+      return res.status(400).json({
+        code: 'sensitive-id',
+        error: 'Do not enter an Aadhaar number or PAN. Say only the service name.'
+      });
+    }
   }
   return next();
 });
