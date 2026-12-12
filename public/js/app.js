@@ -688,6 +688,18 @@
     el.serviceModalTitle.textContent = service.title[lang] || service.title.en;
     el.modalServiceSummary.textContent = service.summary[lang] || service.summary.en;
 
+    // Quick Facts
+    const feeText = (service.officialFee && (service.officialFee[lang] || service.officialFee.en)) || 'As per official fee schedule';
+    const timeText = (service.processingTime && (service.processingTime[lang] || service.processingTime.en)) || '7-15 days';
+    const modeText = (service.applicationMode && (service.applicationMode[lang] || service.applicationMode.en)) || 'Online & Offline';
+
+    const factFeeEl = document.getElementById('modalFactFee');
+    const factTimeEl = document.getElementById('modalFactTime');
+    const factModeEl = document.getElementById('modalFactMode');
+    if (factFeeEl) factFeeEl.textContent = feeText;
+    if (factTimeEl) factTimeEl.textContent = timeText;
+    if (factModeEl) factModeEl.textContent = modeText;
+
     // Eligibility list
     el.modalEligibilityList.innerHTML = '';
     const elig = (service.eligibility && (service.eligibility[lang] || service.eligibility.en)) || [];
@@ -697,36 +709,52 @@
       el.modalEligibilityList.appendChild(li);
     });
 
-    // POI list
-    el.modalPoiList.innerHTML = '';
-    const poi = (service.documents?.poi && (service.documents.poi[lang] || service.documents.poi.en)) || [];
-    poi.forEach(item => {
-      const li = document.createElement('li');
-      li.textContent = item;
-      el.modalPoiList.appendChild(li);
-    });
+    // No documents required banner vs document cards
+    const noDocsBanner = document.getElementById('modalNoDocsBanner');
+    const noDocsReasonEl = document.getElementById('modalNoDocsReason');
+    const docCardsContainer = document.getElementById('modalDocCardsContainer');
 
-    // POA list
-    el.modalPoaList.innerHTML = '';
-    const poa = (service.documents?.poa && (service.documents.poa[lang] || service.documents.poa.en)) || [];
-    poa.forEach(item => {
-      const li = document.createElement('li');
-      li.textContent = item;
-      el.modalPoaList.appendChild(li);
-    });
+    if (service.noDocumentsRequired) {
+      if (noDocsBanner) noDocsBanner.classList.remove('d-none');
+      if (docCardsContainer) docCardsContainer.classList.add('d-none');
+      if (noDocsReasonEl) {
+        noDocsReasonEl.textContent = (service.noDocReason && (service.noDocReason[lang] || service.noDocReason.en)) || 'No documents required.';
+      }
+    } else {
+      if (noDocsBanner) noDocsBanner.classList.add('d-none');
+      if (docCardsContainer) docCardsContainer.classList.remove('d-none');
 
-    // DOB list
-    el.modalDobList.innerHTML = '';
-    const dob = (service.documents?.dob && (service.documents.dob[lang] || service.documents.dob.en)) || [];
-    dob.forEach(item => {
-      const li = document.createElement('li');
-      li.textContent = item;
-      el.modalDobList.appendChild(li);
-    });
+      // POI list
+      el.modalPoiList.innerHTML = '';
+      const poi = (service.documents?.poi && (service.documents.poi[lang] || service.documents.poi.en)) || [];
+      poi.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        el.modalPoiList.appendChild(li);
+      });
 
-    // Rules list
+      // POA list
+      el.modalPoaList.innerHTML = '';
+      const poa = (service.documents?.poa && (service.documents.poa[lang] || service.documents.poa.en)) || [];
+      poa.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        el.modalPoaList.appendChild(li);
+      });
+
+      // DOB list
+      el.modalDobList.innerHTML = '';
+      const dob = (service.documents?.dob && (service.documents.dob[lang] || service.documents.dob.en)) || [];
+      dob.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        el.modalDobList.appendChild(li);
+      });
+    }
+
+    // Rules / Important Government Instructions list
     el.modalRulesList.innerHTML = '';
-    const rules = (service.rules && (service.rules[lang] || service.rules.en)) || [];
+    const rules = (service.govtInstructions && (service.govtInstructions[lang] || service.govtInstructions.en)) || (service.rules && (service.rules[lang] || service.rules.en)) || [];
     if (rules.length > 0) {
       el.modalRulesContainer.classList.remove('d-none');
       rules.forEach(item => {
@@ -738,29 +766,105 @@
       el.modalRulesContainer.classList.add('d-none');
     }
 
-    // Sources Transparency
+    // Sources Transparency & Official Footer / In-App Tracking Guide
+    const sourceAuthorityEl = document.getElementById('modalSourceAuthority');
     el.modalSourceLinks.innerHTML = '';
-    const srcObj = service.source || service.sources;
+    const srcObj = service.officialSource || service.source || service.sources;
+
+    const trackingPanel = document.getElementById('modalTrackingPanel');
+    const trackingRefBadge = document.getElementById('modalTrackingRefBadge');
+    const trackingStepsList = document.getElementById('modalTrackingStepsList');
+    const btnCopyTrackingUrl = document.getElementById('btnCopyTrackingUrl');
+    const btnOpenTrackingPortal = document.getElementById('btnOpenTrackingPortal');
+    const copyToast = document.getElementById('copyToast');
+    const closeTrackingBtn = document.getElementById('btnCloseTrackingPanel');
+
+    if (trackingPanel) trackingPanel.classList.add('d-none'); // start collapsed
+
+    const trackingUrl = (srcObj && (srcObj.statusCheckUrl || srcObj.portalUrl)) || 'https://www.india.gov.in';
+
+    if (service.trackingInfo) {
+      const refTypeText = (service.trackingInfo.refType && (service.trackingInfo.refType[lang] || service.trackingInfo.refType.en)) || 'Application Reference Number';
+      if (trackingRefBadge) trackingRefBadge.textContent = `Required Ref: ${refTypeText}`;
+
+      if (trackingStepsList) {
+        trackingStepsList.innerHTML = '';
+        const steps = (service.trackingInfo.steps && (service.trackingInfo.steps[lang] || service.trackingInfo.steps.en)) || [];
+        steps.forEach(st => {
+          const li = document.createElement('li');
+          li.textContent = st;
+          trackingStepsList.appendChild(li);
+        });
+      }
+    }
+
+    if (btnOpenTrackingPortal) {
+      btnOpenTrackingPortal.href = trackingUrl;
+    }
+
+    if (btnCopyTrackingUrl) {
+      const newBtn = btnCopyTrackingUrl.cloneNode(true);
+      btnCopyTrackingUrl.parentNode.replaceChild(newBtn, btnCopyTrackingUrl);
+      newBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(trackingUrl).then(() => {
+          if (copyToast) {
+            copyToast.classList.remove('d-none');
+            setTimeout(() => copyToast.classList.add('d-none'), 3000);
+          }
+        }).catch(() => {
+          prompt('Copy tracking URL:', trackingUrl);
+        });
+      });
+    }
+
+    if (closeTrackingBtn) {
+      const newClose = closeTrackingBtn.cloneNode(true);
+      closeTrackingBtn.parentNode.replaceChild(newClose, closeTrackingBtn);
+      newClose.addEventListener('click', () => {
+        if (trackingPanel) trackingPanel.classList.add('d-none');
+      });
+    }
+
     if (srcObj) {
-      el.modalSourceMeta.textContent = `Official Checklist Verified On: ${srcObj.verifiedOn || state.servicesData.verifiedOn || 'Recent'}`;
+      const authName = (srcObj.authorityName && (srcObj.authorityName[lang] || srcObj.authorityName.en)) || 'Government of India';
+      if (sourceAuthorityEl) sourceAuthorityEl.textContent = `Issuing Authority: ${authName}`;
+
+      const portalUrl = srcObj.portalUrl || srcObj.officialUrl || '#';
+
+      // Visit Official Portal button (External .gov.in)
+      const btnPortal = document.createElement('a');
+      btnPortal.href = portalUrl;
+      btnPortal.target = '_blank';
+      btnPortal.rel = 'noopener noreferrer';
+      btnPortal.className = 'btn btn-sm btn-primary rounded-pill px-3';
+      btnPortal.innerHTML = `<i class="bi bi-box-arrow-up-right me-1"></i> Visit Official Portal ↗`;
+      el.modalSourceLinks.appendChild(btnPortal);
+
+      // Track Status button (Toggles In-App Tracking Guide Panel)
+      const btnTrackToggle = document.createElement('button');
+      btnTrackToggle.className = 'btn btn-sm btn-outline-success rounded-pill px-3';
+      btnTrackToggle.innerHTML = `<i class="bi bi-search me-1"></i> Track Status`;
+      btnTrackToggle.addEventListener('click', () => {
+        if (trackingPanel) {
+          trackingPanel.classList.toggle('d-none');
+          if (!trackingPanel.classList.contains('d-none')) {
+            trackingPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+      });
+      el.modalSourceLinks.appendChild(btnTrackToggle);
+
       if (Array.isArray(srcObj.links) && srcObj.links.length > 0) {
         srcObj.links.forEach(lnk => {
-          const lbl = (lnk.label && (lnk.label[lang] || lnk.label.en)) || 'Official Portal';
+          const lbl = (lnk.label && (lnk.label[lang] || lnk.label.en)) || 'Official Link';
           const a = document.createElement('a');
           a.href = lnk.url || '#';
           a.target = '_blank';
           a.rel = 'noopener noreferrer';
-          a.className = 'btn btn-sm btn-outline-secondary rounded-pill me-1 mb-1';
-          a.innerHTML = `<i class="bi bi-box-arrow-up-right me-1"></i> ${lbl}`;
+          a.className = 'btn btn-sm btn-outline-secondary rounded-pill';
+          a.innerHTML = `<i class="bi bi-link-45deg me-1"></i> ${lbl}`;
           el.modalSourceLinks.appendChild(a);
         });
-      } else {
-        const portalUrl = srcObj.portalUrl || srcObj.officialUrl || '#';
-        el.modalSourceLinks.innerHTML = `
-          <a href="${portalUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-secondary rounded-pill">
-            <i class="bi bi-box-arrow-up-right me-1"></i> Visit Official Government Portal
-          </a>
-        `;
       }
     }
 
@@ -786,7 +890,6 @@
 
   function simplifyDocText(text) {
     if (!text) return '';
-    // Strip technical boilerplate like "Carry the card, and do not read the number into this app" or "The State list is the one that counts"
     return text.replace(/Carry the card.*$/i, '')
                .replace(/The State list.*$/i, '')
                .replace(/This is a preparation list.*$/i, '')
@@ -806,39 +909,51 @@
     const s = state.activeService;
     const title = s.title[lang] || s.title.en;
 
-    const rawPoi = (s.documents?.poi && (s.documents.poi[lang] || s.documents.poi.en)) || [];
-    const rawPoa = (s.documents?.poa && (s.documents.poa[lang] || s.documents.poa.en)) || [];
-    const rawDob = (s.documents?.dob && (s.documents.dob[lang] || s.documents.dob.en)) || [];
-
-    const poi = rawPoi.map(simplifyDocText).filter(Boolean);
-    const poa = rawPoa.map(simplifyDocText).filter(Boolean);
-    const dob = rawDob.map(simplifyDocText).filter(Boolean);
+    const fee = (s.officialFee && (s.officialFee[lang] || s.officialFee.en)) || '';
+    const time = (s.processingTime && (s.processingTime[lang] || s.processingTime.en)) || '';
+    const mode = (s.applicationMode && (s.applicationMode[lang] || s.applicationMode.en)) || '';
 
     let speech = "";
     if (lang === 'hi') {
-      speech = `${title} के मुख्य दस्तावेज़: `;
-      if (poi.length) speech += `पहचान के लिए: ${poi[0]}। `;
-      if (poa.length) speech += `पते के लिए: ${poa[0]}। `;
-      if (dob.length) speech += `जन्म तारीख के लिए: ${dob[0]}। `;
-      speech += `सरकारी केंद्र जाने से पहले इन कागज़ों की मूल और फोटोकॉपी साथ रखें।`;
+      speech = `${title} के लिए आधिकारिक शुल्क: ${fee}। समय: ${time}। आवेदन का तरीका: ${mode}। `;
+      if (s.noDocumentsRequired) {
+        speech += `इस सेवा के लिए कोई दस्तावेज़ आवश्यक नहीं है। `;
+      } else {
+        const rawPoi = (s.documents?.poi && (s.documents.poi[lang] || s.documents.poi.en)) || [];
+        if (rawPoi.length) speech += `पहचान प्रमाण: ${simplifyDocText(rawPoi[0])}। `;
+      }
+      const inst = (s.govtInstructions && (s.govtInstructions[lang] || s.govtInstructions.en)) || [];
+      if (inst.length) speech += `महत्वपूर्ण निर्देश: ${inst[0]}। `;
     } else if (lang === 'kn') {
-      speech = `${title} ಗೆ ಬೇಕಾದ ಮುಖ್ಯ ದಾಖಲೆಗಳು: `;
-      if (poi.length) speech += `ಗುರುತಿನ ಪುರಾವೆ: ${poi[0]}. `;
-      if (poa.length) speech += `ವಿಳಾಸದ ಪುರಾವೆ: ${poa[0]}. `;
-      if (dob.length) speech += `ಹುಟ್ಟಿದ ದಿನಾಂಕದ ಪುರಾವೆ: ${dob[0]}. `;
-      speech += `ಸರ್ಕಾರಿ ಕಚೇರಿಗೆ ಹೋಗುವ ಮೊದಲು ಮೂಲ ದಾಖಲೆ ಮತ್ತು ಜೆರಾಕ್ಸ್ ಜೊತೆಯಲ್ಲಿರಲಿ.`;
+      speech = `${title} ಅಧಿಕೃತ ಶುಲ್ಕ: ${fee}. ಸಮಯ: ${time}. ವಿಧಾನ: ${mode}. `;
+      if (s.noDocumentsRequired) {
+        speech += `ಈ ಸೇವೆಗೆ ಯಾವುದೇ ದಾಖಲೆಗಳ ಅಗತ್ಯವಿಲ್ಲ. `;
+      } else {
+        const rawPoi = (s.documents?.poi && (s.documents.poi[lang] || s.documents.poi.en)) || [];
+        if (rawPoi.length) speech += `ಗುರುತಿನ ಪುರಾವೆ: ${simplifyDocText(rawPoi[0])}. `;
+      }
+      const inst = (s.govtInstructions && (s.govtInstructions[lang] || s.govtInstructions.en)) || [];
+      if (inst.length) speech += `ಪ್ರಮುಖ ಸೂಚನೆಗಳು: ${inst[0]}. `;
     } else if (lang === 'ta') {
-      speech = `${title} முக்கிய ஆவணங்கள்: `;
-      if (poi.length) speech += `அடையாளச் சான்று: ${poi[0]}. `;
-      if (poa.length) speech += `முகவரிச் சான்று: ${poa[0]}. `;
-      if (dob.length) speech += `பிறந்த தேதி சான்று: ${dob[0]}. `;
-      speech += `அரசு மையத்திற்கு செல்லும் முன் அசல் ஆவணம் மற்றும் நகல் வைத்திருக்கவும்.`;
+      speech = `${title} கட்டணம்: ${fee}. காலம்: ${time}. முறை: ${mode}. `;
+      if (s.noDocumentsRequired) {
+        speech += `இந்த சேவைக்கு ஆவணங்கள் எதுவும் தேவையில்லை. `;
+      } else {
+        const rawPoi = (s.documents?.poi && (s.documents.poi[lang] || s.documents.poi.en)) || [];
+        if (rawPoi.length) speech += `அடையாளச் சான்று: ${simplifyDocText(rawPoi[0])}. `;
+      }
+      const inst = (s.govtInstructions && (s.govtInstructions[lang] || s.govtInstructions.en)) || [];
+      if (inst.length) speech += `முக்கிய அறிவுறுத்தல்கள்: ${inst[0]}. `;
     } else {
-      speech = `Main documents for ${title}: `;
-      if (poi.length) speech += `For Identity: ${poi[0]}. `;
-      if (poa.length) speech += `For Address: ${poa[0]}. `;
-      if (dob.length) speech += `For Date of Birth: ${dob[0]}. `;
-      speech += `Keep original documents and photocopies ready before visiting the government centre.`;
+      speech = `Official details for ${title}: Official fee is ${fee}. Processing time is ${time}. Application mode is ${mode}. `;
+      if (s.noDocumentsRequired) {
+        speech += `No documents are required for this service. `;
+      } else {
+        const rawPoi = (s.documents?.poi && (s.documents.poi[lang] || s.documents.poi.en)) || [];
+        if (rawPoi.length) speech += `Key identity proof: ${simplifyDocText(rawPoi[0])}. `;
+      }
+      const inst = (s.govtInstructions && (s.govtInstructions[lang] || s.govtInstructions.en)) || [];
+      if (inst.length) speech += `Important instruction: ${inst[0]}. `;
     }
 
     speakText(speech, lang);
@@ -923,14 +1038,21 @@
     const poa = (s.documents?.poa?.[lang] || s.documents?.poa?.en || []);
     const elig = (s.eligibility?.[lang] || s.eligibility?.en || []);
 
-    if (q.includes('fee') || q.includes('cost') || q.includes('paisa') || q.includes('shulka') || q.includes('katnam')) {
-      return { hi: 'सरकारी केंद्र में केवल ₹25–50 की रसीद शुल्क लगती है।', kn: 'ಸರ್ಕಾರಿ ಕೇಂದ್ರದಲ್ಲಿ ₹25-50 ರಶೀದಿ ಶುಲ್ಕ ಮಾತ್ರ.', ta: 'அரசு மையத்தில் ₹25-50 ரசீது கட்டணம் மட்டும்.', en: 'Only ₹25–50 official receipt fee at government centre.' }[lang] || '';
+    if (q.includes('fee') || q.includes('cost') || q.includes('paisa') || q.includes('shulka') || q.includes('katnam') || q.includes('शुल्क')) {
+      const fee = (s.officialFee && (s.officialFee[lang] || s.officialFee.en)) || 'As per official fee schedule';
+      return { hi: `आधिकारिक शुल्क: ${fee}`, kn: `ಅಧಿಕೃತ ಶುಲ್ಕ: ${fee}`, ta: `அதிகாரப்பூர்வ கட்டணம்: ${fee}`, en: `Official fee: ${fee}` }[lang] || fee;
     }
-    if (q.includes('where') || q.includes('apply') || q.includes('kahan') || q.includes('yelli') || q.includes('enge')) {
-      return { hi: `${title} के लिए नज़दीकी CSC केंद्र या तहसील कार्यालय जाएँ।`, kn: `${title} ಗೆ ನಿಮ್ಮ ಹತ್ತಿರದ ಗ್ರಾಮ ಒನ್ ಅಥವಾ ನಾಡಕಚೇರಿ ಹೋಗಿ.`, ta: `${title} க்கு அருகிலுள்ள இ-சேவை மையம் செல்லவும்.`, en: `Visit your nearest CSC or Taluk office for ${title}.` }[lang] || '';
+    if (q.includes('time') || q.includes('day') || q.includes('din') || q.includes('naal') || q.includes('दिन') || q.includes('समय') || q.includes('காலம்')) {
+      const time = (s.processingTime && (s.processingTime[lang] || s.processingTime.en)) || '7-15 days';
+      return { hi: `प्रसंस्करण समय: ${time}`, kn: `ಪ್ರಕ್ರಿಯೆ ಸಮಯ: ${time}`, ta: `செயலாக்க நேரம்: ${time}`, en: `Processing time: ${time}` }[lang] || time;
     }
-    if (q.includes('time') || q.includes('day') || q.includes('din') || q.includes('naal')) {
-      return { hi: `${title} 7 से 15 कार्य दिवसों में मिलता है।`, kn: `${title} ಸಾಮಾನ್ಯವಾಗಿ 7-15 ದಿನಗಳಲ್ಲಿ ದೊರೆಯುತ್ತದೆ.`, ta: `${title} 7-15 நாட்களில் கிடைக்கும்.`, en: `${title} typically takes 7–15 working days.` }[lang] || '';
+    if (q.includes('mode') || q.includes('online') || q.includes('offline') || q.includes('where') || q.includes('apply') || q.includes('kahan') || q.includes('எங்கே')) {
+      const mode = (s.applicationMode && (s.applicationMode[lang] || s.applicationMode.en)) || 'Online & Offline';
+      return { hi: `आवेदन का तरीका: ${mode}`, kn: `ಅರ್ಜಿ ವಿಧಾನ: ${mode}`, ta: `விண்ணப்ப முறை: ${mode}`, en: `Application mode: ${mode}` }[lang] || mode;
+    }
+    if (s.noDocumentsRequired && (q.includes('doc') || q.includes('paper') || q.includes('document') || q.includes('कागज़') || q.includes('ದಾಖಲೆ'))) {
+      const reason = (s.noDocReason && (s.noDocReason[lang] || s.noDocReason.en)) || 'No documents required.';
+      return reason;
     }
     if (poi.length && (q.includes('identity') || q.includes('id proof') || q.includes('photo') || q.includes('pehechan'))) {
       return { hi: `पहचान के लिए: ${poi[0]}`, kn: `ಗುರುತಿನ ಪುರಾವೆ: ${poi[0]}`, ta: `அடையாளச் சான்று: ${poi[0]}`, en: `Identity proof: ${poi[0]}` }[lang] || '';
