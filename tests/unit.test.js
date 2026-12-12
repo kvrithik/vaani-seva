@@ -340,6 +340,108 @@ function testQueryCleaning() {
   assert(cleanQuery('aadhaar address update').includes('aadhaar'), 'Service keyword preserved');
 }
 
+async function testAiFallbackChain() {
+  console.log('\n🤖 AI Provider Fallback Chain (Gemini -> Groq -> Local JSON)');
+  const { runWithFallback, findLocalService, buildLocalAskAnswer } = require('../services/aiProvider');
+  const data = loadChecklists();
+
+  const origGemini = process.env.GEMINI_API_KEY;
+  const origGeminiModel = process.env.GEMINI_MODEL;
+  const origGroq = process.env.GROQ_API_KEY;
+  const origGroqModel = process.env.GROQ_MODEL;
+
+  try {
+    process.env.GEMINI_API_KEY = 'test-gemini-key';
+    delete process.env.GEMINI_MODEL;
+    process.env.GROQ_API_KEY = 'test-groq-key';
+    delete process.env.GROQ_MODEL;
+
+    // 1. Gemini succeeds
+    const resGemini = await runWithFallback({
+      systemPrompt: 'sys',
+      userPrompt: 'usr',
+      localFallbackFn: () => 'local',
+      fetchImpl: async (url) => {
+        assert(
+          url.includes('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent'),
+          'Primary calls Gemini v1beta gemini-3.5-flash-lite endpoint'
+        );
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ candidates: [{ content: { parts: [{ text: 'pan-new' }] } }] })
+        };
+      }
+    });
+    assert(resGemini.provider === 'gemini' && resGemini.text === 'pan-new', 'Gemini success returns provider=gemini');
+
+    // 2. Gemini 429 -> Groq succeeds with exact same system + user prompt
+    let groqAuthHeader = '';
+    let groqMessages = null;
+    let groqModel = '';
+    const resGroq = await runWithFallback({
+      systemPrompt: 'system-prompt-text',
+      userPrompt: 'user-prompt-text',
+      localFallbackFn: () => 'local',
+      fetchImpl: async (url, opts) => {
+        if (url.includes('generativelanguage.googleapis.com')) {
+          return { ok: false, status: 429, json: async () => ({ error: { message: 'Rate limited' } }) };
+        }
+        assert(url === 'https://api.groq.com/openai/v1/chat/completions', 'Fallback calls Groq chat completions');
+        groqAuthHeader = opts.headers.Authorization;
+        const parsed = JSON.parse(opts.body);
+        groqMessages = parsed.messages;
+        groqModel = parsed.model;
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ choices: [{ message: { content: 'Groq answer' } }] })
+        };
+      }
+    });
+    assert(resGroq.provider === 'groq' && resGroq.text === 'Groq answer', 'Gemini 429 fails over to Groq');
+    assert(groqAuthHeader === 'Bearer test-groq-key', 'Groq uses Bearer GROQ_API_KEY');
+    assert(groqModel === 'openai/gpt-oss-120b', 'Groq defaults to openai/gpt-oss-120b');
+    assert(
+      Array.isArray(groqMessages) &&
+      groqMessages[0].role === 'system' && groqMessages[0].content === 'system-prompt-text' &&
+      groqMessages[1].role === 'user' && groqMessages[1].content === 'user-prompt-text',
+      'Groq receives exact system + user prompt'
+    );
+
+    // 3. Both Gemini and Groq fail -> Local JSON fallback
+    const panService = data.services.find(s => s.id === 'pan-new');
+    const resLocal = await runWithFallback({
+      systemPrompt: 'sys',
+      userPrompt: 'usr',
+      localFallbackFn: () => buildLocalAskAnswer({
+        service: panService,
+        question: 'What is the fee?',
+        lang: 'en',
+        services: data.services
+      }),
+      fetchImpl: async () => ({
+        ok: false,
+        status: 503,
+        json: async () => ({ error: { message: 'Service unavailable' } })
+      })
+    });
+    assert(resLocal.provider === 'local-fallback', 'Both APIs failing falls back to local-fallback');
+    assert(resLocal.text.includes('₹107'), 'Local fallback returns exact official fee from checklists.json');
+
+    // 4. Local intent & multilingual answer check
+    const matched = findLocalService('pan card apply', data.services);
+    assert(matched && matched.id === 'pan-new', 'findLocalService matches pan-new');
+    const hiAnswer = buildLocalAskAnswer({ service: panService, question: 'शुल्क कितना है?', lang: 'hi', services: data.services });
+    assert(hiAnswer.includes('₹107'), 'Local fallback supports Hindi fee query');
+  } finally {
+    if (origGemini === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = origGemini;
+    if (origGeminiModel === undefined) delete process.env.GEMINI_MODEL; else process.env.GEMINI_MODEL = origGeminiModel;
+    if (origGroq === undefined) delete process.env.GROQ_API_KEY; else process.env.GROQ_API_KEY = origGroq;
+    if (origGroqModel === undefined) delete process.env.GROQ_MODEL; else process.env.GROQ_MODEL = origGroqModel;
+  }
+}
+
 // ─── Runner ──────────────────────────────────────────────────────────────────
 
 async function run() {
@@ -356,6 +458,7 @@ async function run() {
     await testStorageLayer();
     testXmlEscape();
     testQueryCleaning();
+    await testAiFallbackChain();
   } catch (err) {
     console.error('\n💥 Unexpected error:', err.message, err.stack);
     failed++;

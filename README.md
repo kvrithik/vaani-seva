@@ -45,7 +45,11 @@ The project conforms strictly to the zero-key evaluation policy:
   PORT=3000
   JWT_SECRET=replace-this-with-a-random-string
   MONGODB_URI=mongodb://127.0.0.1:27017/vaani_seva
+  GEMINI_API_KEY=your_gemini_api_key_here
+  GROQ_API_KEY=
+  GROQ_MODEL=llama-3.3-70b-versatile
   ```
+- **Automatic AI Fallback Chain (`Gemini -> Groq -> Local JSON`)**: Voice intent and Q&A try Gemini first (10s timeout), automatically fail over to Groq (`GROQ_API_KEY` + `GROQ_MODEL`) on rate limits (`429`), errors, timeouts, or missing keys, and fall back to local `data/checklists.json` matching if neither API is available.
 
 ---
 
