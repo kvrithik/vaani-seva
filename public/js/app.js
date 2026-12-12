@@ -15,7 +15,10 @@
     activeService: null,
     isListening: false,
     activeAudio: null,
-    recognition: null
+    recognition: null,
+    activeVoiceCallback: null,
+    lastTranscripts: [],
+    hasDispatchedVoice: false
   };
 
 
@@ -30,6 +33,90 @@
   };
 
 
+
+  // Localized UI copy for the Service Detail Modal checklist & share features
+  const MODAL_I18N = {
+    en: {
+      checklistTitle: 'Accepted Document Checklist',
+      noDocsTitle: 'No Documents Required',
+      poiTitle: 'Proof of Identity',
+      poaTitle: 'Proof of Address',
+      dobTitle: 'Proof of Date of Birth',
+      readinessText: (checked, total) => `${checked} of ${total} required proofs ready`,
+      readyBadge: 'All Ready',
+      shareBtn: 'Share Checklist',
+      sharePanelTitle: 'Share or copy checklist summary',
+      shareWhatsApp: 'Share on WhatsApp',
+      copySummary: 'Copy Summary',
+      copied: 'Copied!',
+      nativeShare: 'Share via Device',
+      summaryHeader: 'Vaani Seva — Document Checklist',
+      feeLabel: 'Official Fee',
+      timelineLabel: 'Processing Timeline',
+      docsLabel: 'Required Documents',
+      portalLabel: 'Official Portal'
+    },
+    hi: {
+      checklistTitle: 'स्वीकृत दस्तावेज़ चेकलिस्ट',
+      noDocsTitle: 'कोई दस्तावेज़ आवश्यक नहीं',
+      poiTitle: 'पहचान का प्रमाण',
+      poaTitle: 'पते का प्रमाण',
+      dobTitle: 'जन्म तिथि का प्रमाण',
+      readinessText: (checked, total) => `${total} में से ${checked} आवश्यक प्रमाण तैयार`,
+      readyBadge: 'सभी तैयार',
+      shareBtn: 'चेकलिस्ट साझा करें',
+      sharePanelTitle: 'चेकलिस्ट सारांश साझा या कॉपी करें',
+      shareWhatsApp: 'WhatsApp पर साझा करें',
+      copySummary: 'सारांश कॉपी करें',
+      copied: 'कॉपी हो गया!',
+      nativeShare: 'अन्य ऐप से साझा करें',
+      summaryHeader: 'वाणी सेवा — दस्तावेज़ चेकलिस्ट',
+      feeLabel: 'आधिकारिक शुल्क',
+      timelineLabel: 'प्रसंस्करण समय',
+      docsLabel: 'आवश्यक दस्तावेज़',
+      portalLabel: 'आधिकारिक पोर्टल'
+    },
+    kn: {
+      checklistTitle: 'ಸ್ವೀಕೃತ ದಾಖಲೆಗಳ ಪಟ್ಟಿ',
+      noDocsTitle: 'ಯಾವುದೇ ದಾಖಲೆಗಳ ಅಗತ್ಯವಿಲ್ಲ',
+      poiTitle: 'ಗುರುತಿನ ಪುರಾವೆ',
+      poaTitle: 'ವಿಳಾಸದ ಪುರಾವೆ',
+      dobTitle: 'ಜನ್ಮ ದಿನಾಂಕದ ಪುರಾವೆ',
+      readinessText: (checked, total) => `${total} ರಲ್ಲಿ ${checked} ಅಗತ್ಯ ಪುರಾವೆಗಳು ಸಿದ್ಧ`,
+      readyBadge: 'ಎಲ್ಲಾ ಸಿದ್ಧ',
+      shareBtn: 'ಪಟ್ಟಿ ಹಂಚಿಕೊಳ್ಳಿ',
+      sharePanelTitle: 'ಪಟ್ಟಿ ಸಾರಾಂಶವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ ಅಥವಾ ನಕಲಿಸಿ',
+      shareWhatsApp: 'WhatsApp ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ',
+      copySummary: 'ಸಾರಾಂಶ ನಕಲಿಸಿ',
+      copied: 'ನಕಲಿಸಲಾಗಿದೆ!',
+      nativeShare: 'ಸಾಧನದ ಮೂಲಕ ಹಂಚಿಕೊಳ್ಳಿ',
+      summaryHeader: 'ವಾಣಿ ಸೇವಾ — ದಾಖಲೆಗಳ ಪಟ್ಟಿ',
+      feeLabel: 'ಅಧಿಕೃತ ಶುಲ್ಕ',
+      timelineLabel: 'ಪ್ರಕ್ರಿಯೆ ಸಮಯ',
+      docsLabel: 'ಅಗತ್ಯ ದಾಖಲೆಗಳು',
+      portalLabel: 'ಅಧಿಕೃತ ಜಾಲತಾಣ'
+    },
+    ta: {
+      checklistTitle: 'ஏற்கப்படும் ஆவணப் பட்டியல்',
+      noDocsTitle: 'ஆவணங்கள் தேவையில்லை',
+      poiTitle: 'அடையாளச் சான்று',
+      poaTitle: 'முகவரிச் சான்று',
+      dobTitle: 'பிறந்த தேதி சான்று',
+      readinessText: (checked, total) => `${total} இல் ${checked} தேவையான சான்றுகள் தயார்`,
+      readyBadge: 'அனைத்தும் தயார்',
+      shareBtn: 'பட்டியலைப் பகிரவும்',
+      sharePanelTitle: 'பட்டியல் சுருக்கத்தைப் பகிரவும் அல்லது நகலெடுக்கவும்',
+      shareWhatsApp: 'WhatsApp இல் பகிரவும்',
+      copySummary: 'சுருக்கத்தை நகலெடுக்கவும்',
+      copied: 'நகலெடுக்கப்பட்டது!',
+      nativeShare: 'சாதனம் மூலம் பகிரவும்',
+      summaryHeader: 'வாணி சேவா — ஆவணப் பட்டியல்',
+      feeLabel: 'அதிகாரப்பூர்வ கட்டணம்',
+      timelineLabel: 'செயலாக்க காலம்',
+      docsLabel: 'தேவையான ஆவணங்கள்',
+      portalLabel: 'அதிகாரப்பூர்வ தளம்'
+    }
+  };
 
   // DOM Elements
   const el = {
@@ -49,27 +136,47 @@
     selectSignupLang: document.getElementById('selectSignupLang'),
     btnAuthSubmit: document.getElementById('btnAuthSubmit'),
 
-  // Home UI
-  btnNearbyCenters: document.getElementById('btnNearbyCenters'),
-  btnReadWelcome: document.getElementById('btnReadWelcome'),
-  lblHearGuide: document.getElementById('lblHearGuide'),
-  bottomNav: document.getElementById('bottomNav'),
-  navItems: document.querySelectorAll('.bottom-nav-item'),
-  views: document.querySelectorAll('.app-view'),
-  langPills: document.querySelectorAll('.lang-pill'),
-  lblActiveLang: document.getElementById('lblActiveLang'),
-  voiceStatusBadge: document.getElementById('voiceStatusBadge'),
-  voicePromptHelp: document.getElementById('voicePromptHelp'),
-  btnMainMic: document.getElementById('btnMainMic'),
-  micIcon: document.getElementById('micIcon'),
-  transcriptBox: document.getElementById('transcriptBox'),
-  transcriptText: document.getElementById('transcriptText'),
-  retryPrompt: document.getElementById('retryPrompt'),
-  btnRetrySpeak: document.getElementById('btnRetrySpeak'),
-  btnReadPrompt: document.getElementById('btnReadPrompt'),
-  btnStopAudio: document.getElementById('btnStopAudio'),
-  quickShortcutsRow: document.getElementById('quickShortcutsRow'),
-  linkViewAllServices: document.getElementById('linkViewAllServices'),
+    // Home UI
+    btnReadWelcome: document.getElementById('btnReadWelcome'),
+    lblHearGuide: document.getElementById('lblHearGuide'),
+    bottomNav: document.getElementById('bottomNav'),
+    navItems: document.querySelectorAll('.bottom-nav-item'),
+    views: document.querySelectorAll('.app-view'),
+    langPills: document.querySelectorAll('.lang-pill'),
+    lblActiveLang: document.getElementById('lblActiveLang'),
+    voiceStatusBadge: document.getElementById('voiceStatusBadge'),
+    voicePromptHelp: document.getElementById('voicePromptHelp'),
+    btnMainMic: document.getElementById('btnMainMic'),
+    micIcon: document.getElementById('micIcon'),
+    transcriptBox: document.getElementById('transcriptBox'),
+    transcriptText: document.getElementById('transcriptText'),
+    retryPrompt: document.getElementById('retryPrompt'),
+    btnRetrySpeak: document.getElementById('btnRetrySpeak'),
+    btnReadPrompt: document.getElementById('btnReadPrompt'),
+    btnStopAudio: document.getElementById('btnStopAudio'),
+    quickShortcutsRow: document.getElementById('quickShortcutsRow'),
+    linkViewAllServices: document.getElementById('linkViewAllServices'),
+    // Home UI
+    btnNearbyCenters: document.getElementById('btnNearbyCenters'),
+    btnReadWelcome: document.getElementById('btnReadWelcome'),
+    lblHearGuide: document.getElementById('lblHearGuide'),
+    bottomNav: document.getElementById('bottomNav'),
+    navItems: document.querySelectorAll('.bottom-nav-item'),
+    views: document.querySelectorAll('.app-view'),
+    langPills: document.querySelectorAll('.lang-pill'),
+    lblActiveLang: document.getElementById('lblActiveLang'),
+    voiceStatusBadge: document.getElementById('voiceStatusBadge'),
+    voicePromptHelp: document.getElementById('voicePromptHelp'),
+    btnMainMic: document.getElementById('btnMainMic'),
+    micIcon: document.getElementById('micIcon'),
+    transcriptBox: document.getElementById('transcriptBox'),
+    transcriptText: document.getElementById('transcriptText'),
+    retryPrompt: document.getElementById('retryPrompt'),
+    btnRetrySpeak: document.getElementById('btnRetrySpeak'),
+    btnReadPrompt: document.getElementById('btnReadPrompt'),
+    btnStopAudio: document.getElementById('btnStopAudio'),
+    quickShortcutsRow: document.getElementById('quickShortcutsRow'),
+    linkViewAllServices: document.getElementById('linkViewAllServices'),
 
     // Services UI
     searchServiceInput: document.getElementById('searchServiceInput'),
@@ -79,74 +186,81 @@
 
     // Profile UI
     profileAvatar: document.getElementById('profileAvatar'),
+    profileNameRow: document.getElementById('profileNameRow'),
     profileName: document.getElementById('profileName'),
+    btnEditProfileName: document.getElementById('btnEditProfileName'),
+    profileNameEditRow: document.getElementById('profileNameEditRow'),
+    inputEditProfileName: document.getElementById('inputEditProfileName'),
+    btnSaveProfileName: document.getElementById('btnSaveProfileName'),
+    btnCancelProfileName: document.getElementById('btnCancelProfileName'),
+    profileNameError: document.getElementById('profileNameError'),
+    profileUpdateToast: document.getElementById('profileUpdateToast'),
     profileAccount: document.getElementById('profileAccount'),
     profileLangSelect: document.getElementById('profileLangSelect'),
     historyList: document.getElementById('historyList'),
     historyCountBadge: document.getElementById('historyCountBadge'),
     btnLogout: document.getElementById('btnLogout'),
+    // Modal
+    serviceDetailModal: new bootstrap.Modal(document.getElementById('serviceDetailModal')),
+    modalCategoryBadge: document.getElementById('modalCategoryBadge'),
+    serviceModalTitle: document.getElementById('serviceModalTitle'),
+    modalServiceSummary: document.getElementById('modalServiceSummary'),
+    btnModalReadAloud: document.getElementById('btnModalReadAloud'),
+    btnModalStopAudio: document.getElementById('btnModalStopAudio'),
+    btnModalAskQuestion: document.getElementById('btnModalAskQuestion'),
+    btnModalShareChecklist: document.getElementById('btnModalShareChecklist'),
+    lblModalShareChecklist: document.getElementById('lblModalShareChecklist'),
+    modalSharePanel: document.getElementById('modalSharePanel'),
+    lblSharePanelTitle: document.getElementById('lblSharePanelTitle'),
+    btnCloseSharePanel: document.getElementById('btnCloseSharePanel'),
+    modalSharePreview: document.getElementById('modalSharePreview'),
+    btnShareWhatsApp: document.getElementById('btnShareWhatsApp'),
+    lblShareWhatsApp: document.getElementById('lblShareWhatsApp'),
+    btnCopySummary: document.getElementById('btnCopySummary'),
+    lblCopySummary: document.getElementById('lblCopySummary'),
+    btnNativeShare: document.getElementById('btnNativeShare'),
+    lblNativeShare: document.getElementById('lblNativeShare'),
+    shareCopyToast: document.getElementById('shareCopyToast'),
+    lblShareCopied: document.getElementById('lblShareCopied'),
+    modalQuestionBox: document.getElementById('modalQuestionBox'),
+    btnCloseQuestionBox: document.getElementById('btnCloseQuestionBox'),
+    modalQuestionInput: document.getElementById('modalQuestionInput'),
+    btnModalQuestionMic: document.getElementById('btnModalQuestionMic'),
+    btnModalQuestionSubmit: document.getElementById('btnModalQuestionSubmit'),
+    modalQuestionAnswer: document.getElementById('modalQuestionAnswer'),
+    modalEligibilityList: document.getElementById('modalEligibilityList'),
+    lblModalChecklistTitle: document.getElementById('lblModalChecklistTitle'),
+    lblModalNoDocsTitle: document.getElementById('lblModalNoDocsTitle'),
+    checklistReadinessBar: document.getElementById('checklistReadinessBar'),
+    readinessText: document.getElementById('readinessText'),
+    readinessBadge: document.getElementById('readinessBadge'),
+    readinessProgressWrap: document.getElementById('readinessProgressWrap'),
+    readinessProgressFill: document.getElementById('readinessProgressFill'),
+    lblModalPoiTitle: document.getElementById('lblModalPoiTitle'),
+    lblModalPoaTitle: document.getElementById('lblModalPoaTitle'),
+    lblModalDobTitle: document.getElementById('lblModalDobTitle'),
+    modalPoiList: document.getElementById('modalPoiList'),
+    modalPoaList: document.getElementById('modalPoaList'),
+    modalDobList: document.getElementById('modalDobList'),
+    modalRulesContainer: document.getElementById('modalRulesContainer'),
+    modalRulesList: document.getElementById('modalRulesList'),
+    modalSourceMeta: document.getElementById('modalSourceMeta'),
+    modalSourceLinks: document.getElementById('modalSourceLinks'),
 
-  // Modal
-  serviceDetailModal: new bootstrap.Modal(document.getElementById('serviceDetailModal')),
-  modalCategoryBadge: document.getElementById('modalCategoryBadge'),
-  serviceModalTitle: document.getElementById('serviceModalTitle'),
-  modalServiceSummary: document.getElementById('modalServiceSummary'),
-  btnModalReadAloud: document.getElementById('btnModalReadAloud'),
-  btnModalStopAudio: document.getElementById('btnModalStopAudio'),
-  btnModalAskQuestion: document.getElementById('btnModalAskQuestion'),
-  btnModalShareChecklist: document.getElementById('btnModalShareChecklist'),
-  lblModalShareChecklist: document.getElementById('lblModalShareChecklist'),
-  modalSharePanel: document.getElementById('modalSharePanel'),
-  lblSharePanelTitle: document.getElementById('lblSharePanelTitle'),
-  btnCloseSharePanel: document.getElementById('btnCloseSharePanel'),
-  modalSharePreview: document.getElementById('modalSharePreview'),
-  btnShareWhatsApp: document.getElementById('btnShareWhatsApp'),
-  lblShareWhatsApp: document.getElementById('lblShareWhatsApp'),
-  btnCopySummary: document.getElementById('btnCopySummary'),
-  lblCopySummary: document.getElementById('lblCopySummary'),
-  btnNativeShare: document.getElementById('btnNativeShare'),
-  lblNativeShare: document.getElementById('lblNativeShare'),
-  shareCopyToast: document.getElementById('shareCopyToast'),
-  lblShareCopied: document.getElementById('lblShareCopied'),
-  modalQuestionBox: document.getElementById('modalQuestionBox'),
-  btnCloseQuestionBox: document.getElementById('btnCloseQuestionBox'),
-  modalQuestionInput: document.getElementById('modalQuestionInput'),
-  btnModalQuestionMic: document.getElementById('btnModalQuestionMic'),
-  btnModalQuestionSubmit: document.getElementById('btnModalQuestionSubmit'),
-  modalQuestionAnswer: document.getElementById('modalQuestionAnswer'),
-  modalEligibilityList: document.getElementById('modalEligibilityList'),
-  lblModalChecklistTitle: document.getElementById('lblModalChecklistTitle'),
-  lblModalNoDocsTitle: document.getElementById('lblModalNoDocsTitle'),
-  checklistReadinessBar: document.getElementById('checklistReadinessBar'),
-  readinessText: document.getElementById('readinessText'),
-  readinessBadge: document.getElementById('readinessBadge'),
-  readinessProgressWrap: document.getElementById('readinessProgressWrap'),
-  readinessProgressFill: document.getElementById('readinessProgressFill'),
-  lblModalPoiTitle: document.getElementById('lblModalPoiTitle'),
-  lblModalPoaTitle: document.getElementById('lblModalPoaTitle'),
-  lblModalDobTitle: document.getElementById('lblModalDobTitle'),
-  modalPoiList: document.getElementById('modalPoiList'),
-  modalPoaList: document.getElementById('modalPoaList'),
-  modalDobList: document.getElementById('modalDobList'),
-  modalRulesContainer: document.getElementById('modalRulesContainer'),
-  modalRulesList: document.getElementById('modalRulesList'),
-  modalSourceMeta: document.getElementById('modalSourceMeta'),
-  modalSourceLinks: document.getElementById('modalSourceLinks'),
-
-  // Nearby Centers Modal
-  nearbyCentersModal: new bootstrap.Modal(document.getElementById('nearbyCentersModal')),
-  centersLocationBanner: document.getElementById('centersLocationBanner'),
-  centersResolvedAddress: document.getElementById('centersResolvedAddress'),
-  btnCentersToggleSearch: document.getElementById('btnCentersToggleSearch'),
-  centersManualSearchBox: document.getElementById('centersManualSearchBox'),
-  centersSearchInput: document.getElementById('centersSearchInput'),
-  btnCentersSearch: document.getElementById('btnCentersSearch'),
-  btnCentersUseGps: document.getElementById('btnCentersUseGps'),
-  centersAlert: document.getElementById('centersAlert'),
-  centersLoading: document.getElementById('centersLoading'),
-  centersLoadingText: document.getElementById('centersLoadingText'),
-  centersList: document.getElementById('centersList')
-};
+    // Nearby Centers Modal
+    nearbyCentersModal: new bootstrap.Modal(document.getElementById('nearbyCentersModal')),
+    centersLocationBanner: document.getElementById('centersLocationBanner'),
+    centersResolvedAddress: document.getElementById('centersResolvedAddress'),
+    btnCentersToggleSearch: document.getElementById('btnCentersToggleSearch'),
+    centersManualSearchBox: document.getElementById('centersManualSearchBox'),
+    centersSearchInput: document.getElementById('centersSearchInput'),
+    btnCentersSearch: document.getElementById('btnCentersSearch'),
+    btnCentersUseGps: document.getElementById('btnCentersUseGps'),
+    centersAlert: document.getElementById('centersAlert'),
+    centersLoading: document.getElementById('centersLoading'),
+    centersLoadingText: document.getElementById('centersLoadingText'),
+    centersList: document.getElementById('centersList')
+  };
 
   // Initialize Bootstrap modal and ensure audio stops on hide
   el.serviceDetailModal._element.addEventListener('hide.bs.modal', () => {
@@ -274,6 +388,54 @@
   }
 
   // --- SPEECH RECOGNITION (VOICE INPUT) ---
+  function extractRecognitionAlternatives(results) {
+    const transcripts = [];
+    const seen = new Set();
+    let hasFinal = false;
+
+    for (let i = 0; i < results.length; ++i) {
+      if (results[i].isFinal) hasFinal = true;
+    }
+
+    // Collect primary transcript across segments, plus top alternatives from the last segment
+    let primary = '';
+    for (let i = 0; i < results.length; ++i) {
+      primary += (results[i][0]?.transcript || '') + ' ';
+    }
+    primary = primary.trim();
+    if (primary) {
+      seen.add(primary.toLowerCase());
+      transcripts.push(primary);
+    }
+
+    const lastResult = results.length > 0 ? results[results.length - 1] : null;
+    if (lastResult && lastResult.length > 1) {
+      const prefix = Array.from({ length: results.length - 1 }, (_, idx) => results[idx][0]?.transcript || '').join(' ').trim();
+      for (let j = 1; j < lastResult.length; ++j) {
+        const altPart = (lastResult[j]?.transcript || '').trim();
+        const combined = prefix ? `${prefix} ${altPart}`.trim() : altPart;
+        if (combined && !seen.has(combined.toLowerCase())) {
+          seen.add(combined.toLowerCase());
+          transcripts.push(combined);
+        }
+      }
+    }
+
+    return { primary, transcripts, hasFinal };
+  }
+
+  function dispatchVoiceResult(transcripts) {
+    if (!transcripts || transcripts.length === 0) return;
+    const primary = transcripts[0];
+    if (state.activeVoiceCallback) {
+      const cb = state.activeVoiceCallback;
+      state.activeVoiceCallback = null;
+      cb(primary);
+    } else {
+      handleVoiceQuery(primary, transcripts);
+    }
+  }
+
   function initSpeechRecognition() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -285,64 +447,65 @@
     const recognition = new SpeechRecognition();
     recognition.continuous = false;
     recognition.interimResults = true;
-    recognition.maxAlternatives = 1;
+    recognition.maxAlternatives = 3;
 
     recognition.onstart = () => {
       state.isListening = true;
+      state.lastTranscripts = [];
+      state.hasDispatchedVoice = false;
       el.btnMainMic.classList.add('listening');
       el.retryPrompt.classList.add('d-none');
       updateVoiceStatus('listening', 'Listening... Speak now');
       stopCurrentAudio();
     };
 
-
-
     recognition.onresult = (event) => {
-      let interim = '';
-      let final = '';
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
-        if (event.results[i].isFinal) {
-          final += event.results[i][0].transcript;
-        } else {
-          interim += event.results[i][0].transcript;
-        }
+      const { primary, transcripts, hasFinal } = extractRecognitionAlternatives(event.results);
+      if (primary) {
+        el.transcriptText.textContent = primary;
+        state.lastTranscripts = transcripts;
       }
 
-      const display = final || interim;
-      if (display) {
-        el.transcriptText.textContent = display;
-      }
-
-      if (final) {
-        handleVoiceQuery(final.trim());
+      if (hasFinal && primary && !state.hasDispatchedVoice) {
+        state.hasDispatchedVoice = true;
+        dispatchVoiceResult(transcripts);
       }
     };
-
-
 
     recognition.onerror = (event) => {
       console.warn('Speech error:', event.error);
       state.isListening = false;
+      state.activeVoiceCallback = null;
       el.btnMainMic.classList.remove('listening');
       if (el.btnModalQuestionMic) el.btnModalQuestionMic.classList.remove('btn-danger', 'listening');
       updateVoiceStatus('ready', 'Tap Mic & Ask');
-      if (event.error === 'no-speech' || event.error === 'audio-capture') {
+
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        el.transcriptText.textContent = 'Microphone permission is blocked. Please allow mic access in your browser or use text search.';
+      } else if (event.error === 'network') {
+        el.transcriptText.textContent = 'Voice recognition needs an internet connection. Please check your connection or use text search.';
+      } else if (event.error === 'no-speech' || event.error === 'audio-capture') {
         el.retryPrompt.classList.remove('d-none');
       }
     };
-
-
 
     recognition.onend = () => {
       state.isListening = false;
       el.btnMainMic.classList.remove('listening');
       if (el.btnModalQuestionMic) el.btnModalQuestionMic.classList.remove('btn-danger', 'listening');
+
+      // Fallback: if browser ended recognition with interim transcript but never emitted isFinal
+      if (!state.hasDispatchedVoice && state.lastTranscripts && state.lastTranscripts.length > 0) {
+        state.hasDispatchedVoice = true;
+        dispatchVoiceResult(state.lastTranscripts);
+        return;
+      }
+
+      state.activeVoiceCallback = null;
       if (el.voiceStatusBadge.textContent.includes('Listening')) {
         updateVoiceStatus('ready', 'Tap Mic & Ask');
       }
     };
-
-
 
     return recognition;
   }
@@ -359,6 +522,7 @@
     if (state.isListening) {
       state.recognition.stop();
       state.isListening = false;
+      state.activeVoiceCallback = null;
       el.btnMainMic.classList.remove('listening');
       if (el.btnModalQuestionMic) el.btnModalQuestionMic.classList.remove('btn-danger', 'listening');
       updateVoiceStatus('ready', 'Tap Mic & Ask');
@@ -366,51 +530,15 @@
     }
 
     stopCurrentAudio();
+    state.activeVoiceCallback = typeof onResultCallback === 'function' ? onResultCallback : null;
+    state.lastTranscripts = [];
+    state.hasDispatchedVoice = false;
+
     const langConfig = LANG_CONFIG[state.activeLang] || LANG_CONFIG.mixed;
     const requestedLocale = targetRecognitionLocale || langConfig.code || 'hi-IN';
 
     // Explicitly configure speech recognition language for accuracy
     state.recognition.lang = requestedLocale;
-
-    if (onResultCallback) {
-      state.recognition.onresult = (event) => {
-        let final = '';
-        for (let i = event.resultIndex; i < event.results.length; ++i) {
-          if (event.results[i].isFinal) {
-            final += event.results[i][0].transcript;
-          }
-        }
-        if (final) {
-          onResultCallback(final.trim());
-        }
-      };
-
-
-    } else {
-      // Default handler
-      state.recognition.onresult = (event) => {
-        let interim = '';
-        let final = '';
-        for (let i = event.resultIndex; i < event.results.length; ++i) {
-          if (event.results[i].isFinal) {
-            final += event.results[i][0].transcript;
-          } else {
-            interim += event.results[i][0].transcript;
-          }
-        }
-
-        const display = final || interim;
-        if (display) {
-          el.transcriptText.textContent = display;
-        }
-
-        if (final) {
-          handleVoiceQuery(final.trim());
-        }
-      };
-
-
-    }
 
     el.transcriptText.textContent = 'Listening... Speak now.';
     try {
@@ -446,13 +574,24 @@
   }
 
   // --- QUERY & KEYWORD MATCHING ---
-  async function handleVoiceQuery(query) {
+  async function handleVoiceQuery(query, alternatives = []) {
     updateVoiceStatus('processing', 'Understanding...');
 
-    const lang = state.activeLang === 'mixed' ? 'hi' : state.activeLang;
+    if (!state.servicesData) {
+      await loadServicesData().catch(() => {});
+    }
 
-    // 1. Fast built-in local phonetic & multilingual matcher first (instant, works without API key)
-    let matchedService = findMatchingService(query);
+    const lang = state.activeLang === 'mixed' ? 'hi' : state.activeLang;
+    const candidates = [query, ...(Array.isArray(alternatives) ? alternatives : [])]
+      .map(q => String(q || '').trim())
+      .filter(Boolean);
+
+    // 1. Fast built-in local phonetic & multilingual matcher across all recognition alternatives
+    let matchedService = null;
+    for (const candidate of candidates) {
+      matchedService = findMatchingService(candidate);
+      if (matchedService) break;
+    }
 
     // 2. Fallback to AI intent detection for unusual or free-form phrasing
     if (!matchedService) {
@@ -460,7 +599,7 @@
         const aiRes = await fetch('/api/ai/intent', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ query, lang: state.activeLang })
+          body: JSON.stringify({ query, alternatives: candidates.slice(1), lang: state.activeLang })
         });
         if (aiRes.ok) {
           const aiData = await aiRes.json();
@@ -475,11 +614,10 @@
 
     if (matchedService) {
       el.retryPrompt.classList.add('d-none');
+      // Open modal first so openServiceDetail's stopCurrentAudio() does not cut off the confirmation voice
+      openServiceDetail(matchedService, 'voice');
       const confirmationText = getLocalizedConfirmation(matchedService, lang);
       speakText(confirmationText, lang);
-      setTimeout(() => {
-        openServiceDetail(matchedService, 'voice');
-      }, 500);
     } else {
       updateVoiceStatus('ready', 'Tap Mic & Ask');
       el.retryPrompt.classList.remove('d-none');
@@ -499,96 +637,185 @@
   function cleanQuery(text) {
     if (!text) return '';
     return text.toLowerCase()
-      .replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, '')
-      .replace(/\b(open|show|i need|need|give me|tell me|about|details of|certificate of|can i get|apply for|what are documents for|chahiye|dikhao|kholo|beku|kodi|the|a|an)\b/gi, ' ')
+      .replace(/[.,/#!$%^&*;:{}=\-_`~()?'"।]/g, ' ')
+      .replace(/\b(open|show|i need|need|want|give me|tell me|about|details of|certificate of|can i get|apply for|what are documents for|how to|where to|please|chahiye|dikhao|kholo|batao|kaise|kahan|beku|kodi|heli|venduma|venum|the|a|an|for|my|of|to|in|on)\b/gi, ' ')
       .replace(/\s+/g, ' ')
       .trim();
   }
 
+  function isAsciiWordChar(code) {
+    return (code >= 48 && code <= 57) || (code >= 97 && code <= 122);
+  }
+
+  // Match ASCII terms with word boundaries so short tokens like "pan", "dl", "sc", "st"
+  // do not match inside unrelated words (e.g. "panchayat", "company", "test", "first").
+  function containsTerm(text, term) {
+    if (!text || !term) return false;
+    const t = term.toLowerCase().trim();
+    if (!t) return false;
+    if (/^[a-z0-9\s]+$/.test(t)) {
+      let pos = 0;
+      while (pos <= text.length - t.length) {
+        const idx = text.indexOf(t, pos);
+        if (idx === -1) return false;
+        const beforeOk = idx === 0 || !isAsciiWordChar(text.charCodeAt(idx - 1));
+        const afterIdx = idx + t.length;
+        const afterOk = afterIdx === text.length || !isAsciiWordChar(text.charCodeAt(afterIdx));
+        if (beforeOk && afterOk) return true;
+        pos = idx + 1;
+      }
+      return false;
+    }
+    return text.includes(t);
+  }
+
+  const GENERIC_QUERY_TOKENS = new Set([
+    'new', 'card', 'apply', 'form', 'update', 'change', 'correct', 'correction',
+    'certificate', 'praman', 'patra', 'pramanapatra', 'number', 'details',
+    'document', 'documents', 'service', 'services', 'seva', 'online', 'status',
+    'check', 'download', 'reprint', 'add', 'member', 'family', 'name', 'dob',
+    'birth', 'date', 'gender', 'email', 'address', 'mobile', 'phone', 'tax',
+    'old', 'age', 'for', 'the', 'and', 'with', 'from', 'how', 'what', 'where'
+  ]);
+
   function findMatchingService(queryText) {
     if (!state.servicesData || !state.servicesData.services) return null;
+    const services = state.servicesData.services;
     const raw = queryText.toLowerCase().trim();
     const cleaned = cleanQuery(queryText);
+    const findById = (id) => services.find(s => s.id === id) || null;
 
-    // 1. Direct High-Priority Intent Matches for Common Government Services
-    // Ration Card / Ration / Padhithara / Rashan / ரேஷன்
-    if (raw.includes('ration') || raw.includes('ratio') || raw.includes('rashan') || raw.includes('राशन') || raw.includes('ಪಡಿತರ') || raw.includes('ರೇஷன்') || raw.includes('ரேசன்') || raw.includes('அட்டை') || raw.includes('food card')) {
-      const rat = state.servicesData.services.find(s => s.id === 'ration-new');
-      if (rat) return rat;
-    }
-
-    // Income / Income Certificate / Aadaaya / Varumaanam
-    if (raw.includes('income tax') || raw.includes('income certificate') || raw.includes('income') || raw.includes('tax certificate') || raw.includes('aadaaya') || raw.includes('aadhaya') || raw.includes('aay praman') || raw.includes('varumaana') || raw.includes('வருமான') || raw.includes('ಆದಾಯ') || raw.includes('आय प्रमाण')) {
-      const inc = state.servicesData.services.find(s => s.id === 'income-certificate');
-      if (inc) return inc;
-    }
-
-    // Caste Certificate / Jaati / சாதி / ஜாஸ்தி (common speech recognition artifact for jaathi)
-    if (raw.includes('caste') || raw.includes('jaati') || raw.includes('jati') || raw.includes('jaathi') || raw.includes('சாதி') || raw.includes('ஜாஸ்தி') || raw.includes('சான்றிதழ்') || raw.includes('ಜಾತಿ') || raw.includes('जाति') || raw.includes('community')) {
-      const cst = state.servicesData.services.find(s => s.id === 'caste-certificate');
-      if (cst) return cst;
-    }
-
-    // Aadhaar Address / Update
-    if (raw.includes('aadhaar') || raw.includes('aadhar') || raw.includes('adhar') || raw.includes('आधार') || raw.includes('ಆಧಾರ್') || raw.includes('ஆதார்')) {
-      const aadh = state.servicesData.services.find(s => s.id === 'aadhaar-address');
+    // 1. Specific Sub-Service & High-Priority Intent Matches (most specific first)
+    const hasAadhaar = ['aadhaar', 'aadhar', 'adhar', 'adar', 'aadar', 'other card', 'आधार', 'आदार', 'अधार', 'ಆಧಾರ್', 'ಆದಾರ್', 'ஆதார்', 'ஆதர்'].some(t => containsTerm(raw, t));
+    if (hasAadhaar) {
+      if (['mobile', 'phone', 'मोबाइल', 'फोन', 'नंबर', 'ಮೊಬೈಲ್', 'ಫೋನ್', 'ನಂಬರ್', 'கைபேசி', 'போன்', 'நம்பர்', 'மொபைல்'].some(t => containsTerm(raw, t))) {
+        const m = findById('aadhaar-mobile');
+        if (m) return m;
+      }
+      if (['demographic', 'name', 'dob', 'birth', 'gender', 'email', 'नाम', 'जन्मतिथि', 'नेम', 'बर्थ', 'जेंडर', 'ಹೆಸರು', 'ಜನ್ಮ', 'ಲಿಂಗ', 'ನೇಮ್', 'பெயர்', 'பிறந்த'].some(t => containsTerm(raw, t))) {
+        const m = findById('aadhaar-demographic');
+        if (m) return m;
+      }
+      const aadh = findById('aadhaar-address');
       if (aadh) return aadh;
     }
 
-    // PAN Card / New PAN
-    if (raw.includes('pan') || raw.includes('pancard') || raw.includes('पैन') || raw.includes('ಪ್ಯಾನ್') || raw.includes('பான்')) {
-      const pan = state.servicesData.services.find(s => s.id === 'pan-new');
+    const hasPan = ['pan', 'pancard', 'pan card', 'pen card', 'पैन', 'पेन', 'ಪ್ಯಾನ್', 'ಪಾನ್', 'பான்', 'பேன்'].some(t => containsTerm(raw, t));
+    if (hasPan) {
+      if (['correction', 'correct', 'update', 'change', 'reprint', 'lost', 'सुधार', 'सुधारो', 'करेक्शन', 'अपडेट', 'ಚೇಂಜ್', 'ತಿದ್ದುಪಡಿ', 'ಕರೆಕ್ಷನ್', 'திருத்தம்', 'அப்டேட்'].some(t => containsTerm(raw, t))) {
+        const m = findById('pan-correction');
+        if (m) return m;
+      }
+      const pan = findById('pan-new');
       if (pan) return pan;
     }
 
+    // Ration Card (check "add member" before "new ration")
+    if (['ration', 'rashan', 'russian card', 'राशन', 'रासन', 'ಪಡಿತರ', 'ರೇಷನ್', 'ரேஷன்', 'ரேசன்', 'food card', 'bpl card'].some(t => containsTerm(raw, t))) {
+      if (['member', 'add', 'family', 'child', 'सदस्य', 'ऐड', 'फैमिली', 'ಸದಸ್ಯ', 'ಸೇರಿಸು', 'ಕುಟುಂಬ', 'உறுப்பினர்', 'சேர்'].some(t => containsTerm(raw, t))) {
+        const m = findById('ration-member');
+        if (m) return m;
+      }
+      const rat = findById('ration-new');
+      if (rat) return rat;
+    }
+
+    // Driving Licence (support both "licence" and US "license")
+    if (['driving', 'licence', 'license', 'dl', 'driver', 'ड्राइविंग', 'लाइसेंस', 'लाइसेन्स', 'ड्राइवर', 'ಚಾಲನಾ', 'ಪರವಾನಗಿ', 'ಡ್ರೈವಿಂಗ್', 'ಲೈಸೆನ್ಸ್', 'வாகன', 'உரிமம்', 'டிரைவிங்', 'லைசென்ஸ்'].some(t => containsTerm(raw, t))) {
+      const dl = findById('driving-licence');
+      if (dl) return dl;
+    }
+
+    // Passport
+    if (['passport', 'pass port', 'tatkal', 'पासपोर्ट', 'पास पोर्ट', 'तत्काल', 'पारपत्र', 'ಪಾಸ್‌ಪೋರ್ಟ್', 'ಪಾಸ್ಪೋರ್ಟ್', 'ತತ್ಕಾಲ್', 'கடவுச்சீட்டு', 'பாஸ்போர்ட்'].some(t => containsTerm(raw, t))) {
+      const pp = findById('passport');
+      if (pp) return pp;
+    }
+
+    // Income Certificate
+    if (['income tax', 'income certificate', 'income', 'in come', 'tax certificate', 'aadaaya', 'aadaya', 'aadhaya', 'aay praman', 'varumaana', 'इनकम', 'इंकम', 'வருமான', 'இன்கம்', 'ಆದಾಯ', 'ಇನ್ಕಮ್', 'ಇನ್‌ಕಮ್', 'आय प्रमाण', 'आय'].some(t => containsTerm(raw, t))) {
+      const inc = findById('income-certificate');
+      if (inc) return inc;
+    }
+
+    // Caste Certificate
+    if (['caste', 'cast certificate', 'cost certificate', 'jaati', 'jati', 'jaathi', 'obc', 'sc st', 'कास्ट', 'कैस्ट', 'जाति', 'जाती', 'சாதி', 'ஜாஸ்தி', 'காஸ்ட்', 'ಜಾತಿ', 'ಕಾಸ್ಟ್', 'ಕ್ಯಾಸ್ಟ್', 'community'].some(t => containsTerm(raw, t))) {
+      const cst = findById('caste-certificate');
+      if (cst) return cst;
+    }
+
     // Voter ID / Election Card
-    if (raw.includes('voter') || raw.includes('epic') || raw.includes('election') || raw.includes('chunav') || raw.includes('matdata') || raw.includes('ವೋಟರ್') || raw.includes('வாக்காளர்') || raw.includes('मतदाता')) {
-      const vot = state.servicesData.services.find(s => s.id === 'voter-id');
+    if (['voter', 'epic', 'election', 'chunav', 'matdata', 'water id', 'water card', 'वोटर', 'मतदाता', 'इलेक्शन', 'चुनाव', 'ವೋಟರ್', 'ಮತದಾರ', 'ಎಲೆಕ್ಷನ್', 'வாக்காளர்', 'வோட்டர்', 'தேர்தல்'].some(t => containsTerm(raw, t))) {
+      const vot = findById('voter-id');
       if (vot) return vot;
     }
 
     // Old Age Pension
-    if (raw.includes('pension') || raw.includes('vridha') || raw.includes('vruddha') || raw.includes('முதியோர்') || raw.includes('ವೃದ್ಧಾಪ್ಯ') || raw.includes('वृद्धावस्था')) {
-      const pen = state.servicesData.services.find(s => s.id === 'pension-oldage');
+    if (['pension', 'vridha', 'vruddha', 'nsap', 'senior citizen', 'पेंशन', 'बुढ़ापा', 'वृद्धावस्था', 'ओल्ड एज', 'ಪಿಂಚಣಿ', 'ವಿಧವಾ', 'ಪೆನ್ಷನ್', 'முதியோர்', 'ஓய்வூதியம்', 'பென்ஷன்'].some(t => containsTerm(raw, t))) {
+      const pen = findById('pension-oldage');
       if (pen) return pen;
     }
 
-    // 2. Direct keyword check (on both raw and cleaned query)
-    for (const service of state.servicesData.services) {
+    // 2. Direct phrase/keyword check using word-boundary-aware matching (score best match, not first)
+    let bestService = null;
+    let bestScore = 0;
+
+    for (const service of services) {
+      let score = 0;
       if (service.keywords) {
         for (const kw of service.keywords) {
-          const k = kw.toLowerCase();
-          if (raw.includes(k) || (cleaned && cleaned.includes(k))) {
-            return service;
+          const k = kw.toLowerCase().trim();
+          if (!k || GENERIC_QUERY_TOKENS.has(k)) continue;
+          if (containsTerm(raw, k) || (cleaned && containsTerm(cleaned, k))) {
+            score = Math.max(score, k.includes(' ') ? 10 : 6);
           }
         }
       }
       for (const lang of ['en', 'hi', 'kn', 'ta']) {
-        if (service.title[lang]) {
+        if (service.title && service.title[lang]) {
           const t = service.title[lang].toLowerCase();
-          if (raw.includes(t) || (cleaned && cleaned.includes(t))) {
-            return service;
+          if (containsTerm(raw, t) || (cleaned && containsTerm(cleaned, t))) {
+            score = Math.max(score, 12);
           }
         }
       }
+      if (score > bestScore) {
+        bestScore = score;
+        bestService = service;
+      }
     }
 
-    // 3. Token & Substring matching
-    const tokens = (cleaned || raw).split(/\s+/).filter(w => w.length >= 3);
-    for (const service of state.servicesData.services) {
+    if (bestService) return bestService;
+
+    // 3. Distinctive token scoring (skip generic words like "card", "new", "update", "apply"
+    // so they never hijack to the first service in the list; let AI intent handle ambiguous queries)
+    const tokens = (cleaned || raw)
+      .split(/\s+/)
+      .filter(w => w.length >= 3 && !GENERIC_QUERY_TOKENS.has(w));
+
+    if (tokens.length === 0) return null;
+
+    for (const service of services) {
+      let score = 0;
+      const kws = (service.keywords || []).map(k => k.toLowerCase());
+      const titles = ['en', 'hi', 'kn', 'ta']
+        .map(lang => (service.title && service.title[lang] ? service.title[lang].toLowerCase() : ''))
+        .filter(Boolean);
+
       for (const token of tokens) {
-        if (service.keywords && service.keywords.some(k => k.toLowerCase().includes(token) || token.includes(k.toLowerCase()))) {
-          return service;
+        if (kws.some(k => containsTerm(k, token))) {
+          score += 3;
+        } else if (titles.some(t => containsTerm(t, token))) {
+          score += 2;
         }
-        for (const lang of ['en', 'hi', 'kn', 'ta']) {
-          if (service.title[lang] && service.title[lang].toLowerCase().includes(token)) {
-            return service;
-          }
-        }
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestService = service;
       }
     }
 
-    return null;
+    return bestScore > 0 ? bestService : null;
   }
 
   function getLocalizedConfirmation(service, lang) {
@@ -716,12 +943,124 @@
   }
 
   // --- SERVICE DETAIL MODAL ---
+  let shareCopyToastTimer = null;
+
+  function getModalLang(rawLang = state.activeLang) {
+    const resolved = rawLang === 'mixed' ? 'en' : rawLang;
+    return MODAL_I18N[resolved] ? resolved : 'en';
+  }
+
+  function getModalCopy(rawLang = state.activeLang) {
+    return MODAL_I18N[getModalLang(rawLang)];
+  }
+
+  function toArray(val) {
+    if (Array.isArray(val)) return val;
+    if (typeof val === 'string' && val.trim()) return [val.trim()];
+    return [];
+  }
+
+  function applyModalTranslations(lang) {
+    const t = getModalCopy(lang);
+    if (el.lblModalShareChecklist) el.lblModalShareChecklist.textContent = t.shareBtn;
+    if (el.lblSharePanelTitle) {
+      el.lblSharePanelTitle.innerHTML = `<i class="bi bi-send-check-fill me-1"></i> ${t.sharePanelTitle}`;
+    }
+    if (el.lblShareWhatsApp) el.lblShareWhatsApp.textContent = t.shareWhatsApp;
+    if (el.lblCopySummary) el.lblCopySummary.textContent = t.copySummary;
+    if (el.lblShareCopied) el.lblShareCopied.textContent = t.copied;
+    if (el.lblNativeShare) el.lblNativeShare.textContent = t.nativeShare;
+  }
+
+  function buildChecklistShareSummary(service, rawLang = state.activeLang) {
+    if (!service) return '';
+    const lang = getModalLang(rawLang);
+    const t = getModalCopy(lang);
+    const title = (service.title && (service.title[lang] || service.title.en)) || '';
+    const fee = (service.officialFee && (service.officialFee[lang] || service.officialFee.en)) || '-';
+    const timeline = (service.processingTime && (service.processingTime[lang] || service.processingTime.en)) || '-';
+    const srcObj = service.officialSource || service.source || service.sources;
+    const portalUrl = (srcObj && (srcObj.portalUrl || srcObj.officialUrl || srcObj.statusCheckUrl)) || 'https://www.india.gov.in';
+
+    const lines = [
+      t.summaryHeader,
+      title,
+      '',
+      `${t.feeLabel}: ${fee}`,
+      `${t.timelineLabel}: ${timeline}`,
+      ''
+    ];
+
+    if (service.noDocumentsRequired) {
+      const reason = (service.noDocReason && (service.noDocReason[lang] || service.noDocReason.en)) || t.noDocsTitle;
+      lines.push(`${t.noDocsTitle}: ${reason}`);
+    } else {
+      lines.push(`${t.docsLabel}:`);
+      const sections = [
+        { code: 'POI', title: t.poiTitle, items: toArray(service.documents?.poi && (service.documents.poi[lang] || service.documents.poi.en)) },
+        { code: 'POA', title: t.poaTitle, items: toArray(service.documents?.poa && (service.documents.poa[lang] || service.documents.poa.en)) },
+        { code: 'DOB', title: t.dobTitle, items: toArray(service.documents?.dob && (service.documents.dob[lang] || service.documents.dob.en)) }
+      ];
+      sections.forEach(sec => {
+        if (!sec.items.length) return;
+        lines.push(`${sec.code} — ${sec.title}:`);
+        sec.items.forEach(doc => lines.push(`• ${doc}`));
+      });
+    }
+
+    lines.push('');
+    lines.push(`${t.portalLabel}: ${portalUrl}`);
+    return lines.join('\n').trim();
+  }
+
+  async function copyTextToClipboard(text) {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (_) {
+        // Fallback below for non-secure or restricted contexts
+      }
+    }
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch (_) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function resetSharePanel() {
+    if (shareCopyToastTimer) {
+      clearTimeout(shareCopyToastTimer);
+      shareCopyToastTimer = null;
+    }
+    if (el.shareCopyToast) el.shareCopyToast.classList.add('d-none');
+    if (el.modalSharePanel) el.modalSharePanel.classList.add('d-none');
+    if (el.modalSharePreview) el.modalSharePreview.textContent = '';
+    if (el.btnShareWhatsApp) el.btnShareWhatsApp.href = '#';
+    if (el.btnNativeShare) {
+      el.btnNativeShare.classList.toggle('d-none', typeof navigator.share !== 'function');
+    }
+  }
+
   function openServiceDetail(service, actionType = 'view') {
     // Stop any existing speech before opening/switching document modal
     stopCurrentAudio();
 
     state.activeService = service;
-    const lang = state.activeLang === 'mixed' ? 'en' : state.activeLang;
+    const lang = getModalLang();
+    applyModalTranslations(lang);
+    resetSharePanel();
 
     el.modalCategoryBadge.textContent = service.category.toUpperCase();
     el.serviceModalTitle.textContent = service.title[lang] || service.title.en;
@@ -1159,6 +1498,53 @@
     }
   }
 
+  let profileToastTimer = null;
+
+  function showProfileUpdateToast() {
+    if (!el.profileUpdateToast) return;
+    el.profileUpdateToast.classList.remove('d-none');
+    if (profileToastTimer) clearTimeout(profileToastTimer);
+    profileToastTimer = setTimeout(() => {
+      if (el.profileUpdateToast) el.profileUpdateToast.classList.add('d-none');
+    }, 2500);
+  }
+
+  async function saveProfileChanges(updates) {
+    if (!state.user) return;
+    if (Object.prototype.hasOwnProperty.call(updates, 'name')) {
+      state.user.name = updates.name;
+    }
+    renderProfile();
+
+    if (state.token) {
+      try {
+        const res = await api('/api/auth/profile', {
+          method: 'PATCH',
+          body: updates
+        });
+        if (res && res.user) {
+          state.user = res.user;
+          renderProfile();
+        }
+      } catch (err) {
+        console.warn('Profile update failed:', err.message);
+      }
+    }
+    showProfileUpdateToast();
+  }
+
+  function setProfileNameEditMode(isEditing) {
+    if (!el.profileNameRow || !el.profileNameEditRow) return;
+    if (el.profileNameError) el.profileNameError.classList.add('d-none');
+    el.profileNameRow.classList.toggle('d-none', isEditing);
+    el.profileNameEditRow.classList.toggle('d-none', !isEditing);
+    if (isEditing && el.inputEditProfileName) {
+      el.inputEditProfileName.value = (state.user && state.user.name) || '';
+      el.inputEditProfileName.focus();
+      el.inputEditProfileName.select();
+    }
+  }
+
   function renderProfile() {
     if (!state.user) return;
     el.profileName.textContent = state.user.name;
@@ -1350,6 +1736,64 @@
       speakText(guideText, state.activeLang);
     });
 
+    // Share Checklist inside Modal
+    if (el.btnModalShareChecklist) {
+      el.btnModalShareChecklist.addEventListener('click', () => {
+        if (!state.activeService || !el.modalSharePanel) return;
+        const isOpening = el.modalSharePanel.classList.contains('d-none');
+        if (isOpening) {
+          const summary = buildChecklistShareSummary(state.activeService, state.activeLang);
+          if (el.modalSharePreview) el.modalSharePreview.textContent = summary;
+          if (el.btnShareWhatsApp) {
+            el.btnShareWhatsApp.href = `https://wa.me/?text=${encodeURIComponent(summary)}`;
+          }
+          if (el.shareCopyToast) el.shareCopyToast.classList.add('d-none');
+          el.modalSharePanel.classList.remove('d-none');
+        } else {
+          el.modalSharePanel.classList.add('d-none');
+        }
+      });
+    }
+
+    if (el.btnCloseSharePanel) {
+      el.btnCloseSharePanel.addEventListener('click', () => {
+        if (el.modalSharePanel) el.modalSharePanel.classList.add('d-none');
+      });
+    }
+
+    if (el.btnCopySummary) {
+      el.btnCopySummary.addEventListener('click', async () => {
+        if (!state.activeService) return;
+        const summary = (el.modalSharePreview && el.modalSharePreview.textContent)
+          || buildChecklistShareSummary(state.activeService, state.activeLang);
+        const copied = await copyTextToClipboard(summary);
+        if (copied && el.shareCopyToast) {
+          el.shareCopyToast.classList.remove('d-none');
+          if (shareCopyToastTimer) clearTimeout(shareCopyToastTimer);
+          shareCopyToastTimer = setTimeout(() => {
+            if (el.shareCopyToast) el.shareCopyToast.classList.add('d-none');
+          }, 3000);
+        }
+      });
+    }
+
+    if (el.btnNativeShare) {
+      el.btnNativeShare.addEventListener('click', async () => {
+        if (!state.activeService || typeof navigator.share !== 'function') return;
+        const lang = getModalLang();
+        const title = state.activeService.title?.[lang] || state.activeService.title?.en || 'Vaani Seva Checklist';
+        const summary = (el.modalSharePreview && el.modalSharePreview.textContent)
+          || buildChecklistShareSummary(state.activeService, state.activeLang);
+        try {
+          await navigator.share({ title, text: summary });
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            console.warn('Web Share failed:', err.message);
+          }
+        }
+      });
+    }
+
     el.btnReadPrompt.addEventListener('click', () => {
       const promptText = el.voicePromptHelp.textContent;
       speakText(promptText, state.activeLang);
@@ -1442,6 +1886,39 @@
         switchView(item.dataset.target);
       });
     });
+
+    // Inline display name editing
+    if (el.btnEditProfileName) {
+      el.btnEditProfileName.addEventListener('click', () => setProfileNameEditMode(true));
+    }
+    if (el.btnCancelProfileName) {
+      el.btnCancelProfileName.addEventListener('click', () => setProfileNameEditMode(false));
+    }
+    const submitProfileName = async () => {
+      if (!el.inputEditProfileName) return;
+      const cleanName = el.inputEditProfileName.value.trim().replace(/\s+/g, ' ');
+      if (!cleanName || cleanName.length > 40) {
+        if (el.profileNameError) el.profileNameError.classList.remove('d-none');
+        el.inputEditProfileName.focus();
+        return;
+      }
+      setProfileNameEditMode(false);
+      await saveProfileChanges({ name: cleanName });
+    };
+    if (el.btnSaveProfileName) {
+      el.btnSaveProfileName.addEventListener('click', submitProfileName);
+    }
+    if (el.inputEditProfileName) {
+      el.inputEditProfileName.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitProfileName();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          setProfileNameEditMode(false);
+        }
+      });
+    }
 
     el.linkViewAllServices.addEventListener('click', (e) => {
       e.preventDefault();

@@ -241,20 +241,59 @@ function cleanQuery(text) {
   if (!text) return '';
   return text
     .toLowerCase()
-    .replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, '')
-    .replace(/\b(open|show|i need|need|give me|tell me|about|details of|certificate of|can i get|apply for|what are documents for|chahiye|dikhao|kholo|beku|kodi|the|a|an)\b/gi, ' ')
+    .replace(/[.,/#!$%^&*;:{}=\-_`~()?'"।]/g, ' ')
+    .replace(/\b(open|show|i need|need|want|give me|tell me|about|details of|certificate of|can i get|apply for|what are documents for|how to|where to|please|chahiye|dikhao|kholo|batao|kaise|kahan|beku|kodi|heli|venduma|venum|the|a|an|for|my|of|to|in|on)\b/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
+function isAsciiWordChar(code) {
+  return (code >= 48 && code <= 57) || (code >= 97 && code <= 122);
+}
+
+function containsTerm(text, term) {
+  if (!text || !term) return false;
+  const t = term.toLowerCase().trim();
+  if (!t) return false;
+  if (/^[a-z0-9\s]+$/.test(t)) {
+    let pos = 0;
+    while (pos <= text.length - t.length) {
+      const idx = text.indexOf(t, pos);
+      if (idx === -1) return false;
+      const beforeOk = idx === 0 || !isAsciiWordChar(text.charCodeAt(idx - 1));
+      const afterIdx = idx + t.length;
+      const afterOk = afterIdx === text.length || !isAsciiWordChar(text.charCodeAt(afterIdx));
+      if (beforeOk && afterOk) return true;
+      pos = idx + 1;
+    }
+    return false;
+  }
+  return text.includes(t);
+}
+
+const GENERIC_QUERY_TOKENS = new Set([
+  'new', 'card', 'apply', 'form', 'update', 'change', 'correct', 'correction',
+  'certificate', 'praman', 'patra', 'pramanapatra', 'number', 'details',
+  'document', 'documents', 'service', 'services', 'seva', 'online', 'status',
+  'check', 'download', 'reprint', 'add', 'member', 'family', 'name', 'dob',
+  'birth', 'date', 'gender', 'email', 'address', 'mobile', 'phone', 'tax',
+  'old', 'age', 'for', 'the', 'and', 'with', 'from', 'how', 'what', 'where'
+]);
+
 const DIRECT_MATCH_RULES = [
-  { id: 'ration-new', terms: ['ration', 'rashan', 'राशन', 'ಪಡಿತರ'] },
-  { id: 'income-certificate', terms: ['income', 'aadaaya', 'aay praman', 'varumaana', 'வருமான', 'ಆದಾಯ', 'आय प्रमाण'] },
-  { id: 'caste-certificate', terms: ['caste', 'jaati', 'jati', 'சாதி', 'ಜಾತಿ', 'जाति'] },
-  { id: 'aadhaar-address', terms: ['aadhaar', 'aadhar', 'adhar', 'आधार', 'ಆಧಾರ್', 'ஆதார்'] },
-  { id: 'pan-new', terms: ['pan', 'pancard', 'पैन', 'ಪ್ಯಾನ್', 'பான்'] },
-  { id: 'voter-id', terms: ['voter', 'epic', 'election', 'मतदाता'] },
-  { id: 'pension-oldage', terms: ['pension', 'vridha', 'முதியோர்', 'वृद्धावस्था'] }
+  { id: 'aadhaar-mobile', allOf: [['aadhaar', 'aadhar', 'adhar', 'adar', 'aadar', 'other card', 'आधार', 'आदार', 'अधार', 'ಆಧಾರ್', 'ಆದಾರ್', 'ஆதார்', 'ஆதர்'], ['mobile', 'phone', 'मोबाइल', 'फोन', 'नंबर', 'ಮೊಬೈಲ್', 'ಫೋನ್', 'ನಂಬರ್', 'கைபேசி', 'போன்', 'நம்பர்', 'மொபைல்']] },
+  { id: 'aadhaar-demographic', allOf: [['aadhaar', 'aadhar', 'adhar', 'adar', 'aadar', 'other card', 'आधार', 'आदार', 'अधार', 'ಆಧಾರ್', 'ಆದಾರ್', 'ஆதார்', 'ஆதர்'], ['demographic', 'name', 'dob', 'birth', 'gender', 'email', 'नाम', 'जन्मतिथि', 'नेम', 'बर्थ', 'जेंडर', 'ಹೆಸರು', 'ಜನ್ಮ', 'ಲಿಂಗ', 'ನೇಮ್', 'பெயர்', 'பிறந்த']] },
+  { id: 'aadhaar-address', terms: ['aadhaar', 'aadhar', 'adhar', 'adar', 'aadar', 'other card', 'आधार', 'आदार', 'अधार', 'ಆಧಾರ್', 'ಆದಾರ್', 'ஆதார்', 'ஆதர்'] },
+  { id: 'pan-correction', allOf: [['pan', 'pancard', 'pan card', 'pen card', 'पैन', 'पेन', 'ಪ್ಯಾನ್', 'ಪಾನ್', 'பான்', 'பேன்'], ['correction', 'correct', 'update', 'change', 'reprint', 'lost', 'सुधार', 'सुधारो', 'करेक्शन', 'अपडेट', 'ಚೇಂಜ್', 'ತಿದ್ದುಪಡಿ', 'ಕರೆಕ್ಷನ್', 'திருத்தம்', 'அப்டேட்']] },
+  { id: 'pan-new', terms: ['pan', 'pancard', 'pan card', 'pen card', 'पैन', 'पेन', 'ಪ್ಯಾನ್', 'ಪಾನ್', 'பான்', 'பேன்'] },
+  { id: 'ration-member', allOf: [['ration', 'rashan', 'russian card', 'राशन', 'रासन', 'ಪಡಿತರ', 'ರೇಷನ್', 'ரேஷன்', 'ரேசன்'], ['member', 'add', 'family', 'child', 'सदस्य', 'ऐड', 'फैमिली', 'ಸದಸ್ಯ', 'ಸೇರಿಸು', 'ಕುಟುಂಬ', 'உறுப்பினர்', 'சேர்']] },
+  { id: 'ration-new', terms: ['ration', 'rashan', 'russian card', 'राशन', 'रासन', 'ಪಡಿತರ', 'ರೇಷನ್', 'ரேஷன்', 'ரேசன்', 'food card', 'bpl card'] },
+  { id: 'driving-licence', terms: ['driving', 'licence', 'license', 'dl', 'driver', 'ड्राइविंग', 'लाइसेंस', 'लाइसेन्स', 'ड्राइवर', 'ಚಾಲನಾ', 'ಪರವಾನಗಿ', 'ಡ್ರೈವಿಂಗ್', 'ಲೈಸೆನ್ಸ್', 'வாகன', 'உரிமம்', 'டிரைவிங்', 'லைசென்ஸ்'] },
+  { id: 'passport', terms: ['passport', 'pass port', 'tatkal', 'पासपोर्ट', 'पास पोर्ट', 'तत्काल', 'पारपत्र', 'ಪಾಸ್‌ಪೋರ್ಟ್', 'ಪಾಸ್ಪೋರ್ಟ್', 'ತತ್ಕಾಲ್', 'கடவுச்சீட்டு', 'பாஸ்போர்ட்'] },
+  { id: 'income-certificate', terms: ['income tax', 'income certificate', 'income', 'in come', 'tax certificate', 'aadaaya', 'aadaya', 'aadhaya', 'aay praman', 'varumaana', 'इनकम', 'इंकम', 'வருமான', 'இன்கம்', 'ಆದಾಯ', 'ಇನ್ಕಮ್', 'ಇನ್‌ಕಮ್', 'आय प्रमाण', 'आय'] },
+  { id: 'caste-certificate', terms: ['caste', 'cast certificate', 'cost certificate', 'jaati', 'jati', 'jaathi', 'obc', 'sc st', 'कास्ट', 'कैस्ट', 'जाति', 'जाती', 'சாதி', 'ஜாஸ்தி', 'காஸ்ட்', 'ಜಾತಿ', 'ಕಾಸ್ಟ್', 'ಕ್ಯಾಸ್ಟ್', 'community'] },
+  { id: 'voter-id', terms: ['voter', 'epic', 'election', 'chunav', 'matdata', 'water id', 'water card', 'वोटर', 'मतदाता', 'इलेक्शन', 'चुनाव', 'ವೋಟರ್', 'ಮತದಾರ', 'ಎಲೆಕ್ಷನ್', 'வாக்காளர்', 'வோட்டர்', 'தேர்தல்'] },
+  { id: 'pension-oldage', terms: ['pension', 'vridha', 'vruddha', 'nsap', 'senior citizen', 'पेंशन', 'बुढ़ापा', 'वृद्धावस्था', 'ओल्ड एज', 'ಪಿಂಚಣಿ', 'ವಿಧವಾ', 'ಪೆನ್ಷನ್', 'முதியோர்', 'ஓய்வூதியம்', 'பென்ஷன்'] }
 ];
 
 /**
@@ -265,43 +304,68 @@ function findLocalService(queryText, services = []) {
   if (!raw) return null;
   const cleaned = cleanQuery(raw);
 
-  // Check exact keyword & localized title matches first (more specific than broad rules)
-  for (const service of services) {
-    if (Array.isArray(service.keywords)) {
-      for (const kw of service.keywords) {
-        const k = kw.toLowerCase();
-        if (raw.includes(k) || (cleaned && cleaned.includes(k))) return service;
-      }
-    }
-    for (const lang of ['en', 'hi', 'kn', 'ta']) {
-      if (service.title?.[lang]) {
-        const t = service.title[lang].toLowerCase();
-        if (raw.includes(t) || (cleaned && cleaned.includes(t))) return service;
-      }
-    }
-  }
-
+  // 1. Direct phonetic / multilingual rules (specific sub-services before broad rules)
   for (const rule of DIRECT_MATCH_RULES) {
-    if (rule.terms.some((term) => raw.includes(term))) {
+    const matched = rule.allOf
+      ? rule.allOf.every((group) => group.some((term) => containsTerm(raw, term)))
+      : rule.terms.some((term) => containsTerm(raw, term));
+    if (matched) {
       const match = services.find((s) => s.id === rule.id);
       if (match) return match;
     }
   }
 
-  const tokens = (cleaned || raw).split(/\s+/).filter((w) => w.length >= 3);
+  // 2. Score exact keyword & localized title matches (word-boundary safe)
+  let bestService = null;
+  let bestScore = 0;
   for (const service of services) {
-    for (const token of tokens) {
-      if (Array.isArray(service.keywords) && service.keywords.some((k) => k.toLowerCase().includes(token) || token.includes(k.toLowerCase()))) {
-        return service;
-      }
-      for (const lang of ['en', 'hi', 'kn', 'ta']) {
-        if (service.title?.[lang] && service.title[lang].toLowerCase().includes(token)) {
-          return service;
+    let score = 0;
+    if (Array.isArray(service.keywords)) {
+      for (const kw of service.keywords) {
+        const k = kw.toLowerCase().trim();
+        if (!k || GENERIC_QUERY_TOKENS.has(k)) continue;
+        if (containsTerm(raw, k) || (cleaned && containsTerm(cleaned, k))) {
+          score = Math.max(score, k.includes(' ') ? 10 : 6);
         }
       }
     }
+    for (const lang of ['en', 'hi', 'kn', 'ta']) {
+      if (service.title?.[lang]) {
+        const t = service.title[lang].toLowerCase();
+        if (containsTerm(raw, t) || (cleaned && containsTerm(cleaned, t))) {
+          score = Math.max(score, 12);
+        }
+      }
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestService = service;
+    }
   }
-  return null;
+  if (bestService) return bestService;
+
+  // 3. Distinctive token scoring (skip generic words like "card", "new", "update")
+  const tokens = (cleaned || raw)
+    .split(/\s+/)
+    .filter((w) => w.length >= 3 && !GENERIC_QUERY_TOKENS.has(w));
+  if (tokens.length === 0) return null;
+
+  for (const service of services) {
+    let score = 0;
+    const kws = (service.keywords || []).map((k) => k.toLowerCase());
+    const titles = ['en', 'hi', 'kn', 'ta']
+      .map((lang) => (service.title?.[lang] ? service.title[lang].toLowerCase() : ''))
+      .filter(Boolean);
+    for (const token of tokens) {
+      if (kws.some((k) => containsTerm(k, token))) score += 3;
+      else if (titles.some((t) => containsTerm(t, token))) score += 2;
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestService = service;
+    }
+  }
+  return bestScore > 0 ? bestService : null;
 }
 
 const LOCAL_ASK_LABELS = {
@@ -383,6 +447,7 @@ module.exports = {
   callGemini,
   callGroq,
   runWithFallback,
+  cleanQuery,
   findLocalService,
   buildLocalAskAnswer
 };

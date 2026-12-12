@@ -15,9 +15,28 @@ const {
 
 const router = express.Router();
 
+function extractServiceFromText(text, services = []) {
+  const raw = String(text || '').toLowerCase().trim();
+  if (!raw || raw === 'none') return null;
+
+  const cleanId = raw.replace(/[^a-z0-9-]/g, '').trim();
+  const exact = services.find(s => s.id === cleanId);
+  if (exact) return exact;
+
+  // Fallback: find any valid service id mentioned anywhere in the model response (longest id first)
+  const sorted = [...services].sort((a, b) => b.id.length - a.id.length);
+  for (const s of sorted) {
+    const escaped = s.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    if (new RegExp(`(^|[^a-z0-9-])${escaped}([^a-z0-9-]|$)`, 'i').test(raw)) {
+      return s;
+    }
+  }
+  return null;
+}
+
 /**
  * POST /api/ai/intent
- * Body: { query: "...", lang: "kn" }
+ * Body: { query: "...", alternatives?: ["..."], lang: "kn" }
  * Returns: { serviceId: "caste-certificate" | null, raw: "...", provider: "gemini" | "groq" | "local-fallback" }
  */
 router.post('/intent', async (req, res) => {
@@ -25,9 +44,16 @@ router.post('/intent', async (req, res) => {
     const query = String(req.body.query || '').slice(0, 300).trim();
     if (!query) return res.status(400).json({ error: 'query required' });
 
+    const alternatives = Array.isArray(req.body.alternatives)
+      ? req.body.alternatives.map(a => String(a || '').slice(0, 300).trim()).filter(Boolean).slice(0, 4)
+      : [];
+
     const data = loadChecklists();
     const serviceListText = data.services
-      .map(s => `- id="${s.id}": English="${s.title.en}", Hindi="${s.title.hi}", Kannada="${s.title.kn}", Tamil="${s.title.ta}"`)
+      .map(s => {
+        const kws = Array.isArray(s.keywords) ? s.keywords.slice(0, 8).join(', ') : '';
+        return `- id="${s.id}": English="${s.title.en}", Hindi="${s.title.hi}", Kannada="${s.title.kn}", Tamil="${s.title.ta}"${kws ? `, Keywords="${kws}"` : ''}`;
+      })
       .join('\n');
 
     const systemPrompt = `You are Vaani Seva, a voice assistant for rural Indian citizens helping them find government document services.
@@ -36,23 +62,38 @@ Available services:
 ${serviceListText}
 
 Task: Identify which single service the user is asking about.
-- Respond ONLY with the service id (like: caste-certificate) if you find a match.
+- The speech transcript comes from browser voice recognition and may contain phonetic spellings, Hindi/Kannada/Tamil transliterations of English words (like "इनकम सर्टिफिकेट", "ಇನ್ಕಮ್", "காஸ்ட்"), or minor speech recognition errors (like "pen card" for "pan card", "other card" for "aadhaar card", "water id" for "voter id").
+- Respond ONLY with the exact service id (for example: caste-certificate) if you find a match.
 - If the user is not asking about any specific service, respond with: none
 - Do NOT explain. Just output the id or "none".`;
 
-    const userPrompt = `The user spoke this (may be in English, Hindi, Kannada, Tamil, or mixed language):\n"${query}"`;
+    const altNote = alternatives.length > 0
+      ? `\nAlternative speech recognition hypotheses: ${alternatives.map(a => `"${a}"`).join(', ')}`
+      : '';
+    const userPrompt = `The user spoke this (may be in English, Hindi, Kannada, Tamil, or mixed language):\n"${query}"${altNote}`;
+
+    const findAcrossCandidates = () => {
+      for (const candidate of [query, ...alternatives]) {
+        const localMatch = findLocalService(candidate, data.services);
+        if (localMatch) return localMatch;
+      }
+      return null;
+    };
 
     const result = await runWithFallback({
       systemPrompt,
       userPrompt,
+      temperature: 0,
       localFallbackFn: () => {
-        const localMatch = findLocalService(query, data.services);
+        const localMatch = findAcrossCandidates();
         return localMatch ? localMatch.id : 'none';
       }
     });
 
-    const cleanId = result.text.replace(/[^a-z0-9-]/g, '').trim();
-    const matched = data.services.find(s => s.id === cleanId) || null;
+    let matched = extractServiceFromText(result.text, data.services);
+    if (!matched) {
+      matched = findAcrossCandidates();
+    }
 
     return res.json({
       serviceId: matched ? matched.id : null,
@@ -154,4 +195,5 @@ Instructions:
   }
 });
 
+router.extractServiceFromText = extractServiceFromText;
 module.exports = router;

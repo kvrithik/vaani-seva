@@ -40,11 +40,13 @@
           <i class="bi bi-shield-check"></i> No Personal Data Collected
         </span>
         <!-- Nearby Centers button -->
-        <button id="btnNearbyCenters" class="btn btn-outline-primary btn-sm rounded-pill px-2 px-sm-3 text-nowrap" title="Find Nearby Computer &amp; Service Centers">
+        <button id="btnNearbyCenters" class="btn btn-outline-primary btn-sm rounded-pill px-2 px-sm-3 text-nowrap"
+          title="Find Nearby Computer &amp; Service Centers">
           <i class="bi bi-geo-alt-fill me-1"></i> <span id="lblNearbyCenters">Nearby Centers</span>
         </button>
         <!-- Speaker read-welcome button -->
-        <button id="btnReadWelcome" class="btn btn-outline-primary btn-sm rounded-pill px-2 px-sm-3 text-nowrap" title="Listen to Voice Guide">
+        <button id="btnReadWelcome" class="btn btn-outline-primary btn-sm rounded-pill px-2 px-sm-3 text-nowrap"
+          title="Listen to Voice Guide">
           <i class="bi bi-volume-up-fill me-1"></i> <span id="lblHearGuide">Hear Guide</span>
         </button>
       </div>
@@ -271,56 +273,89 @@
         <div class="card border-0 shadow-sm rounded-4 p-3 mb-3 bg-white">
           <div class="d-flex align-items-center gap-3">
             <div
-              class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold fs-4"
-              style="width: 54px; height: 54px;" id="profileAvatar">
+              class="profile-avatar-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold fs-4"
+              id="profileAvatar">
               U
             </div>
-            <div>
-              <h3 class="h6 fw-bold mb-0 text-dark" id="profileName">User Name</h3>
-              <div class="text-muted small" id="profileAccount">user@example.com</div>
-              <span class="badge small mt-1" style="background:#14213D;color:#F1ECE3">
-                <i class="bi bi-shield-check"></i> Account Verified
-              </span>
+            <div class="flex-grow-1 overflow-hidden">
+              <!-- Display Name View Mode -->
+              <div class="d-flex align-items-center gap-2 flex-wrap" id="profileNameRow">
+                <h3 class="h6 fw-bold mb-0 text-dark text-truncate" id="profileName">User Name</h3>
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill btn-profile-compact"
+                  id="btnEditProfileName" title="Edit display name">
+                  <i class="bi bi-pencil me-1"></i>Edit
+                </button>
+              </div>
+
+              <!-- Display Name Inline Edit Mode -->
+              <div class="d-none" id="profileNameEditRow">
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                  <input type="text" class="form-control form-control-sm profile-name-input"
+                    id="inputEditProfileName" maxlength="40" placeholder="Enter display name"
+                    aria-label="Display name">
+                  <button type="button" class="btn btn-sm btn-primary rounded-pill btn-profile-compact"
+                    id="btnSaveProfileName">Save</button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill btn-profile-compact"
+                    id="btnCancelProfileName">Cancel</button>
+                </div>
+                <div class="text-danger small mt-1 d-none" id="profileNameError">Please enter a name (1–40
+                  characters).</div>
+              </div>
+
+              <div class="text-muted small text-truncate mt-1" id="profileAccount">user@example.com</div>
+              <div class="d-flex align-items-center flex-wrap gap-2 mt-1">
+                <span class="small account-verified-badge">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                  </svg>
+                  Account Verified
+                </span>
+                <span class="badge profile-toast d-none" id="profileUpdateToast" role="status" aria-live="polite">
+                  <i class="bi bi-check-circle-fill me-1"></i>Profile updated!
+                </span>
+              </div>
             </div>
           </div>
 
-          <hr class="my-3 text-muted">
+              <hr class="my-3 text-muted">
 
-          <!-- Language Preference -->
-          <div class="mb-2">
-            <label class="form-label small fw-semibold text-secondary" for="profileLangSelect">Default Preferred
-              Language</label>
-            <select class="form-select" id="profileLangSelect">
-              <option value="mixed">Everyday Mixed / Hinglish</option>
-              <option value="kn">ಕನ್ನಡ (Kannada)</option>
-              <option value="ta">தமிழ் (Tamil)</option>
-              <option value="hi">हिन्दी (Hindi)</option>
-              <option value="en">English</option>
-            </select>
-          </div>
-        </div>
+              <!-- Language Preference -->
+              <div class="mb-2">
+                <label class="form-label small fw-semibold text-secondary" for="profileLangSelect">Default Preferred
+                  Language</label>
+                <select class="form-select" id="profileLangSelect">
+                  <option value="mixed">Everyday Mixed / Hinglish</option>
+                  <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                  <option value="ta">தமிழ் (Tamil)</option>
+                  <option value="hi">हिन्दी (Hindi)</option>
+                  <option value="en">English</option>
+                </select>
+              </div>
+            </div>
 
-        <!-- Search History Card -->
-        <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
-          <div class="d-flex align-items-center justify-content-between mb-3">
-            <h4 class="h6 fw-bold mb-0 text-dark">
-              <i class="bi bi-clock-history me-1 text-primary"></i> Recently Checked Services
-            </h4>
-            <span class="badge bg-light text-muted border" id="historyCountBadge">0 searches</span>
-          </div>
+            <!-- Search History Card -->
+            <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+              <div class="d-flex align-items-center justify-content-between mb-3">
+                <h4 class="h6 fw-bold mb-0 text-dark">
+                  <i class="bi bi-clock-history me-1 text-primary"></i> Recently Checked Services
+                </h4>
+                <span class="badge bg-light text-muted border" id="historyCountBadge">0 searches</span>
+              </div>
 
-          <div id="historyList">
-            <!-- Injected dynamically by JS -->
-            <p class="text-muted small text-center my-3">No searched services yet. Ask a question or search above!</p>
-          </div>
-        </div>
+              <div id="historyList">
+                <!-- Injected dynamically by JS -->
+                <p class="text-muted small text-center my-3">No searched services yet. Ask a question or search above!
+                </p>
+              </div>
+            </div>
 
-        <!-- Logout Button -->
-        <div class="text-center">
-          <button class="btn btn-outline-danger w-100 rounded-3 py-2 fw-semibold" id="btnLogout">
-            <i class="bi bi-box-arrow-right me-1"></i> Log Out
-          </button>
-        </div>
+            <!-- Logout Button -->
+            <div class="text-center">
+              <button class="btn btn-outline-danger w-100 rounded-3 py-2 fw-semibold" id="btnLogout">
+                <i class="bi bi-box-arrow-right me-1"></i> Log Out
+              </button>
+            </div>
       </section>
 
     </div>
@@ -351,9 +386,37 @@
             <button class="btn btn-outline-primary btn-sm rounded-pill px-3" id="btnModalAskQuestion">
               <i class="bi bi-question-circle me-1"></i> Ask a question about this document
             </button>
+            <button class="btn btn-outline-primary btn-sm rounded-pill px-3" id="btnModalShareChecklist" type="button">
+              <i class="bi bi-share-fill me-1"></i> <span id="lblModalShareChecklist">Share Checklist</span>
+            </button>
             <button class="btn btn-outline-danger btn-sm rounded-pill px-3 d-none" id="btnModalStopAudio">
               <i class="bi bi-stop-fill me-1"></i> Stop Voice
             </button>
+          </div>
+
+          <!-- Share Checklist Panel (collapsible/expandable) -->
+          <div id="modalSharePanel" class="share-panel card border rounded-3 p-3 mb-3 d-none">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <span class="small fw-bold text-primary" id="lblSharePanelTitle">
+                <i class="bi bi-send-check-fill me-1"></i> Share or copy checklist summary
+              </span>
+              <button type="button" class="btn-close btn-sm" id="btnCloseSharePanel" aria-label="Close"></button>
+            </div>
+            <pre id="modalSharePreview" class="share-preview-box small mb-2"></pre>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-whatsapp rounded-pill px-3" id="btnShareWhatsApp">
+                <i class="bi bi-whatsapp me-1"></i> <span id="lblShareWhatsApp">Share on WhatsApp</span>
+              </a>
+              <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" id="btnCopySummary">
+                <i class="bi bi-clipboard me-1"></i> <span id="lblCopySummary">Copy Summary</span>
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 d-none" id="btnNativeShare">
+                <i class="bi bi-box-arrow-up me-1"></i> <span id="lblNativeShare">Share</span>
+              </button>
+              <span class="badge bg-success-subtle text-success border border-success-subtle d-none" id="shareCopyToast" role="status" aria-live="polite">
+                <i class="bi bi-check-circle-fill me-1"></i><span id="lblShareCopied">Copied!</span>
+              </span>
+            </div>
           </div>
 
           <!-- Quick-Fact Summary Grid -->
@@ -527,18 +590,22 @@
   </div>
 
   <!-- ================= NEARBY CENTERS MODAL ================= -->
-  <div class="modal fade" id="nearbyCentersModal" tabindex="-1" aria-labelledby="nearbyCentersModalTitle" aria-hidden="true">
+  <div class="modal fade" id="nearbyCentersModal" tabindex="-1" aria-labelledby="nearbyCentersModalTitle"
+    aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
       <div class="modal-content border-0 rounded-4 shadow-lg">
 
         <div class="modal-header border-bottom-0 pb-2">
           <div class="d-flex align-items-center gap-2">
-            <div class="rounded-circle bg-secondary-subtle text-dark d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+            <div class="rounded-circle bg-secondary-subtle text-dark d-flex align-items-center justify-content-center"
+              style="width: 36px; height: 36px;">
               <i class="bi bi-geo-alt-fill"></i>
             </div>
             <div>
-              <h5 class="modal-title fw-bold h6 mb-0" id="nearbyCentersModalTitle">Nearby Computer &amp; Service Centers</h5>
-              <small class="text-muted" style="font-size: 0.75rem;">Cyber cafes, print shops &amp; CSC centers near you</small>
+              <h5 class="modal-title fw-bold h6 mb-0" id="nearbyCentersModalTitle">Nearby Computer &amp; Service Centers
+              </h5>
+              <small class="text-muted" style="font-size: 0.75rem;">Cyber cafes, print shops &amp; CSC centers near
+                you</small>
             </div>
           </div>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -552,7 +619,8 @@
                 <span class="text-muted d-block" style="font-size: 0.72rem;">Your Present Area</span>
                 <strong id="centersResolvedAddress" class="text-dark">Detecting location...</strong>
               </div>
-              <button type="button" id="btnCentersToggleSearch" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-nowrap">
+              <button type="button" id="btnCentersToggleSearch"
+                class="btn btn-sm btn-outline-primary rounded-pill px-3 text-nowrap">
                 <i class="bi bi-pencil-square me-1"></i> Change
               </button>
             </div>
@@ -564,14 +632,17 @@
               Enter your PIN code or Area name
             </label>
             <div class="input-group mb-2">
-              <input type="text" id="centersSearchInput" class="form-control" placeholder="e.g., 600040 or Anna Nagar, Chennai" autocomplete="postal-code">
+              <input type="text" id="centersSearchInput" class="form-control"
+                placeholder="e.g., 600040 or Anna Nagar, Chennai" autocomplete="postal-code">
               <button type="button" id="btnCentersSearch" class="btn btn-primary px-3">
                 <i class="bi bi-search me-1"></i> Find
               </button>
             </div>
             <div class="d-flex align-items-center justify-content-between">
-              <small class="text-muted" style="font-size: 0.72rem;">Used when GPS is off or to check another area</small>
-              <button type="button" id="btnCentersUseGps" class="btn btn-sm btn-link text-decoration-none p-0 fw-semibold">
+              <small class="text-muted" style="font-size: 0.72rem;">Used when GPS is off or to check another
+                area</small>
+              <button type="button" id="btnCentersUseGps"
+                class="btn btn-sm btn-link text-decoration-none p-0 fw-semibold">
                 <i class="bi bi-crosshair me-1"></i> Use My GPS
               </button>
             </div>
@@ -599,7 +670,8 @@
         </div>
 
         <div class="modal-footer border-top-0 pt-0">
-          <button type="button" class="btn btn-secondary btn-sm rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-secondary btn-sm rounded-pill px-4"
+            data-bs-dismiss="modal">Close</button>
         </div>
 
       </div>

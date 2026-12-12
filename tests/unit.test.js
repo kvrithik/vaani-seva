@@ -59,67 +59,8 @@ function normalizeAccount(raw) {
 
 // ─── Local intent matcher (from app.js) ──────────────────────────────────────
 
-function cleanQuery(text) {
-  if (!text) return '';
-  return text.toLowerCase()
-    .replace(/[.,/#!$%^&*;:{}=\-_`~()]/g, '')
-    .replace(/\b(open|show|i need|need|give me|tell me|about|details of|certificate of|can i get|apply for|what are documents for|chahiye|dikhao|kholo|beku|kodi|the|a|an)\b/gi, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function findMatchingService(queryText, services) {
-  const raw = queryText.toLowerCase().trim();
-  const cleaned = cleanQuery(queryText);
-
-  if (raw.includes('ration') || raw.includes('rashan') || raw.includes('राशन') || raw.includes('ಪಡಿತರ')) {
-    const r = services.find(s => s.id === 'ration-new'); if (r) return r;
-  }
-  if (raw.includes('income') || raw.includes('aadaaya') || raw.includes('aay praman') || raw.includes('varumaana') || raw.includes('வருமான') || raw.includes('ಆದಾಯ') || raw.includes('आय प्रमाण')) {
-    const r = services.find(s => s.id === 'income-certificate'); if (r) return r;
-  }
-  if (raw.includes('caste') || raw.includes('jaati') || raw.includes('jati') || raw.includes('சாதி') || raw.includes('ಜಾತಿ') || raw.includes('जाति')) {
-    const r = services.find(s => s.id === 'caste-certificate'); if (r) return r;
-  }
-  if (raw.includes('aadhaar') || raw.includes('aadhar') || raw.includes('adhar') || raw.includes('आधार') || raw.includes('ಆಧಾರ್') || raw.includes('ஆதார்')) {
-    const r = services.find(s => s.id === 'aadhaar-address'); if (r) return r;
-  }
-  if (raw.includes('pan') || raw.includes('pancard') || raw.includes('पैन') || raw.includes('ಪ್ಯಾನ್') || raw.includes('பான்')) {
-    const r = services.find(s => s.id === 'pan-new'); if (r) return r;
-  }
-  if (raw.includes('voter') || raw.includes('epic') || raw.includes('election') || raw.includes('मतदाता')) {
-    const r = services.find(s => s.id === 'voter-id'); if (r) return r;
-  }
-  if (raw.includes('pension') || raw.includes('vridha') || raw.includes('முதியோர்') || raw.includes('वृद्धावस्था')) {
-    const r = services.find(s => s.id === 'pension-oldage'); if (r) return r;
-  }
-
-  for (const service of services) {
-    if (service.keywords) {
-      for (const kw of service.keywords) {
-        const k = kw.toLowerCase();
-        if (raw.includes(k) || (cleaned && cleaned.includes(k))) return service;
-      }
-    }
-    for (const lang of ['en', 'hi', 'kn', 'ta']) {
-      if (service.title[lang]) {
-        const t = service.title[lang].toLowerCase();
-        if (raw.includes(t) || (cleaned && cleaned.includes(t))) return service;
-      }
-    }
-  }
-
-  const tokens = (cleaned || raw).split(/\s+/).filter(w => w.length >= 3);
-  for (const service of services) {
-    for (const token of tokens) {
-      if (service.keywords && service.keywords.some(k => k.toLowerCase().includes(token) || token.includes(k.toLowerCase()))) return service;
-      for (const lang of ['en', 'hi', 'kn', 'ta']) {
-        if (service.title[lang] && service.title[lang].toLowerCase().includes(token)) return service;
-      }
-    }
-  }
-  return null;
-}
+const { cleanQuery, findLocalService } = require('../services/aiProvider');
+const findMatchingService = findLocalService;
 
 // ─── TESTS ───────────────────────────────────────────────────────────────────
 
@@ -236,12 +177,36 @@ function testIntentMatching() {
     { q: 'ஆதார் முகவரி', expect: 'aadhaar-address', desc: 'Aadhaar Tamil script' },
     { q: 'சாதி சான்றிதழ்', expect: 'caste-certificate', desc: 'Caste cert Tamil script' },
 
-    // Mixed / common speech errors
+    // Mixed / common speech errors & regression cases (must not hijack to PAN/Aadhaar)
     { q: 'jaathi certificate beku', expect: 'caste-certificate', desc: 'Caste cert phonetic (jaathi)' },
     { q: 'open the income tax', expect: 'income-certificate', desc: 'Income via "open" prefix filter' },
     { q: 'i need an income tax certificate', expect: 'income-certificate', desc: 'Income cert with filler words' },
+    { q: 'driving license', expect: 'driving-licence', desc: 'Driving license (US spelling)' },
+    { q: 'new passport', expect: 'passport', desc: 'Passport (not hijacked by "new")' },
+    { q: 'aadhaar mobile number update', expect: 'aadhaar-mobile', desc: 'Aadhaar mobile sub-service' },
+    { q: 'aadhaar name change', expect: 'aadhaar-demographic', desc: 'Aadhaar demographic sub-service' },
+    { q: 'pan card correction', expect: 'pan-correction', desc: 'PAN correction sub-service' },
+    { q: 'add member to ration card', expect: 'ration-member', desc: 'Ration add member sub-service' },
+    { q: 'வருமான சான்றிதழ்', expect: 'income-certificate', desc: 'Tamil income cert (not caste)' },
+    { q: 'வாக்காளர் அட்டை', expect: 'voter-id', desc: 'Tamil voter card (not ration)' },
 
-    // Null cases
+    // Browser ASR transliterations & homophones across hi-IN / kn-IN / ta-IN / en-IN
+    { q: 'इनकम सर्टिफिकेट', expect: 'income-certificate', desc: 'Hindi ASR transliteration (income)' },
+    { q: 'कास्ट सर्टिफिकेट', expect: 'caste-certificate', desc: 'Hindi ASR transliteration (caste)' },
+    { q: 'पेन कार्ड', expect: 'pan-new', desc: 'Hindi ASR homophone (pen/pan card)' },
+    { q: 'ಇನ್ಕಮ್ ಸರ್ಟಿಫಿಕೇಟ್', expect: 'income-certificate', desc: 'Kannada ASR transliteration (income)' },
+    { q: 'ಕಾಸ್ಟ್ ಸರ್ಟಿಫಿಕೇಟ್', expect: 'caste-certificate', desc: 'Kannada ASR transliteration (caste)' },
+    { q: 'இன்கம் சர்டிபிகேட்', expect: 'income-certificate', desc: 'Tamil ASR transliteration (income)' },
+    { q: 'காஸ்ட் சர்டிபிகேட்', expect: 'caste-certificate', desc: 'Tamil ASR transliteration (caste)' },
+    { q: 'pen card', expect: 'pan-new', desc: 'English ASR homophone (pen card)' },
+    { q: 'other card', expect: 'aadhaar-address', desc: 'English ASR homophone (other card)' },
+    { q: 'water id', expect: 'voter-id', desc: 'English ASR homophone (water id)' },
+    { q: 'cast certificate', expect: 'caste-certificate', desc: 'English ASR homophone (cast certificate)' },
+
+    // Ambiguous / generic / unrelated queries should return null (so AI intent can handle)
+    { q: 'panchayat document', expect: null, desc: 'Substring "pan" in panchayat does not match pan-new' },
+    { q: 'new card', expect: null, desc: 'Generic "new card" does not hijack to pan-new' },
+    { q: 'update number', expect: null, desc: 'Generic "update number" does not hijack to aadhaar' },
     { q: 'completely unrelated random text xyz', expect: null, desc: 'No match returns null' },
     { q: '', expect: null, desc: 'Empty query returns null' },
   ];
@@ -257,6 +222,12 @@ function testIntentMatching() {
   const elapsed = performance.now() - startPerf;
   console.log(`\n     ⚡ ${cases.length} intent queries resolved in ${elapsed.toFixed(1)}ms`);
   assert(elapsed < 50, `All ${cases.length} local intent matches < 50ms (actual: ${elapsed.toFixed(1)}ms)`);
+
+  // AI intent response extraction helper
+  const { extractServiceFromText } = require('../routes/ai');
+  assert(extractServiceFromText('caste-certificate', services)?.id === 'caste-certificate', 'extractServiceFromText matches exact ID');
+  assert(extractServiceFromText('The matching service is: `pan-new`.', services)?.id === 'pan-new', 'extractServiceFromText extracts ID from noisy LLM reply');
+  assert(extractServiceFromText('none', services) === null, 'extractServiceFromText returns null for none');
 }
 
 async function testStorageLayer() {
