@@ -331,6 +331,28 @@
             </button>
           </div>
 
+          <!-- Quick-Fact Summary Grid -->
+          <div class="row g-2 mb-3" id="modalQuickFactsGrid">
+            <div class="col-4">
+              <div class="p-2 bg-light rounded-3 border text-center h-100 d-flex flex-column justify-content-center">
+                <div class="small text-muted mb-1" style="font-size:0.72rem;"><i class="bi bi-cash-stack text-success me-1"></i>Official Fee</div>
+                <div class="fw-bold text-dark" id="modalFactFee" style="font-size:0.78rem;">-</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 bg-light rounded-3 border text-center h-100 d-flex flex-column justify-content-center">
+                <div class="small text-muted mb-1" style="font-size:0.72rem;"><i class="bi bi-clock-history text-primary me-1"></i>Timeline</div>
+                <div class="fw-bold text-dark" id="modalFactTime" style="font-size:0.78rem;">-</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 bg-light rounded-3 border text-center h-100 d-flex flex-column justify-content-center">
+                <div class="small text-muted mb-1" style="font-size:0.72rem;"><i class="bi bi-laptop text-warning me-1"></i>Mode</div>
+                <div class="fw-bold text-dark" id="modalFactMode" style="font-size:0.78rem;">-</div>
+              </div>
+            </div>
+          </div>
+
           <!-- Ask a Question Interactive Box inside Modal (collapsible/expandable) -->
           <div id="modalQuestionBox" class="card border border-primary-subtle bg-light-subtle rounded-3 p-3 mb-3 d-none">
             <div class="d-flex align-items-center justify-content-between mb-2">
@@ -368,50 +390,93 @@
               <i class="bi bi-file-earmark-text text-primary me-1"></i> Accepted Document Checklist
             </h4>
             
-            <!-- Proof of Identity -->
-            <div class="doc-section-card poi">
-              <div class="d-flex align-items-center gap-2 mb-1">
-                <span class="doc-matrix-tag tag-poi">POI</span>
-                <strong class="small text-primary">Proof of Identity</strong>
+            <!-- No Documents Required Banner -->
+            <div id="modalNoDocsBanner" class="alert alert-success border-0 shadow-sm d-flex align-items-center gap-3 p-3 my-2 d-none" role="alert">
+              <i class="bi bi-check-circle-fill fs-4 text-success flex-shrink-0"></i>
+              <div>
+                <strong class="d-block mb-1 text-success">No Documents Required</strong>
+                <span class="small text-dark" id="modalNoDocsReason">No identity, address or birth documents are required for this service.</span>
               </div>
-              <ul class="small text-secondary ps-3 mb-0" id="modalPoiList"></ul>
             </div>
 
-            <!-- Proof of Address -->
-            <div class="doc-section-card poa">
-              <div class="d-flex align-items-center gap-2 mb-1">
-                <span class="doc-matrix-tag tag-poa">POA</span>
-                <strong class="small text-warning-emphasis">Proof of Address</strong>
+            <div id="modalDocCardsContainer">
+              <!-- Proof of Identity -->
+              <div class="doc-section-card poi" id="modalPoiCardWrapper">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <span class="doc-matrix-tag tag-poi">POI</span>
+                  <strong class="small text-primary">Proof of Identity</strong>
+                </div>
+                <ul class="small text-secondary ps-3 mb-0" id="modalPoiList"></ul>
               </div>
-              <ul class="small text-secondary ps-3 mb-0" id="modalPoaList"></ul>
+
+              <!-- Proof of Address -->
+              <div class="doc-section-card poa" id="modalPoaCardWrapper">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <span class="doc-matrix-tag tag-poa">POA</span>
+                  <strong class="small text-warning-emphasis">Proof of Address</strong>
+                </div>
+                <ul class="small text-secondary ps-3 mb-0" id="modalPoaList"></ul>
+              </div>
+
+              <!-- Proof of Date of Birth -->
+              <div class="doc-section-card dob" id="modalDobCardWrapper">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <span class="doc-matrix-tag tag-dob">DOB</span>
+                  <strong class="small text-success">Proof of Date of Birth</strong>
+                </div>
+                <ul class="small text-secondary ps-3 mb-0" id="modalDobList"></ul>
+              </div>
             </div>
 
-            <!-- Proof of Date of Birth -->
-            <div class="doc-section-card dob">
+            <!-- Special Rules / Alerts / Instructions -->
+            <div class="doc-section-card rules mt-3" id="modalRulesContainer">
               <div class="d-flex align-items-center gap-2 mb-1">
-                <span class="doc-matrix-tag tag-dob">DOB</span>
-                <strong class="small text-success">Proof of Date of Birth</strong>
-              </div>
-              <ul class="small text-secondary ps-3 mb-0" id="modalDobList"></ul>
-            </div>
-
-            <!-- Special Rules / Alerts -->
-            <div class="doc-section-card rules" id="modalRulesContainer">
-              <div class="d-flex align-items-center gap-2 mb-1">
-                <i class="bi bi-exclamation-triangle-fill text-danger"></i>
-                <strong class="small text-danger">Important Government Instructions</strong>
+                <i class="bi bi-exclamation-triangle-fill text-warning"></i>
+                <strong class="small text-dark">Important Government Instructions</strong>
               </div>
               <ul class="small text-secondary ps-3 mb-0" id="modalRulesList"></ul>
             </div>
           </div>
 
           <!-- Official Portal & Verification Transparency -->
-          <div class="card bg-light border-0 rounded-3 p-3" id="modalSourcesBox">
-            <div class="small fw-bold text-dark mb-1">
-              <i class="bi bi-link-45deg text-primary"></i> Official Verification Source
+          <div class="card bg-light border-0 rounded-3 p-3 mb-2" id="modalSourcesBox">
+            <div class="d-flex align-items-center justify-content-between mb-2">
+              <div class="small fw-bold text-dark">
+                <i class="bi bi-shield-check text-success me-1"></i> Official Verification Source
+              </div>
+              <span class="badge bg-success-subtle text-success border border-success-subtle fs-8 px-2 py-1">
+                <i class="bi bi-check-circle me-1"></i> Verified .gov.in
+              </span>
             </div>
-            <div class="small text-muted mb-2" id="modalSourceMeta">Verified Checklist</div>
-            <div id="modalSourceLinks"></div>
+            <div class="small text-muted mb-2" id="modalSourceAuthority">Issuing Authority: UIDAI / Government</div>
+            <div class="d-flex flex-wrap gap-2 mt-2" id="modalSourceLinks">
+              <!-- Action buttons injected by JS -->
+            </div>
+
+            <!-- In-App Status Tracking Guide Panel (Collapsible/Expandable) -->
+            <div id="modalTrackingPanel" class="card border border-primary-subtle bg-white rounded-3 p-3 mt-3 d-none">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <span class="small fw-bold text-primary">
+                  <i class="bi bi-search me-1"></i> In-App Status Tracking Guide
+                </span>
+                <button type="button" class="btn-close btn-sm" id="btnCloseTrackingPanel" aria-label="Close"></button>
+              </div>
+              <div class="mb-2">
+                <span class="badge bg-warning-subtle text-dark border border-warning-subtle mb-1" id="modalTrackingRefBadge">Required Ref: Application Number</span>
+              </div>
+              <ul class="small text-secondary ps-3 mb-3" id="modalTrackingStepsList">
+                <!-- Step by step instructions -->
+              </ul>
+              <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-sm btn-outline-success rounded-pill px-3" id="btnCopyTrackingUrl">
+                  <i class="bi bi-clipboard me-1"></i> Copy Official Tracking URL
+                </button>
+                <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-pill px-3" id="btnOpenTrackingPortal">
+                  <i class="bi bi-box-arrow-up-right me-1"></i> Open Official Portal ↗ (External .gov.in)
+                </a>
+              </div>
+              <div id="copyToast" class="small text-success mt-1 d-none"><i class="bi bi-check-circle-fill me-1"></i> Copied to clipboard!</div>
+            </div>
           </div>
         </div>
 
