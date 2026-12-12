@@ -10,6 +10,7 @@ const authRoutes = require('./routes/auth');
 const serviceRoutes = require('./routes/services');
 const ttsRoutes = require('./routes/tts');
 const aiRoutes = require('./routes/ai');
+const centersRoutes = require('./routes/centers');
 const { loadChecklists } = require('./routes/services');
 
 const app = express();
@@ -84,6 +85,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/services', serviceRoutes);
 app.use('/api/tts', ttsRoutes);
 app.use('/api/ai', aiRoutes);
+app.use('/api/centers', centersRoutes);
 
 app.use('/api', (req, res) => {
   res.status(404).json({ code: 'missing', error: 'Not found' });

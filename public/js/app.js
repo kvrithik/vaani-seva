@@ -29,111 +29,28 @@
     en: { label: 'English', code: 'en-IN', voiceLang: 'en', fallbackSpeech: 'en-IN' }
   };
 
-  // Localized UI copy for the Service Detail Modal checklist & share features
-  const MODAL_I18N = {
-    en: {
-      checklistTitle: 'Accepted Document Checklist',
-      noDocsTitle: 'No Documents Required',
-      poiTitle: 'Proof of Identity',
-      poaTitle: 'Proof of Address',
-      dobTitle: 'Proof of Date of Birth',
-      readinessText: (checked, total) => `${checked} of ${total} required proofs ready`,
-      readyBadge: 'All Ready',
-      shareBtn: 'Share Checklist',
-      sharePanelTitle: 'Share or copy checklist summary',
-      shareWhatsApp: 'Share on WhatsApp',
-      copySummary: 'Copy Summary',
-      copied: 'Copied!',
-      nativeShare: 'Share via Device',
-      summaryHeader: 'Vaani Seva — Document Checklist',
-      feeLabel: 'Official Fee',
-      timelineLabel: 'Processing Timeline',
-      docsLabel: 'Required Documents',
-      portalLabel: 'Official Portal'
-    },
-    hi: {
-      checklistTitle: 'स्वीकृत दस्तावेज़ चेकलिस्ट',
-      noDocsTitle: 'कोई दस्तावेज़ आवश्यक नहीं',
-      poiTitle: 'पहचान का प्रमाण',
-      poaTitle: 'पते का प्रमाण',
-      dobTitle: 'जन्म तिथि का प्रमाण',
-      readinessText: (checked, total) => `${total} में से ${checked} आवश्यक प्रमाण तैयार`,
-      readyBadge: 'सभी तैयार',
-      shareBtn: 'चेकलिस्ट साझा करें',
-      sharePanelTitle: 'चेकलिस्ट सारांश साझा या कॉपी करें',
-      shareWhatsApp: 'WhatsApp पर साझा करें',
-      copySummary: 'सारांश कॉपी करें',
-      copied: 'कॉपी हो गया!',
-      nativeShare: 'अन्य ऐप से साझा करें',
-      summaryHeader: 'वाणी सेवा — दस्तावेज़ चेकलिस्ट',
-      feeLabel: 'आधिकारिक शुल्क',
-      timelineLabel: 'प्रसंस्करण समय',
-      docsLabel: 'आवश्यक दस्तावेज़',
-      portalLabel: 'आधिकारिक पोर्टल'
-    },
-    kn: {
-      checklistTitle: 'ಸ್ವೀಕೃತ ದಾಖಲೆಗಳ ಪಟ್ಟಿ',
-      noDocsTitle: 'ಯಾವುದೇ ದಾಖಲೆಗಳ ಅಗತ್ಯವಿಲ್ಲ',
-      poiTitle: 'ಗುರುತಿನ ಪುರಾವೆ',
-      poaTitle: 'ವಿಳಾಸದ ಪುರಾವೆ',
-      dobTitle: 'ಜನ್ಮ ದಿನಾಂಕದ ಪುರಾವೆ',
-      readinessText: (checked, total) => `${total} ರಲ್ಲಿ ${checked} ಅಗತ್ಯ ಪುರಾವೆಗಳು ಸಿದ್ಧ`,
-      readyBadge: 'ಎಲ್ಲಾ ಸಿದ್ಧ',
-      shareBtn: 'ಪಟ್ಟಿ ಹಂಚಿಕೊಳ್ಳಿ',
-      sharePanelTitle: 'ಪಟ್ಟಿ ಸಾರಾಂಶವನ್ನು ಹಂಚಿಕೊಳ್ಳಿ ಅಥವಾ ನಕಲಿಸಿ',
-      shareWhatsApp: 'WhatsApp ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ',
-      copySummary: 'ಸಾರಾಂಶ ನಕಲಿಸಿ',
-      copied: 'ನಕಲಿಸಲಾಗಿದೆ!',
-      nativeShare: 'ಸಾಧನದ ಮೂಲಕ ಹಂಚಿಕೊಳ್ಳಿ',
-      summaryHeader: 'ವಾಣಿ ಸೇವಾ — ದಾಖಲೆಗಳ ಪಟ್ಟಿ',
-      feeLabel: 'ಅಧಿಕೃತ ಶುಲ್ಕ',
-      timelineLabel: 'ಪ್ರಕ್ರಿಯೆ ಸಮಯ',
-      docsLabel: 'ಅಗತ್ಯ ದಾಖಲೆಗಳು',
-      portalLabel: 'ಅಧಿಕೃತ ಜಾಲತಾಣ'
-    },
-    ta: {
-      checklistTitle: 'ஏற்கப்படும் ஆவணப் பட்டியல்',
-      noDocsTitle: 'ஆவணங்கள் தேவையில்லை',
-      poiTitle: 'அடையாளச் சான்று',
-      poaTitle: 'முகவரிச் சான்று',
-      dobTitle: 'பிறந்த தேதி சான்று',
-      readinessText: (checked, total) => `${total} இல் ${checked} தேவையான சான்றுகள் தயார்`,
-      readyBadge: 'அனைத்தும் தயார்',
-      shareBtn: 'பட்டியலைப் பகிரவும்',
-      sharePanelTitle: 'பட்டியல் சுருக்கத்தைப் பகிரவும் அல்லது நகலெடுக்கவும்',
-      shareWhatsApp: 'WhatsApp இல் பகிரவும்',
-      copySummary: 'சுருக்கத்தை நகலெடுக்கவும்',
-      copied: 'நகலெடுக்கப்பட்டது!',
-      nativeShare: 'சாதனம் மூலம் பகிரவும்',
-      summaryHeader: 'வாணி சேவா — ஆவணப் பட்டியல்',
-      feeLabel: 'அதிகாரப்பூர்வ கட்டணம்',
-      timelineLabel: 'செயலாக்க காலம்',
-      docsLabel: 'தேவையான ஆவணங்கள்',
-      portalLabel: 'அதிகாரப்பூர்வ தளம்'
-    }
-  };
-
 
 
   // DOM Elements
   const el = {
-  // Auth & Setup
-  authSection: document.getElementById('authSection'),
-  appSection: document.getElementById('appSection'),
-  authForm: document.getElementById('authForm'),
-  authAlert: document.getElementById('authAlert'),
-  authTitle: document.getElementById('authTitle'),
-  tabLogin: document.getElementById('tabLogin'),
-  tabSignup: document.getElementById('tabSignup'),
-  groupName: document.getElementById('groupName'),
-  groupSignupLang: document.getElementById('groupSignupLang'),
-  inputName: document.getElementById('inputName'),
-  inputAccount: document.getElementById('inputAccount'),
-  inputPassword: document.getElementById('inputPassword'),
-  selectSignupLang: document.getElementById('selectSignupLang'),
-  btnAuthSubmit: document.getElementById('btnAuthSubmit'),
+    // Auth & Setup
+    authSection: document.getElementById('authSection'),
+    appSection: document.getElementById('appSection'),
+    authForm: document.getElementById('authForm'),
+    authAlert: document.getElementById('authAlert'),
+    authTitle: document.getElementById('authTitle'),
+    tabLogin: document.getElementById('tabLogin'),
+    tabSignup: document.getElementById('tabSignup'),
+    groupName: document.getElementById('groupName'),
+    groupSignupLang: document.getElementById('groupSignupLang'),
+    inputName: document.getElementById('inputName'),
+    inputAccount: document.getElementById('inputAccount'),
+    inputPassword: document.getElementById('inputPassword'),
+    selectSignupLang: document.getElementById('selectSignupLang'),
+    btnAuthSubmit: document.getElementById('btnAuthSubmit'),
 
   // Home UI
+  btnNearbyCenters: document.getElementById('btnNearbyCenters'),
   btnReadWelcome: document.getElementById('btnReadWelcome'),
   lblHearGuide: document.getElementById('lblHearGuide'),
   bottomNav: document.getElementById('bottomNav'),
@@ -154,28 +71,20 @@
   quickShortcutsRow: document.getElementById('quickShortcutsRow'),
   linkViewAllServices: document.getElementById('linkViewAllServices'),
 
-  // Services UI
-  searchServiceInput: document.getElementById('searchServiceInput'),
-  btnMiniMic: document.getElementById('btnMiniMic'),
-  catFilters: document.querySelectorAll('.cat-filter'),
-  servicesGrid: document.getElementById('servicesGrid'),
+    // Services UI
+    searchServiceInput: document.getElementById('searchServiceInput'),
+    btnMiniMic: document.getElementById('btnMiniMic'),
+    catFilters: document.querySelectorAll('.cat-filter'),
+    servicesGrid: document.getElementById('servicesGrid'),
 
-  // Profile UI
-  profileAvatar: document.getElementById('profileAvatar'),
-  profileNameRow: document.getElementById('profileNameRow'),
-  profileName: document.getElementById('profileName'),
-  btnEditProfileName: document.getElementById('btnEditProfileName'),
-  profileNameEditRow: document.getElementById('profileNameEditRow'),
-  inputEditProfileName: document.getElementById('inputEditProfileName'),
-  btnSaveProfileName: document.getElementById('btnSaveProfileName'),
-  btnCancelProfileName: document.getElementById('btnCancelProfileName'),
-  profileNameError: document.getElementById('profileNameError'),
-  profileUpdateToast: document.getElementById('profileUpdateToast'),
-  profileAccount: document.getElementById('profileAccount'),
-  profileLangSelect: document.getElementById('profileLangSelect'),
-  historyList: document.getElementById('historyList'),
-  historyCountBadge: document.getElementById('historyCountBadge'),
-  btnLogout: document.getElementById('btnLogout'),
+    // Profile UI
+    profileAvatar: document.getElementById('profileAvatar'),
+    profileName: document.getElementById('profileName'),
+    profileAccount: document.getElementById('profileAccount'),
+    profileLangSelect: document.getElementById('profileLangSelect'),
+    historyList: document.getElementById('historyList'),
+    historyCountBadge: document.getElementById('historyCountBadge'),
+    btnLogout: document.getElementById('btnLogout'),
 
   // Modal
   serviceDetailModal: new bootstrap.Modal(document.getElementById('serviceDetailModal')),
@@ -222,7 +131,21 @@
   modalRulesContainer: document.getElementById('modalRulesContainer'),
   modalRulesList: document.getElementById('modalRulesList'),
   modalSourceMeta: document.getElementById('modalSourceMeta'),
-  modalSourceLinks: document.getElementById('modalSourceLinks')
+  modalSourceLinks: document.getElementById('modalSourceLinks'),
+
+  // Nearby Centers Modal
+  nearbyCentersModal: new bootstrap.Modal(document.getElementById('nearbyCentersModal')),
+  centersLocationBanner: document.getElementById('centersLocationBanner'),
+  centersResolvedAddress: document.getElementById('centersResolvedAddress'),
+  btnCentersToggleSearch: document.getElementById('btnCentersToggleSearch'),
+  centersManualSearchBox: document.getElementById('centersManualSearchBox'),
+  centersSearchInput: document.getElementById('centersSearchInput'),
+  btnCentersSearch: document.getElementById('btnCentersSearch'),
+  btnCentersUseGps: document.getElementById('btnCentersUseGps'),
+  centersAlert: document.getElementById('centersAlert'),
+  centersLoading: document.getElementById('centersLoading'),
+  centersLoadingText: document.getElementById('centersLoadingText'),
+  centersList: document.getElementById('centersList')
 };
 
   // Initialize Bootstrap modal and ensure audio stops on hide
@@ -328,8 +251,8 @@
     // Pick a regional voice if available
     const voices = window.speechSynthesis.getVoices() || [];
     const matchedVoice = voices.find(v => v.lang === targetLang) ||
-                         voices.find(v => v.lang.startsWith(targetLang.split('-')[0])) ||
-                         voices.find(v => v.lang.includes('IN'));
+      voices.find(v => v.lang.startsWith(targetLang.split('-')[0])) ||
+      voices.find(v => v.lang.includes('IN'));
     if (matchedVoice) {
       utterance.voice = matchedVoice;
     }
@@ -445,7 +368,7 @@
     stopCurrentAudio();
     const langConfig = LANG_CONFIG[state.activeLang] || LANG_CONFIG.mixed;
     const requestedLocale = targetRecognitionLocale || langConfig.code || 'hi-IN';
-    
+
     // Explicitly configure speech recognition language for accuracy
     state.recognition.lang = requestedLocale;
 
@@ -495,7 +418,7 @@
     } catch (err) {
       try {
         state.recognition.stop();
-      } catch (e) {}
+      } catch (e) { }
       setTimeout(() => {
         try {
           state.recognition.start();
@@ -793,197 +716,12 @@
   }
 
   // --- SERVICE DETAIL MODAL ---
-  let shareCopyToastTimer = null;
-
-  function getModalLang(rawLang = state.activeLang) {
-    const resolved = rawLang === 'mixed' ? 'en' : rawLang;
-    return MODAL_I18N[resolved] ? resolved : 'en';
-  }
-
-  function getModalCopy(rawLang = state.activeLang) {
-    return MODAL_I18N[getModalLang(rawLang)];
-  }
-
-  function isNotRequiredDocItem(text) {
-    return /not required|आवश्यक नहीं|ಅಗತ್ಯವಿಲ್ಲ|தேவையில்லை/i.test(text || '');
-  }
-
-  function toArray(val) {
-    if (Array.isArray(val)) return val;
-    if (typeof val === 'string' && val.trim()) return [val.trim()];
-    return [];
-  }
-
-  function applyModalTranslations(lang) {
-    const t = getModalCopy(lang);
-    if (el.lblModalChecklistTitle) el.lblModalChecklistTitle.textContent = t.checklistTitle;
-    if (el.lblModalNoDocsTitle) el.lblModalNoDocsTitle.textContent = t.noDocsTitle;
-    if (el.lblModalPoiTitle) el.lblModalPoiTitle.textContent = t.poiTitle;
-    if (el.lblModalPoaTitle) el.lblModalPoaTitle.textContent = t.poaTitle;
-    if (el.lblModalDobTitle) el.lblModalDobTitle.textContent = t.dobTitle;
-    if (el.lblModalShareChecklist) el.lblModalShareChecklist.textContent = t.shareBtn;
-    if (el.lblSharePanelTitle) {
-      el.lblSharePanelTitle.innerHTML = `<i class="bi bi-send-check-fill me-1"></i> ${t.sharePanelTitle}`;
-    }
-    if (el.lblShareWhatsApp) el.lblShareWhatsApp.textContent = t.shareWhatsApp;
-    if (el.lblCopySummary) el.lblCopySummary.textContent = t.copySummary;
-    if (el.lblShareCopied) el.lblShareCopied.textContent = t.copied;
-    if (el.lblNativeShare) el.lblNativeShare.textContent = t.nativeShare;
-  }
-
-  function updateChecklistReadiness() {
-    if (!el.checklistReadinessBar || !el.readinessText || !el.readinessBadge || !el.readinessProgressFill) return;
-    const t = getModalCopy();
-    const docCardsContainer = document.getElementById('modalDocCardsContainer');
-    const inputs = docCardsContainer
-      ? Array.from(docCardsContainer.querySelectorAll('.doc-check-input'))
-      : [];
-    const total = inputs.length;
-    const checked = inputs.filter(input => input.checked).length;
-    const pct = total > 0 ? Math.round((checked / total) * 100) : 0;
-    const isComplete = total > 0 && checked === total;
-
-    el.readinessText.textContent = t.readinessText(checked, total);
-    el.readinessBadge.textContent = isComplete ? `✓ ${t.readyBadge}` : `${pct}%`;
-    el.readinessProgressFill.style.width = `${pct}%`;
-    if (el.readinessProgressWrap) {
-      el.readinessProgressWrap.setAttribute('aria-valuenow', String(pct));
-    }
-    el.checklistReadinessBar.classList.toggle('is-complete', isComplete);
-  }
-
-  function renderDocChecklistSection(listEl, items, categoryKey) {
-    if (!listEl) return;
-    listEl.innerHTML = '';
-    items.forEach((item, index) => {
-      const li = document.createElement('li');
-      if (isNotRequiredDocItem(item)) {
-        li.className = 'doc-checklist-note text-muted small';
-        const icon = document.createElement('i');
-        icon.className = 'bi bi-dash-circle me-2 flex-shrink-0';
-        const span = document.createElement('span');
-        span.textContent = item;
-        li.appendChild(icon);
-        li.appendChild(span);
-        listEl.appendChild(li);
-        return;
-      }
-
-      li.className = 'doc-checklist-item';
-      const label = document.createElement('label');
-      label.className = 'doc-check-label';
-
-      const checkbox = document.createElement('input');
-      checkbox.type = 'checkbox';
-      checkbox.className = 'form-check-input doc-check-input';
-      checkbox.dataset.docCategory = categoryKey;
-      checkbox.dataset.docIndex = String(index);
-
-      const span = document.createElement('span');
-      span.className = 'doc-check-text';
-      span.textContent = item;
-
-      checkbox.addEventListener('change', () => {
-        label.classList.toggle('is-checked', checkbox.checked);
-        updateChecklistReadiness();
-      });
-
-      label.appendChild(checkbox);
-      label.appendChild(span);
-      li.appendChild(label);
-      listEl.appendChild(li);
-    });
-  }
-
-  function buildChecklistShareSummary(service, rawLang = state.activeLang) {
-    if (!service) return '';
-    const lang = getModalLang(rawLang);
-    const t = getModalCopy(lang);
-    const title = (service.title && (service.title[lang] || service.title.en)) || '';
-    const fee = (service.officialFee && (service.officialFee[lang] || service.officialFee.en)) || '-';
-    const timeline = (service.processingTime && (service.processingTime[lang] || service.processingTime.en)) || '-';
-    const srcObj = service.officialSource || service.source || service.sources;
-    const portalUrl = (srcObj && (srcObj.portalUrl || srcObj.officialUrl || srcObj.statusCheckUrl)) || 'https://www.india.gov.in';
-
-    const lines = [
-      t.summaryHeader,
-      title,
-      '',
-      `${t.feeLabel}: ${fee}`,
-      `${t.timelineLabel}: ${timeline}`,
-      ''
-    ];
-
-    if (service.noDocumentsRequired) {
-      const reason = (service.noDocReason && (service.noDocReason[lang] || service.noDocReason.en)) || t.noDocsTitle;
-      lines.push(`${t.noDocsTitle}: ${reason}`);
-    } else {
-      lines.push(`${t.docsLabel}:`);
-      const sections = [
-        { code: 'POI', title: t.poiTitle, items: toArray(service.documents?.poi && (service.documents.poi[lang] || service.documents.poi.en)) },
-        { code: 'POA', title: t.poaTitle, items: toArray(service.documents?.poa && (service.documents.poa[lang] || service.documents.poa.en)) },
-        { code: 'DOB', title: t.dobTitle, items: toArray(service.documents?.dob && (service.documents.dob[lang] || service.documents.dob.en)) }
-      ];
-      sections.forEach(sec => {
-        if (!sec.items.length) return;
-        lines.push(`${sec.code} — ${sec.title}:`);
-        sec.items.forEach(doc => lines.push(`• ${doc}`));
-      });
-    }
-
-    lines.push('');
-    lines.push(`${t.portalLabel}: ${portalUrl}`);
-    return lines.join('\n').trim();
-  }
-
-  async function copyTextToClipboard(text) {
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      try {
-        await navigator.clipboard.writeText(text);
-        return true;
-      } catch (_) {
-        // Fallback below for non-secure or restricted contexts
-      }
-    }
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    let ok = false;
-    try {
-      ok = document.execCommand('copy');
-    } catch (_) {
-      ok = false;
-    }
-    document.body.removeChild(ta);
-    return ok;
-  }
-
-  function resetSharePanel() {
-    if (shareCopyToastTimer) {
-      clearTimeout(shareCopyToastTimer);
-      shareCopyToastTimer = null;
-    }
-    if (el.shareCopyToast) el.shareCopyToast.classList.add('d-none');
-    if (el.modalSharePanel) el.modalSharePanel.classList.add('d-none');
-    if (el.modalSharePreview) el.modalSharePreview.textContent = '';
-    if (el.btnShareWhatsApp) el.btnShareWhatsApp.href = '#';
-    if (el.btnNativeShare) {
-      el.btnNativeShare.classList.toggle('d-none', typeof navigator.share !== 'function');
-    }
-  }
-
   function openServiceDetail(service, actionType = 'view') {
     // Stop any existing speech before opening/switching document modal
     stopCurrentAudio();
 
     state.activeService = service;
-    const lang = getModalLang();
-    applyModalTranslations(lang);
-    resetSharePanel();
+    const lang = state.activeLang === 'mixed' ? 'en' : state.activeLang;
 
     el.modalCategoryBadge.textContent = service.category.toUpperCase();
     el.serviceModalTitle.textContent = service.title[lang] || service.title.en;
@@ -1003,14 +741,14 @@
 
     // Eligibility list
     el.modalEligibilityList.innerHTML = '';
-    const elig = toArray(service.eligibility && (service.eligibility[lang] || service.eligibility.en));
+    const elig = (service.eligibility && (service.eligibility[lang] || service.eligibility.en)) || [];
     elig.forEach(item => {
       const li = document.createElement('li');
       li.textContent = item;
       el.modalEligibilityList.appendChild(li);
     });
 
-    // No documents required banner vs interactive document checklist cards
+    // No documents required banner vs document cards
     const noDocsBanner = document.getElementById('modalNoDocsBanner');
     const noDocsReasonEl = document.getElementById('modalNoDocsReason');
     const docCardsContainer = document.getElementById('modalDocCardsContainer');
@@ -1018,30 +756,44 @@
     if (service.noDocumentsRequired) {
       if (noDocsBanner) noDocsBanner.classList.remove('d-none');
       if (docCardsContainer) docCardsContainer.classList.add('d-none');
-      if (el.modalPoiList) el.modalPoiList.innerHTML = '';
-      if (el.modalPoaList) el.modalPoaList.innerHTML = '';
-      if (el.modalDobList) el.modalDobList.innerHTML = '';
       if (noDocsReasonEl) {
         noDocsReasonEl.textContent = (service.noDocReason && (service.noDocReason[lang] || service.noDocReason.en)) || 'No documents required.';
       }
-      updateChecklistReadiness();
     } else {
       if (noDocsBanner) noDocsBanner.classList.add('d-none');
       if (docCardsContainer) docCardsContainer.classList.remove('d-none');
 
-      const poi = toArray(service.documents?.poi && (service.documents.poi[lang] || service.documents.poi.en));
-      const poa = toArray(service.documents?.poa && (service.documents.poa[lang] || service.documents.poa.en));
-      const dob = toArray(service.documents?.dob && (service.documents.dob[lang] || service.documents.dob.en));
+      // POI list
+      el.modalPoiList.innerHTML = '';
+      const poi = (service.documents?.poi && (service.documents.poi[lang] || service.documents.poi.en)) || [];
+      poi.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        el.modalPoiList.appendChild(li);
+      });
 
-      renderDocChecklistSection(el.modalPoiList, poi, 'poi');
-      renderDocChecklistSection(el.modalPoaList, poa, 'poa');
-      renderDocChecklistSection(el.modalDobList, dob, 'dob');
-      updateChecklistReadiness();
+      // POA list
+      el.modalPoaList.innerHTML = '';
+      const poa = (service.documents?.poa && (service.documents.poa[lang] || service.documents.poa.en)) || [];
+      poa.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        el.modalPoaList.appendChild(li);
+      });
+
+      // DOB list
+      el.modalDobList.innerHTML = '';
+      const dob = (service.documents?.dob && (service.documents.dob[lang] || service.documents.dob.en)) || [];
+      dob.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        el.modalDobList.appendChild(li);
+      });
     }
 
     // Rules / Important Government Instructions list
     el.modalRulesList.innerHTML = '';
-    const rules = toArray((service.govtInstructions && (service.govtInstructions[lang] || service.govtInstructions.en)) || (service.rules && (service.rules[lang] || service.rules.en)));
+    const rules = (service.govtInstructions && (service.govtInstructions[lang] || service.govtInstructions.en)) || (service.rules && (service.rules[lang] || service.rules.en)) || [];
     if (rules.length > 0) {
       el.modalRulesContainer.classList.remove('d-none');
       rules.forEach(item => {
@@ -1178,16 +930,16 @@
   function simplifyDocText(text) {
     if (!text) return '';
     return text.replace(/Carry the card.*$/i, '')
-               .replace(/The State list.*$/i, '')
-               .replace(/This is a preparation list.*$/i, '')
-               .replace(/कार्ड साथ रखें.*$/i, '')
-               .replace(/राज्य की सूची.*$/i, '')
-               .replace(/ಕಾರ್ಡ್ ತೆಗೆದುಕೊಂಡು.*$/i, '')
-               .replace(/ರಾಜ್ಯದ ಪಟ್ಟಿಯೇ.*$/i, '')
-               .replace(/அட்டையை எடுத்துச்.*$/i, '')
-               .replace(/மாநிலப் பட்டியலே.*$/i, '')
-               .replace(/[.।]$/, '')
-               .trim();
+      .replace(/The State list.*$/i, '')
+      .replace(/This is a preparation list.*$/i, '')
+      .replace(/कार्ड साथ रखें.*$/i, '')
+      .replace(/राज्य की सूची.*$/i, '')
+      .replace(/ಕಾರ್ಡ್ ತೆಗೆದುಕೊಂಡು.*$/i, '')
+      .replace(/ರಾಜ್ಯದ ಪಟ್ಟಿಯೇ.*$/i, '')
+      .replace(/அட்டையை எடுத்துச்.*$/i, '')
+      .replace(/மாநிலப் பட்டியலே.*$/i, '')
+      .replace(/[.।]$/, '')
+      .trim();
   }
 
   function readCurrentModalAloud() {
@@ -1307,7 +1059,7 @@
     // Display
     if (el.modalQuestionAnswer) {
       const keyNote = keyMissing
-        ? '<div class="text-muted small mt-1"><i class="bi bi-info-circle me-1"></i>Offline checklist mode (GEMINI_API_KEY not set)</div>'
+        ? '<div class="text-muted small mt-1"><i class="bi bi-info-circle me-1"></i>Answered from official checklist</div>'
         : '';
       el.modalQuestionAnswer.innerHTML = `<strong>💡</strong> <span class="fs-6">${answer}</span>${keyNote}`;
       el.modalQuestionAnswer.classList.remove('d-none');
@@ -1316,97 +1068,86 @@
   }
 
   // Legacy keyword-based fallback (kept as backup when AI unavailable)
+  function findMentionedService(q) {
+    const allServices = state.servicesData?.services;
+    if (!Array.isArray(allServices) || !allServices.length) return state.activeService || null;
+    const activeId = state.activeService ? state.activeService.id : null;
+    // Normalize common typos/aliases for matching
+    const normalizedQ = q
+      .replace(/\baadhar\b/gi, 'aadhaar')
+      .replace(/\blicense\b/gi, 'licence')
+      .replace(/\bdl\b/gi, 'driving licence');
+
+    // Check if question explicitly mentions another service
+    for (const svc of allServices) {
+      if (svc.id === activeId) continue;
+      const enTitle = (svc.title?.en || '').toLowerCase();
+      const idWords = svc.id.split('-').filter(w => w.length > 2);
+      if ((enTitle && normalizedQ.includes(enTitle)) || idWords.some(w => new RegExp(`\\b${w}\\b`, 'i').test(normalizedQ))) {
+        return svc;
+      }
+    }
+    return state.activeService || null;
+  }
+
   function legacyAnswerQuestion(userQuestion, lang) {
-    if (!state.activeService) return '';
-    const s = state.activeService;
     const q = userQuestion.toLowerCase().trim();
+    const s = findMentionedService(q);
+    if (!s) return '';
+
     const title = s.title[lang] || s.title.en;
     const poi = (s.documents?.poi?.[lang] || s.documents?.poi?.en || []);
     const poa = (s.documents?.poa?.[lang] || s.documents?.poa?.en || []);
+    const dob = (s.documents?.dob?.[lang] || s.documents?.dob?.en || []);
     const elig = (s.eligibility?.[lang] || s.eligibility?.en || []);
+    const rules = (s.rules?.[lang] || s.rules?.en || []);
 
-    if (q.includes('fee') || q.includes('cost') || q.includes('paisa') || q.includes('shulka') || q.includes('katnam') || q.includes('शुल्क')) {
+    if (q.includes('fee') || q.includes('cost') || q.includes('paisa') || q.includes('charge') || q.includes('price') || q.includes('how much') || q.includes('amount') || q.includes('rupee') || q.includes('shulka') || q.includes('katnam') || q.includes('शुल्क') || q.includes('ಶುಲ್ಕ') || q.includes('கட்டணம்')) {
       const fee = (s.officialFee && (s.officialFee[lang] || s.officialFee.en)) || 'As per official fee schedule';
-      return { hi: `आधिकारिक शुल्क: ${fee}`, kn: `ಅಧಿಕೃತ ಶುಲ್ಕ: ${fee}`, ta: `அதிகாரப்பூர்வ கட்டணம்: ${fee}`, en: `Official fee: ${fee}` }[lang] || fee;
+      return { hi: `${title} - आधिकारिक शुल्क: ${fee}`, kn: `${title} - ಅಧಿಕೃತ ಶುಲ್ಕ: ${fee}`, ta: `${title} - அதிகாரப்பூர்வ கட்டணம்: ${fee}`, en: `${title} — Official fee: ${fee}` }[lang] || fee;
     }
-    if (q.includes('time') || q.includes('day') || q.includes('din') || q.includes('naal') || q.includes('दिन') || q.includes('समय') || q.includes('காலம்')) {
+    if (q.includes('time') || q.includes('day') || q.includes('week') || q.includes('long') || q.includes('din') || q.includes('naal') || q.includes('दिन') || q.includes('समय') || q.includes('ಸಮಯ') || q.includes('காலம்')) {
       const time = (s.processingTime && (s.processingTime[lang] || s.processingTime.en)) || '7-15 days';
-      return { hi: `प्रसंस्करण समय: ${time}`, kn: `ಪ್ರಕ್ರಿಯೆ ಸಮಯ: ${time}`, ta: `செயலாக்க நேரம்: ${time}`, en: `Processing time: ${time}` }[lang] || time;
+      return { hi: `${title} - प्रसंस्करण समय: ${time}`, kn: `${title} - ಪ್ರಕ್ರಿಯೆ ಸಮಯ: ${time}`, ta: `${title} - செயலாக்க நேரம்: ${time}`, en: `${title} — Processing time: ${time}` }[lang] || time;
     }
-    if (q.includes('mode') || q.includes('online') || q.includes('offline') || q.includes('where') || q.includes('apply') || q.includes('kahan') || q.includes('எங்கே')) {
+    if (q.includes('mode') || q.includes('online') || q.includes('offline') || q.includes('where') || q.includes('apply') || q.includes('how') || q.includes('portal') || q.includes('kahan') || q.includes('kaise') || q.includes('ಎಲ್ಲಿ') || q.includes('எங்கே')) {
       const mode = (s.applicationMode && (s.applicationMode[lang] || s.applicationMode.en)) || 'Online & Offline';
-      return { hi: `आवेदन का तरीका: ${mode}`, kn: `ಅರ್ಜಿ ವಿಧಾನ: ${mode}`, ta: `விண்ணப்ப முறை: ${mode}`, en: `Application mode: ${mode}` }[lang] || mode;
+      return { hi: `${title} - आवेदन का तरीका: ${mode}`, kn: `${title} - ಅರ್ಜಿ ವಿಧಾನ: ${mode}`, ta: `${title} - விண்ணப்ப முறை: ${mode}`, en: `${title} — Application mode: ${mode}` }[lang] || mode;
     }
-    if (s.noDocumentsRequired && (q.includes('doc') || q.includes('paper') || q.includes('document') || q.includes('कागज़') || q.includes('ದಾಖಲೆ'))) {
-      const reason = (s.noDocReason && (s.noDocReason[lang] || s.noDocReason.en)) || 'No documents required.';
-      return reason;
+    if (s.noDocumentsRequired && (q.includes('doc') || q.includes('paper') || q.includes('document') || q.includes('need') || q.includes('require') || q.includes('कागज़') || q.includes('ದಾಖಲೆ'))) {
+      return (s.noDocReason && (s.noDocReason[lang] || s.noDocReason.en)) || 'No documents required.';
     }
-    if (poi.length && (q.includes('identity') || q.includes('id proof') || q.includes('photo') || q.includes('pehechan'))) {
-      return { hi: `पहचान के लिए: ${poi[0]}`, kn: `ಗುರುತಿನ ಪುರಾವೆ: ${poi[0]}`, ta: `அடையாளச் சான்று: ${poi[0]}`, en: `Identity proof: ${poi[0]}` }[lang] || '';
+    if (poi.length && (q.includes('identity') || q.includes('id proof') || q.includes('photo') || q.includes('poi') || q.includes('pehechan'))) {
+      return { hi: `${title} - पहचान के लिए: ${poi.join(', ')}`, kn: `${title} - ಗುರುತಿನ ಪುರಾವೆ: ${poi.join(', ')}`, ta: `${title} - அடையாளச் சான்று: ${poi.join(', ')}`, en: `${title} — Identity proof: ${poi.join(', ')}` }[lang] || '';
     }
-    if (poa.length && (q.includes('address') || q.includes('pata') || q.includes('vilasa') || q.includes('mugavari'))) {
-      return { hi: `पते के लिए: ${poa[0]}`, kn: `ವಿಳಾಸದ ಪುರಾವೆ: ${poa[0]}`, ta: `முகவரிச் சான்று: ${poa[0]}`, en: `Address proof: ${poa[0]}` }[lang] || '';
+    if (poa.length && (q.includes('address') || q.includes('poa') || q.includes('pata') || q.includes('vilasa') || q.includes('mugavari'))) {
+      return { hi: `${title} - पते के लिए: ${poa.join(', ')}`, kn: `${title} - ವಿಳಾಸದ ಪುರಾವೆ: ${poa.join(', ')}`, ta: `${title} - முகவரிச் சான்று: ${poa.join(', ')}`, en: `${title} — Address proof: ${poa.join(', ')}` }[lang] || '';
     }
-    if (elig.length && (q.includes('eligib') || q.includes('who') || q.includes('yaaru') || q.includes('yaar'))) {
-      return { hi: `पात्रता: ${elig[0]}`, kn: `ಅರ್ಹತೆ: ${elig[0]}`, ta: `தகுதி: ${elig[0]}`, en: `Eligibility: ${elig[0]}` }[lang] || '';
+    if (dob.length && (q.includes('birth') || q.includes('dob') || q.includes('age') || q.includes('janam'))) {
+      return { hi: `${title} - जन्म तिथि प्रमाण: ${dob.join(', ')}`, kn: `${title} - ಜನ್ಮ ದಿನಾಂಕ ಪುರಾವೆ: ${dob.join(', ')}`, ta: `${title} - பிறந்த தேதி சான்று: ${dob.join(', ')}`, en: `${title} — Date of birth proof: ${dob.join(', ')}` }[lang] || '';
     }
-    return '';
+    if (q.includes('doc') || q.includes('paper') || q.includes('proof') || q.includes('need') || q.includes('require') || q.includes('list') || q.includes('कागज़') || q.includes('ದಾಖಲೆ') || q.includes('ஆவணம்')) {
+      const parts = [];
+      if (poi.length) parts.push(`POI: ${poi.slice(0, 3).join(', ')}`);
+      if (poa.length) parts.push(`POA: ${poa.slice(0, 3).join(', ')}`);
+      if (dob.length) parts.push(`DOB: ${dob.slice(0, 2).join(', ')}`);
+      if (parts.length) return `${title} — ${parts.join(' | ')}`;
+    }
+    if (elig.length && (q.includes('eligib') || q.includes('who') || q.includes('qualify') || q.includes('kaun') || q.includes('yaaru') || q.includes('yaar'))) {
+      return { hi: `${title} - पात्रता: ${elig.join('; ')}`, kn: `${title} - ಅರ್ಹತೆ: ${elig.join('; ')}`, ta: `${title} - தகுதி: ${elig.join('; ')}`, en: `${title} — Eligibility: ${elig.join('; ')}` }[lang] || '';
+    }
+    if (rules.length && (q.includes('rule') || q.includes('note') || q.includes('important') || q.includes('missing') || q.includes('without') || q.includes("don't have"))) {
+      return `${title} — ${rules.slice(0, 2).join(' ')}`;
+    }
+
+    // General summary fallback so the user always gets a helpful answer
+    const summary = (s.summary && (s.summary[lang] || s.summary.en)) || '';
+    const fee = (s.officialFee && (s.officialFee[lang] || s.officialFee.en)) || '';
+    const time = (s.processingTime && (s.processingTime[lang] || s.processingTime.en)) || '';
+    return [title, summary, fee ? `Fee: ${fee}` : '', time ? `Time: ${time}` : ''].filter(Boolean).join(' — ');
   }
 
   // --- USER PROFILE & HISTORY ---
-  let profileToastTimer = null;
-
-  function getProfileStorageKey(field) {
-    const uid = (state.user && (state.user.id || state.user.emailOrPhone)) || 'default';
-    return `vaani_profile_${field}_${uid}`;
-  }
-
-  function showProfileUpdateToast() {
-    if (!el.profileUpdateToast) return;
-    el.profileUpdateToast.classList.remove('d-none');
-    if (profileToastTimer) clearTimeout(profileToastTimer);
-    profileToastTimer = setTimeout(() => {
-      if (el.profileUpdateToast) el.profileUpdateToast.classList.add('d-none');
-    }, 2500);
-  }
-
-  async function saveProfileChanges(updates) {
-    if (!state.user) return;
-    if (Object.prototype.hasOwnProperty.call(updates, 'name')) {
-      state.user.name = updates.name;
-      localStorage.setItem(getProfileStorageKey('name'), updates.name);
-    }
-    renderProfile();
-
-    if (state.token) {
-      try {
-        const res = await api('/api/auth/profile', {
-          method: 'PATCH',
-          body: updates
-        });
-        if (res && res.user) {
-          state.user = res.user;
-          renderProfile();
-        }
-      } catch (err) {
-        console.warn('Profile sync failed:', err.message);
-      }
-    }
-    showProfileUpdateToast();
-  }
-
-  function setProfileNameEditMode(isEditing) {
-    if (!el.profileNameRow || !el.profileNameEditRow) return;
-    if (el.profileNameError) el.profileNameError.classList.add('d-none');
-    el.profileNameRow.classList.toggle('d-none', isEditing);
-    el.profileNameEditRow.classList.toggle('d-none', !isEditing);
-    if (isEditing && el.inputEditProfileName) {
-      el.inputEditProfileName.value = (state.user && state.user.name) || '';
-      el.inputEditProfileName.focus();
-      el.inputEditProfileName.select();
-    }
-  }
-
   async function loadUserProfile() {
     try {
       const data = await api('/api/auth/me');
@@ -1420,13 +1161,9 @@
 
   function renderProfile() {
     if (!state.user) return;
-    const savedLocalName = localStorage.getItem(getProfileStorageKey('name'));
-    const displayName = state.user.name || savedLocalName || 'User';
-
-    el.profileName.textContent = displayName;
+    el.profileName.textContent = state.user.name;
     el.profileAccount.textContent = state.user.emailOrPhone;
-    el.profileAvatar.textContent = displayName.charAt(0).toUpperCase();
-
+    el.profileAvatar.textContent = (state.user.name || 'U').charAt(0).toUpperCase();
     el.profileLangSelect.value = state.user.preferredLanguage || state.activeLang;
 
     // Render search history
@@ -1597,7 +1334,7 @@
           api('/api/auth/language', {
             method: 'PATCH',
             body: { preferredLanguage: state.activeLang }
-          }).catch(() => {});
+          }).catch(() => { });
         }
       });
     });
@@ -1627,64 +1364,6 @@
     if (modalElement) {
       modalElement.addEventListener('hide.bs.modal', () => {
         stopCurrentAudio();
-      });
-    }
-
-    // Share Checklist inside Modal
-    if (el.btnModalShareChecklist) {
-      el.btnModalShareChecklist.addEventListener('click', () => {
-        if (!state.activeService || !el.modalSharePanel) return;
-        const isOpening = el.modalSharePanel.classList.contains('d-none');
-        if (isOpening) {
-          const summary = buildChecklistShareSummary(state.activeService, state.activeLang);
-          if (el.modalSharePreview) el.modalSharePreview.textContent = summary;
-          if (el.btnShareWhatsApp) {
-            el.btnShareWhatsApp.href = `https://wa.me/?text=${encodeURIComponent(summary)}`;
-          }
-          if (el.shareCopyToast) el.shareCopyToast.classList.add('d-none');
-          el.modalSharePanel.classList.remove('d-none');
-        } else {
-          el.modalSharePanel.classList.add('d-none');
-        }
-      });
-    }
-
-    if (el.btnCloseSharePanel) {
-      el.btnCloseSharePanel.addEventListener('click', () => {
-        if (el.modalSharePanel) el.modalSharePanel.classList.add('d-none');
-      });
-    }
-
-    if (el.btnCopySummary) {
-      el.btnCopySummary.addEventListener('click', async () => {
-        if (!state.activeService) return;
-        const summary = (el.modalSharePreview && el.modalSharePreview.textContent)
-          || buildChecklistShareSummary(state.activeService, state.activeLang);
-        const copied = await copyTextToClipboard(summary);
-        if (copied && el.shareCopyToast) {
-          el.shareCopyToast.classList.remove('d-none');
-          if (shareCopyToastTimer) clearTimeout(shareCopyToastTimer);
-          shareCopyToastTimer = setTimeout(() => {
-            if (el.shareCopyToast) el.shareCopyToast.classList.add('d-none');
-          }, 3000);
-        }
-      });
-    }
-
-    if (el.btnNativeShare) {
-      el.btnNativeShare.addEventListener('click', async () => {
-        if (!state.activeService || typeof navigator.share !== 'function') return;
-        const lang = getModalLang();
-        const title = state.activeService.title?.[lang] || state.activeService.title?.en || 'Vaani Seva Checklist';
-        const summary = (el.modalSharePreview && el.modalSharePreview.textContent)
-          || buildChecklistShareSummary(state.activeService, state.activeLang);
-        try {
-          await navigator.share({ title, text: summary });
-        } catch (err) {
-          if (err && err.name !== 'AbortError') {
-            console.warn('Web Share failed:', err.message);
-          }
-        }
       });
     }
 
@@ -1769,39 +1448,6 @@
       switchView('viewServices');
     });
 
-    // Inline display name editing
-    if (el.btnEditProfileName) {
-      el.btnEditProfileName.addEventListener('click', () => setProfileNameEditMode(true));
-    }
-    if (el.btnCancelProfileName) {
-      el.btnCancelProfileName.addEventListener('click', () => setProfileNameEditMode(false));
-    }
-    const submitProfileName = async () => {
-      if (!el.inputEditProfileName) return;
-      const cleanName = el.inputEditProfileName.value.trim().replace(/\s+/g, ' ');
-      if (!cleanName || cleanName.length > 40) {
-        if (el.profileNameError) el.profileNameError.classList.remove('d-none');
-        el.inputEditProfileName.focus();
-        return;
-      }
-      setProfileNameEditMode(false);
-      await saveProfileChanges({ name: cleanName });
-    };
-    if (el.btnSaveProfileName) {
-      el.btnSaveProfileName.addEventListener('click', submitProfileName);
-    }
-    if (el.inputEditProfileName) {
-      el.inputEditProfileName.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          submitProfileName();
-        } else if (e.key === 'Escape') {
-          e.preventDefault();
-          setProfileNameEditMode(false);
-        }
-      });
-    }
-
     // Profile language change
     el.profileLangSelect.addEventListener('change', async (e) => {
       const newLang = e.target.value;
@@ -1816,7 +1462,7 @@
         await api('/api/auth/language', {
           method: 'PATCH',
           body: { preferredLanguage: newLang }
-        }).catch(() => {});
+        }).catch(() => { });
       }
       renderQuickShortcuts();
       renderServicesGrid('all');
@@ -1824,6 +1470,209 @@
 
     // Logout
     el.btnLogout.addEventListener('click', logout);
+
+    // Nearby Centers Modal
+    if (el.btnNearbyCenters) {
+      el.btnNearbyCenters.addEventListener('click', openNearbyCentersModal);
+    }
+    if (el.btnCentersToggleSearch) {
+      el.btnCentersToggleSearch.addEventListener('click', () => {
+        el.centersManualSearchBox.classList.toggle('d-none');
+        if (!el.centersManualSearchBox.classList.contains('d-none')) {
+          el.centersSearchInput.focus();
+        }
+      });
+    }
+    if (el.btnCentersSearch) {
+      el.btnCentersSearch.addEventListener('click', () => {
+        searchCentersByQuery(el.centersSearchInput.value);
+      });
+    }
+    if (el.centersSearchInput) {
+      el.centersSearchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          searchCentersByQuery(el.centersSearchInput.value);
+        }
+      });
+    }
+    if (el.btnCentersUseGps) {
+      el.btnCentersUseGps.addEventListener('click', detectAndLoadNearbyCenters);
+    }
+  }
+
+  // --- NEARBY COMPUTER & SERVICE CENTERS (OpenStreetMap + Google Maps) ---
+  function setCentersLoading(isLoading, message = 'Finding nearby centers...') {
+    el.centersLoading.classList.toggle('d-none', !isLoading);
+    if (message) el.centersLoadingText.textContent = message;
+  }
+
+  function showCentersAlert(message, type = 'warning') {
+    if (!message) {
+      el.centersAlert.classList.add('d-none');
+      el.centersAlert.textContent = '';
+      return;
+    }
+    el.centersAlert.className = `alert alert-${type} small py-2 px-3 mb-3`;
+    el.centersAlert.textContent = message;
+  }
+
+  function formatCenterDistance(km) {
+    if (typeof km !== 'number' || Number.isNaN(km)) return '';
+    if (km < 1) {
+      return `${Math.max(10, Math.round(km * 1000))} m away`;
+    }
+    return `${km.toFixed(1)} km away`;
+  }
+
+  function renderNearbyCentersResult(data) {
+    el.centersList.innerHTML = '';
+    const address = data?.location?.address || 'Location detected';
+    el.centersResolvedAddress.textContent = address;
+    el.centersLocationBanner.classList.remove('d-none');
+
+    const centers = Array.isArray(data?.centers) ? data.centers : [];
+    if (centers.length === 0) {
+      showCentersAlert(
+        `No computer or print centers mapped within ${data?.radiusKm || 12} km in OpenStreetMap. Try searching a nearby main town or PIN code.`,
+        'info'
+      );
+      el.centersManualSearchBox.classList.remove('d-none');
+      return;
+    }
+
+    centers.forEach((center, index) => {
+      const card = document.createElement('div');
+      card.className = 'center-result-card';
+
+      const topRow = document.createElement('div');
+      topRow.className = 'd-flex align-items-start justify-content-between gap-2 mb-1';
+
+      const leftGroup = document.createElement('div');
+      leftGroup.className = 'd-flex align-items-start gap-2';
+
+      const rank = document.createElement('span');
+      rank.className = 'center-rank-badge mt-1';
+      rank.textContent = String(index + 1);
+
+      const titleWrap = document.createElement('div');
+      const nameEl = document.createElement('div');
+      nameEl.className = 'fw-bold text-dark';
+      nameEl.textContent = center.name;
+
+      const catEl = document.createElement('span');
+      catEl.className = 'badge bg-primary-subtle text-primary fw-normal mt-1';
+      catEl.textContent = center.category || 'Computer Center';
+
+      titleWrap.appendChild(nameEl);
+      titleWrap.appendChild(catEl);
+      leftGroup.appendChild(rank);
+      leftGroup.appendChild(titleWrap);
+
+      const distBadge = document.createElement('span');
+      distBadge.className = 'badge rounded-pill center-distance-badge text-nowrap';
+      distBadge.textContent = formatCenterDistance(center.distanceKm);
+
+      topRow.appendChild(leftGroup);
+      topRow.appendChild(distBadge);
+      card.appendChild(topRow);
+
+      if (center.address) {
+        const addrEl = document.createElement('div');
+        addrEl.className = 'small text-muted mt-2 mb-2';
+        const pinIcon = document.createElement('i');
+        pinIcon.className = 'bi bi-signpost-2 me-1';
+        addrEl.appendChild(pinIcon);
+        addrEl.appendChild(document.createTextNode(center.address));
+        card.appendChild(addrEl);
+      }
+
+      const actionRow = document.createElement('div');
+      actionRow.className = 'd-flex justify-content-end mt-2';
+
+      const dirLink = document.createElement('a');
+      dirLink.href = center.directionsUrl || `https://www.google.com/maps/dir/?api=1&destination=${center.lat},${center.lng}`;
+      dirLink.target = '_blank';
+      dirLink.rel = 'noopener noreferrer';
+      dirLink.className = 'btn btn-sm btn-primary rounded-pill px-3';
+      const navIcon = document.createElement('i');
+      navIcon.className = 'bi bi-cursor-fill me-1';
+      dirLink.appendChild(navIcon);
+      dirLink.appendChild(document.createTextNode('Get Directions (Google Maps)'));
+
+      actionRow.appendChild(dirLink);
+      card.appendChild(actionRow);
+      el.centersList.appendChild(card);
+    });
+  }
+
+  async function fetchCentersByCoords(lat, lng) {
+    setCentersLoading(true, 'Looking up your address & 3 nearest centers...');
+    showCentersAlert('');
+    try {
+      const data = await api(`/api/centers/nearby?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`);
+      el.centersManualSearchBox.classList.add('d-none');
+      renderNearbyCentersResult(data);
+    } catch (err) {
+      showCentersAlert(err.message || 'Could not load nearby centers. You can try entering a PIN code below.', 'warning');
+      el.centersManualSearchBox.classList.remove('d-none');
+    } finally {
+      setCentersLoading(false);
+    }
+  }
+
+  async function searchCentersByQuery(rawQuery) {
+    const query = String(rawQuery || '').trim();
+    if (query.length < 2) {
+      showCentersAlert('Please enter a 6-digit PIN code or area name.', 'warning');
+      el.centersSearchInput.focus();
+      return;
+    }
+    el.centersList.innerHTML = '';
+    showCentersAlert('');
+    setCentersLoading(true, `Searching centers near "${query}"...`);
+    try {
+      const data = await api(`/api/centers/search?q=${encodeURIComponent(query)}`);
+      el.centersManualSearchBox.classList.add('d-none');
+      renderNearbyCentersResult(data);
+    } catch (err) {
+      showCentersAlert(err.message || 'Location not found. Try a valid PIN code or city name.', 'warning');
+    } finally {
+      setCentersLoading(false);
+    }
+  }
+
+  function detectAndLoadNearbyCenters() {
+    el.centersList.innerHTML = '';
+    showCentersAlert('');
+
+    if (!navigator.geolocation) {
+      el.centersManualSearchBox.classList.remove('d-none');
+      showCentersAlert('GPS location is not supported in this browser. Enter your PIN code or area name below.', 'info');
+      el.centersSearchInput.focus();
+      return;
+    }
+
+    setCentersLoading(true, 'Detecting your present location (allow GPS if prompted)...');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        fetchCentersByCoords(pos.coords.latitude, pos.coords.longitude);
+      },
+      () => {
+        setCentersLoading(false);
+        el.centersManualSearchBox.classList.remove('d-none');
+        showCentersAlert('Location permission was denied or unavailable. Enter your PIN code or area name below.', 'info');
+        el.centersSearchInput.focus();
+      },
+      { enableHighAccuracy: true, timeout: 9000, maximumAge: 60000 }
+    );
+  }
+
+  function openNearbyCentersModal() {
+    el.nearbyCentersModal.show();
+    if (!el.centersList.children.length) {
+      detectAndLoadNearbyCenters();
+    }
   }
 
   // --- BOOTSTRAP INIT ---

@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Vaani Seva — Voice-First Civic Document Guide</title>
-  
+
   <!-- Bootstrap 5 CSS -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <!-- Bootstrap Icons -->
@@ -16,26 +17,34 @@
   <!-- Custom CSS -->
   <link rel="stylesheet" href="/css/style.css">
 </head>
+
 <body>
 
   <!-- Top App Bar -->
   <header class="app-header py-2 px-3 sticky-top">
     <div class="container d-flex align-items-center justify-content-between">
       <div class="d-flex align-items-center gap-2">
-        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+        <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
+          style="width: 38px; height: 38px;">
           <i class="bi bi-mic-fill fs-5"></i>
         </div>
         <div>
-          <h1 class="h6 mb-0 fw-bold text-primary">Vaani Seva <span class="badge bg-secondary-subtle text-secondary fs-8 ms-1">वाणी सेवा</span></h1>
-          <small class="text-muted d-none d-sm-inline" style="font-size: 0.75rem;">Civic Document Reference Assistant</small>
+          <h1 class="h6 mb-0 fw-bold text-primary">Vaani Seva <span
+              class="badge bg-secondary-subtle text-secondary fs-8 ms-1">वाणी सेवा</span></h1>
+          <small class="text-muted d-none d-sm-inline" style="font-size: 0.75rem;">Civic Document Reference
+            Assistant</small>
         </div>
       </div>
       <div class="d-flex align-items-center gap-2">
         <span class="privacy-badge d-none d-md-inline-flex">
           <i class="bi bi-shield-check"></i> No Personal Data Collected
         </span>
+        <!-- Nearby Centers button -->
+        <button id="btnNearbyCenters" class="btn btn-outline-primary btn-sm rounded-pill px-2 px-sm-3 text-nowrap" title="Find Nearby Computer &amp; Service Centers">
+          <i class="bi bi-geo-alt-fill me-1"></i> <span id="lblNearbyCenters">Nearby Centers</span>
+        </button>
         <!-- Speaker read-welcome button -->
-        <button id="btnReadWelcome" class="btn btn-outline-primary btn-sm rounded-pill px-3" title="Listen to Voice Guide">
+        <button id="btnReadWelcome" class="btn btn-outline-primary btn-sm rounded-pill px-2 px-sm-3 text-nowrap" title="Listen to Voice Guide">
           <i class="bi bi-volume-up-fill me-1"></i> <span id="lblHearGuide">Hear Guide</span>
         </button>
       </div>
@@ -44,13 +53,15 @@
 
   <!-- Main Container -->
   <main class="container my-3">
-    
+
     <!-- AUTH GATE: Sign In / Sign Up (visible when logged out) -->
     <section id="authSection" class="row justify-content-center py-4">
       <div class="col-12 col-md-8 col-lg-5">
         <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
           <div class="text-center mb-3">
-            <div class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-2" style="width: 56px; height: 56px;">
+            <div
+              class="rounded-circle bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center mb-2"
+              style="width: 56px; height: 56px;">
               <i class="bi bi-person-badge fs-2"></i>
             </div>
             <h2 class="h5 fw-bold" id="authTitle">Welcome to Vaani Seva</h2>
@@ -75,13 +86,15 @@
             <!-- Name (shown only on Signup) -->
             <div class="mb-3 d-none" id="groupName">
               <label class="form-label small fw-semibold" for="inputName">Full Name</label>
-              <input type="text" class="form-control" id="inputName" placeholder="Enter your full name" autocomplete="name">
+              <input type="text" class="form-control" id="inputName" placeholder="Enter your full name"
+                autocomplete="name">
             </div>
 
             <!-- Email or Mobile -->
             <div class="mb-3">
               <label class="form-label small fw-semibold" for="inputAccount">Mobile Number or Email</label>
-              <input type="text" class="form-control" id="inputAccount" placeholder="10-digit mobile or email address" required autocomplete="username">
+              <input type="text" class="form-control" id="inputAccount" placeholder="10-digit mobile or email address"
+                required autocomplete="username">
               <div class="form-text text-danger-emphasis small">
                 <i class="bi bi-exclamation-circle"></i> Do not enter Aadhaar or PAN numbers.
               </div>
@@ -90,7 +103,8 @@
             <!-- Password -->
             <div class="mb-3">
               <label class="form-label small fw-semibold" for="inputPassword">Password</label>
-              <input type="password" class="form-control" id="inputPassword" placeholder="Minimum 6 characters" required autocomplete="current-password">
+              <input type="password" class="form-control" id="inputPassword" placeholder="Minimum 6 characters" required
+                autocomplete="current-password">
             </div>
 
             <!-- Preferred Language on Signup -->
@@ -161,7 +175,8 @@
           </div>
 
           <!-- Unclear noise retry prompt button (hidden by default) -->
-          <div id="retryPrompt" class="alert alert-warning d-none py-2 px-3 small align-items-center justify-content-between mb-2">
+          <div id="retryPrompt"
+            class="alert alert-warning d-none py-2 px-3 small align-items-center justify-content-between mb-2">
             <span><i class="bi bi-soundwave me-1"></i> Could not hear clearly. Please tap mic and speak again.</span>
             <button class="btn btn-sm btn-outline-warning ms-2" id="btnRetrySpeak">Retry</button>
           </div>
@@ -197,7 +212,8 @@
         <div class="card border-0 bg-light-subtle rounded-3 p-3 text-center">
           <small class="text-muted">
             <i class="bi bi-info-circle text-primary me-1"></i>
-            <strong>Pre-visit reference only:</strong> Official checklists are verified against UIDAI, Income Tax, and State Portals. Never enter real document numbers.
+            <strong>Pre-visit reference only:</strong> Official checklists are verified against UIDAI, Income Tax, and
+            State Portals. Never enter real document numbers.
           </small>
         </div>
       </section>
@@ -216,18 +232,24 @@
           <span class="input-group-text bg-white border-end-0">
             <i class="bi bi-search text-muted"></i>
           </span>
-          <input type="text" class="form-control border-start-0 border-end-0" id="searchServiceInput" placeholder="Search by service name, e.g. PAN, Aadhaar, Ration...">
-          <button class="btn btn-outline-secondary bg-white border-start-0" type="button" id="btnMiniMic" title="Search by Voice">
+          <input type="text" class="form-control border-start-0 border-end-0" id="searchServiceInput"
+            placeholder="Search by service name, e.g. PAN, Aadhaar, Ration...">
+          <button class="btn btn-outline-secondary bg-white border-start-0" type="button" id="btnMiniMic"
+            title="Search by Voice">
             <i class="bi bi-mic-fill text-primary"></i>
           </button>
         </div>
 
         <!-- Category Filters -->
         <div class="d-flex gap-2 overflow-x-auto pb-2 mb-3">
-          <button class="btn btn-sm btn-primary rounded-pill px-3 cat-filter active" data-cat="all">All Services</button>
-          <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 cat-filter" data-cat="identity-tax">Identity & Tax</button>
-          <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 cat-filter" data-cat="food-welfare">Food & Welfare</button>
-          <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 cat-filter" data-cat="civic">Civic Certificates</button>
+          <button class="btn btn-sm btn-primary rounded-pill px-3 cat-filter active" data-cat="all">All
+            Services</button>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 cat-filter" data-cat="identity-tax">Identity
+            & Tax</button>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 cat-filter" data-cat="food-welfare">Food &
+            Welfare</button>
+          <button class="btn btn-sm btn-outline-secondary rounded-pill px-3 cat-filter" data-cat="civic">Civic
+            Certificates</button>
         </div>
 
         <!-- Services Grid -->
@@ -248,39 +270,17 @@
         <!-- User Information Card -->
         <div class="card border-0 shadow-sm rounded-4 p-3 mb-3 bg-white">
           <div class="d-flex align-items-center gap-3">
-            <div class="profile-avatar-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold fs-4" id="profileAvatar">
+            <div
+              class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold fs-4"
+              style="width: 54px; height: 54px;" id="profileAvatar">
               U
             </div>
-
-            <div class="flex-grow-1 overflow-hidden">
-              <!-- Display Name View Mode -->
-              <div class="d-flex align-items-center gap-2 flex-wrap" id="profileNameRow">
-                <h3 class="h6 fw-bold mb-0 text-dark text-truncate" id="profileName">User Name</h3>
-                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill btn-profile-compact" id="btnEditProfileName" title="Edit display name">
-                  <i class="bi bi-pencil me-1"></i>Edit
-                </button>
-              </div>
-
-              <!-- Display Name Inline Edit Mode -->
-              <div class="d-none" id="profileNameEditRow">
-                <div class="d-flex align-items-center gap-2 flex-wrap">
-                  <input type="text" class="form-control form-control-sm profile-name-input" id="inputEditProfileName" maxlength="40" placeholder="Enter display name" aria-label="Display name">
-                  <button type="button" class="btn btn-sm btn-primary rounded-pill btn-profile-compact" id="btnSaveProfileName">Save</button>
-                  <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill btn-profile-compact" id="btnCancelProfileName">Cancel</button>
-                </div>
-                <div class="text-danger small mt-1 d-none" id="profileNameError">Please enter a name (1–40 characters).</div>
-              </div>
-
-              <div class="text-muted small text-truncate mt-1" id="profileAccount">user@example.com</div>
-              <div class="d-flex align-items-center flex-wrap gap-2 mt-1">
-                <span class="small account-verified-badge">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.75" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  Account Verified
-                </span>
-                <span class="badge profile-toast d-none" id="profileUpdateToast" role="status" aria-live="polite">
-                  <i class="bi bi-check-circle-fill me-1"></i>Profile updated!
-                </span>
-              </div>
+            <div>
+              <h3 class="h6 fw-bold mb-0 text-dark" id="profileName">User Name</h3>
+              <div class="text-muted small" id="profileAccount">user@example.com</div>
+              <span class="badge small mt-1" style="background:#14213D;color:#F1ECE3">
+                <i class="bi bi-shield-check"></i> Account Verified
+              </span>
             </div>
           </div>
 
@@ -288,7 +288,8 @@
 
           <!-- Language Preference -->
           <div class="mb-2">
-            <label class="form-label small fw-semibold text-secondary" for="profileLangSelect">Default Preferred Language</label>
+            <label class="form-label small fw-semibold text-secondary" for="profileLangSelect">Default Preferred
+              Language</label>
             <select class="form-select" id="profileLangSelect">
               <option value="mixed">Everyday Mixed / Hinglish</option>
               <option value="kn">ಕನ್ನಡ (Kannada)</option>
@@ -329,7 +330,7 @@
   <div class="modal fade" id="serviceDetailModal" tabindex="-1" aria-labelledby="serviceModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
       <div class="modal-content rounded-4 border-0 shadow">
-        
+
         <div class="modal-header border-bottom-0 pb-0">
           <div>
             <span class="badge bg-primary-subtle text-primary mb-1" id="modalCategoryBadge">Category</span>
@@ -342,80 +343,58 @@
           <!-- Summary Box -->
           <p class="text-secondary small mb-3" id="modalServiceSummary"></p>
 
-          <!-- Voice Listen, Ask Question & Share Actions inside Modal -->
+          <!-- Voice Listen & Ask Question Actions inside Modal -->
           <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-            <button class="btn btn-primary btn-sm rounded-pill px-3" id="btnModalReadAloud" type="button">
+            <button class="btn btn-primary btn-sm rounded-pill px-3" id="btnModalReadAloud">
               <i class="bi bi-volume-up-fill me-1"></i> Read Checklist Aloud
             </button>
-            <button class="btn btn-outline-primary btn-sm rounded-pill px-3" id="btnModalAskQuestion" type="button">
+            <button class="btn btn-outline-primary btn-sm rounded-pill px-3" id="btnModalAskQuestion">
               <i class="bi bi-question-circle me-1"></i> Ask a question about this document
             </button>
-            <button class="btn btn-outline-primary btn-sm rounded-pill px-3" id="btnModalShareChecklist" type="button">
-              <i class="bi bi-share-fill me-1"></i> <span id="lblModalShareChecklist">Share Checklist</span>
-            </button>
-            <button class="btn btn-outline-danger btn-sm rounded-pill px-3 d-none" id="btnModalStopAudio" type="button">
+            <button class="btn btn-outline-danger btn-sm rounded-pill px-3 d-none" id="btnModalStopAudio">
               <i class="bi bi-stop-fill me-1"></i> Stop Voice
             </button>
-          </div>
-
-          <!-- Share Checklist Panel (collapsible/expandable) -->
-          <div id="modalSharePanel" class="share-panel card border rounded-3 p-3 mb-3 d-none">
-            <div class="d-flex align-items-center justify-content-between mb-2">
-              <span class="small fw-bold text-primary" id="lblSharePanelTitle">
-                <i class="bi bi-send-check-fill me-1"></i> Share or copy checklist summary
-              </span>
-              <button type="button" class="btn-close btn-sm" id="btnCloseSharePanel" aria-label="Close"></button>
-            </div>
-            <pre id="modalSharePreview" class="share-preview-box small mb-2"></pre>
-            <div class="d-flex flex-wrap align-items-center gap-2">
-              <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-whatsapp rounded-pill px-3" id="btnShareWhatsApp">
-                <i class="bi bi-whatsapp me-1"></i> <span id="lblShareWhatsApp">Share on WhatsApp</span>
-              </a>
-              <button type="button" class="btn btn-sm btn-primary rounded-pill px-3" id="btnCopySummary">
-                <i class="bi bi-clipboard me-1"></i> <span id="lblCopySummary">Copy Summary</span>
-              </button>
-              <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3 d-none" id="btnNativeShare">
-                <i class="bi bi-box-arrow-up me-1"></i> <span id="lblNativeShare">Share via Device</span>
-              </button>
-              <span id="shareCopyToast" class="badge copied-toast d-none" role="status" aria-live="polite">
-                <i class="bi bi-check-circle-fill me-1"></i> <span id="lblShareCopied">Copied!</span>
-              </span>
-            </div>
           </div>
 
           <!-- Quick-Fact Summary Grid -->
           <div class="row g-2 mb-3" id="modalQuickFactsGrid">
             <div class="col-4">
               <div class="p-2 bg-light rounded-3 border text-center h-100 d-flex flex-column justify-content-center">
-                <div class="small text-muted mb-1" style="font-size:0.72rem;"><i class="bi bi-cash-stack text-success me-1"></i>Official Fee</div>
+                <div class="small text-muted mb-1" style="font-size:0.72rem;"><i
+                    class="bi bi-cash-stack text-success me-1"></i>Official Fee</div>
                 <div class="fw-bold text-dark" id="modalFactFee" style="font-size:0.78rem;">-</div>
               </div>
             </div>
             <div class="col-4">
               <div class="p-2 bg-light rounded-3 border text-center h-100 d-flex flex-column justify-content-center">
-                <div class="small text-muted mb-1" style="font-size:0.72rem;"><i class="bi bi-clock-history text-primary me-1"></i>Timeline</div>
+                <div class="small text-muted mb-1" style="font-size:0.72rem;"><i
+                    class="bi bi-clock-history text-primary me-1"></i>Timeline</div>
                 <div class="fw-bold text-dark" id="modalFactTime" style="font-size:0.78rem;">-</div>
               </div>
             </div>
             <div class="col-4">
               <div class="p-2 bg-light rounded-3 border text-center h-100 d-flex flex-column justify-content-center">
-                <div class="small text-muted mb-1" style="font-size:0.72rem;"><i class="bi bi-laptop text-warning me-1"></i>Mode</div>
+                <div class="small text-muted mb-1" style="font-size:0.72rem;"><i
+                    class="bi bi-laptop text-warning me-1"></i>Mode</div>
                 <div class="fw-bold text-dark" id="modalFactMode" style="font-size:0.78rem;">-</div>
               </div>
             </div>
           </div>
 
           <!-- Ask a Question Interactive Box inside Modal (collapsible/expandable) -->
-          <div id="modalQuestionBox" class="card border border-primary-subtle bg-light-subtle rounded-3 p-3 mb-3 d-none">
+          <div id="modalQuestionBox"
+            class="card border border-primary-subtle bg-light-subtle rounded-3 p-3 mb-3 d-none">
             <div class="d-flex align-items-center justify-content-between mb-2">
               <span class="small fw-bold text-primary">
                 <i class="bi bi-chat-dots-fill me-1"></i> Have a doubt about this document?
               </span>
               <button type="button" class="btn-close btn-sm" id="btnCloseQuestionBox" aria-label="Close"></button>
             </div>
-            <p class="small text-muted mb-2">Ask by typing or tap the mic. We will explain requirements, proofs, and application rules for this document.</p>
+            <p class="small text-muted mb-2">Ask by typing or tap the mic. We will explain requirements, proofs, and
+              application rules for this document.</p>
             <div class="input-group input-group-sm mb-2">
-              <input type="text" id="modalQuestionInput" class="form-control" placeholder="E.g., What if I don't have salary slip? Or where to apply?">
+              <input type="text" id="modalQuestionInput" class="form-control"
+                placeholder="E.g., What if I don't have salary slip? Or where to apply?">
               <button class="btn btn-outline-primary" type="button" id="btnModalQuestionMic" title="Speak question">
                 <i class="bi bi-mic-fill"></i>
               </button>
@@ -439,55 +418,47 @@
           <!-- Document Matrix (POI, POA, DOB) -->
           <div class="mb-3">
             <h4 class="h6 fw-bold text-dark mb-2">
-              <i class="bi bi-file-earmark-text text-primary me-1"></i> <span id="lblModalChecklistTitle">Accepted Document Checklist</span>
+              <i class="bi bi-file-earmark-text text-primary me-1"></i> Accepted Document Checklist
             </h4>
-            
+
             <!-- No Documents Required Banner -->
-            <div id="modalNoDocsBanner" class="alert alert-success border-0 shadow-sm d-flex align-items-center gap-3 p-3 my-2 d-none" role="alert">
+            <div id="modalNoDocsBanner"
+              class="alert alert-success border-0 shadow-sm d-flex align-items-center gap-3 p-3 my-2 d-none"
+              role="alert">
               <i class="bi bi-check-circle-fill fs-4 text-success flex-shrink-0"></i>
               <div>
-                <strong class="d-block mb-1 text-success" id="lblModalNoDocsTitle">No Documents Required</strong>
-                <span class="small text-dark" id="modalNoDocsReason">No identity, address or birth documents are required for this service.</span>
+                <strong class="d-block mb-1 text-success">No Documents Required</strong>
+                <span class="small text-dark" id="modalNoDocsReason">No identity, address or birth documents are
+                  required for this service.</span>
               </div>
             </div>
 
             <div id="modalDocCardsContainer">
-              <!-- Live Document Readiness Indicator -->
-              <div id="checklistReadinessBar" class="readiness-bar mb-3">
-                <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-                  <span class="small fw-bold" id="readinessText">0 of 0 required proofs ready</span>
-                  <span class="badge readiness-badge" id="readinessBadge">0%</span>
-                </div>
-                <div class="progress readiness-progress" role="progressbar" aria-label="Document readiness progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="readinessProgressWrap">
-                  <div class="progress-bar readiness-progress-bar" id="readinessProgressFill" style="width: 0%"></div>
-                </div>
-              </div>
-
               <!-- Proof of Identity -->
               <div class="doc-section-card poi" id="modalPoiCardWrapper">
-                <div class="d-flex align-items-center gap-2 mb-2">
+                <div class="d-flex align-items-center gap-2 mb-1">
                   <span class="doc-matrix-tag tag-poi">POI</span>
-                  <strong class="small text-primary" id="lblModalPoiTitle">Proof of Identity</strong>
+                  <strong class="small text-primary">Proof of Identity</strong>
                 </div>
-                <ul class="doc-checklist-list list-unstyled ps-0 mb-0" id="modalPoiList"></ul>
+                <ul class="small text-secondary ps-3 mb-0" id="modalPoiList"></ul>
               </div>
 
               <!-- Proof of Address -->
               <div class="doc-section-card poa" id="modalPoaCardWrapper">
-                <div class="d-flex align-items-center gap-2 mb-2">
+                <div class="d-flex align-items-center gap-2 mb-1">
                   <span class="doc-matrix-tag tag-poa">POA</span>
-                  <strong class="small text-warning-emphasis" id="lblModalPoaTitle">Proof of Address</strong>
+                  <strong class="small text-warning-emphasis">Proof of Address</strong>
                 </div>
-                <ul class="doc-checklist-list list-unstyled ps-0 mb-0" id="modalPoaList"></ul>
+                <ul class="small text-secondary ps-3 mb-0" id="modalPoaList"></ul>
               </div>
 
               <!-- Proof of Date of Birth -->
               <div class="doc-section-card dob" id="modalDobCardWrapper">
-                <div class="d-flex align-items-center gap-2 mb-2">
+                <div class="d-flex align-items-center gap-2 mb-1">
                   <span class="doc-matrix-tag tag-dob">DOB</span>
-                  <strong class="small text-success" id="lblModalDobTitle">Proof of Date of Birth</strong>
+                  <strong class="small text-success">Proof of Date of Birth</strong>
                 </div>
-                <ul class="doc-checklist-list list-unstyled ps-0 mb-0" id="modalDobList"></ul>
+                <ul class="small text-secondary ps-3 mb-0" id="modalDobList"></ul>
               </div>
             </div>
 
@@ -525,7 +496,8 @@
                 <button type="button" class="btn-close btn-sm" id="btnCloseTrackingPanel" aria-label="Close"></button>
               </div>
               <div class="mb-2">
-                <span class="badge bg-warning-subtle text-dark border border-warning-subtle mb-1" id="modalTrackingRefBadge">Required Ref: Application Number</span>
+                <span class="badge bg-warning-subtle text-dark border border-warning-subtle mb-1"
+                  id="modalTrackingRefBadge">Required Ref: Application Number</span>
               </div>
               <ul class="small text-secondary ps-3 mb-3" id="modalTrackingStepsList">
                 <!-- Step by step instructions -->
@@ -534,12 +506,95 @@
                 <button class="btn btn-sm btn-outline-success rounded-pill px-3" id="btnCopyTrackingUrl">
                   <i class="bi bi-clipboard me-1"></i> Copy Official Tracking URL
                 </button>
-                <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-pill px-3" id="btnOpenTrackingPortal">
+                <a href="#" target="_blank" rel="noopener noreferrer"
+                  class="btn btn-sm btn-outline-primary rounded-pill px-3" id="btnOpenTrackingPortal">
                   <i class="bi bi-box-arrow-up-right me-1"></i> Open Official Portal ↗ (External .gov.in)
                 </a>
               </div>
-              <div id="copyToast" class="small text-success mt-1 d-none"><i class="bi bi-check-circle-fill me-1"></i> Copied to clipboard!</div>
+              <div id="copyToast" class="small text-success mt-1 d-none"><i class="bi bi-check-circle-fill me-1"></i>
+                Copied to clipboard!</div>
             </div>
+          </div>
+        </div>
+
+        <div class="modal-footer border-top-0 pt-0">
+          <button type="button" class="btn btn-secondary btn-sm rounded-pill px-4"
+            data-bs-dismiss="modal">Close</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= NEARBY CENTERS MODAL ================= -->
+  <div class="modal fade" id="nearbyCentersModal" tabindex="-1" aria-labelledby="nearbyCentersModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content border-0 rounded-4 shadow-lg">
+
+        <div class="modal-header border-bottom-0 pb-2">
+          <div class="d-flex align-items-center gap-2">
+            <div class="rounded-circle bg-secondary-subtle text-dark d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+              <i class="bi bi-geo-alt-fill"></i>
+            </div>
+            <div>
+              <h5 class="modal-title fw-bold h6 mb-0" id="nearbyCentersModalTitle">Nearby Computer &amp; Service Centers</h5>
+              <small class="text-muted" style="font-size: 0.75rem;">Cyber cafes, print shops &amp; CSC centers near you</small>
+            </div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body pt-1">
+          <!-- Present Location Banner -->
+          <div id="centersLocationBanner" class="centers-location-banner rounded-3 p-2 px-3 mb-3 d-none">
+            <div class="d-flex align-items-center justify-content-between gap-2">
+              <div class="small">
+                <span class="text-muted d-block" style="font-size: 0.72rem;">Your Present Area</span>
+                <strong id="centersResolvedAddress" class="text-dark">Detecting location...</strong>
+              </div>
+              <button type="button" id="btnCentersToggleSearch" class="btn btn-sm btn-outline-primary rounded-pill px-3 text-nowrap">
+                <i class="bi bi-pencil-square me-1"></i> Change
+              </button>
+            </div>
+          </div>
+
+          <!-- Manual PIN / Area Search Fallback -->
+          <div id="centersManualSearchBox" class="card bg-light border-0 rounded-3 p-3 mb-3 d-none">
+            <label for="centersSearchInput" class="form-label small fw-semibold mb-1">
+              Enter your PIN code or Area name
+            </label>
+            <div class="input-group mb-2">
+              <input type="text" id="centersSearchInput" class="form-control" placeholder="e.g., 600040 or Anna Nagar, Chennai" autocomplete="postal-code">
+              <button type="button" id="btnCentersSearch" class="btn btn-primary px-3">
+                <i class="bi bi-search me-1"></i> Find
+              </button>
+            </div>
+            <div class="d-flex align-items-center justify-content-between">
+              <small class="text-muted" style="font-size: 0.72rem;">Used when GPS is off or to check another area</small>
+              <button type="button" id="btnCentersUseGps" class="btn btn-sm btn-link text-decoration-none p-0 fw-semibold">
+                <i class="bi bi-crosshair me-1"></i> Use My GPS
+              </button>
+            </div>
+          </div>
+
+          <!-- Alert Box -->
+          <div id="centersAlert" class="alert alert-warning small py-2 px-3 mb-3 d-none" role="alert"></div>
+
+          <!-- Loading Spinner -->
+          <div id="centersLoading" class="text-center py-4 d-none">
+            <div class="spinner-border text-primary mb-2" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="small text-muted mb-0" id="centersLoadingText">Detecting your present location...</p>
+          </div>
+
+          <!-- Nearest 3 Centers List -->
+          <div id="centersList" class="d-flex flex-column gap-2"></div>
+
+          <div class="text-center mt-3">
+            <small class="text-muted" style="font-size: 0.72rem;">
+              <i class="bi bi-map me-1"></i> Live data via OpenStreetMap &bull; Directions open in Google Maps
+            </small>
           </div>
         </div>
 
@@ -574,4 +629,5 @@
   <!-- Main Application Script -->
   <script src="/js/app.js"></script>
 </body>
+
 </html>

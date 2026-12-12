@@ -442,6 +442,47 @@ async function testAiFallbackChain() {
   }
 }
 
+// ─── 10. Nearby Centers Helpers ──────────────────────────────────────────────
+function testNearbyCentersHelpers() {
+  console.log('\n📍 Nearby Centers Helpers (Haversine, Nominatim, Overpass)');
+  const {
+    haversineKm,
+    formatNominatimAddress,
+    extractNearestCenters,
+    classifyCenter
+  } = require('../routes/centers');
+
+  const distZero = haversineKm(13.0827, 80.2707, 13.0827, 80.2707);
+  assert(distZero === 0, 'Haversine distance to same point is 0');
+
+  const distApprox = haversineKm(13.0827, 80.2707, 13.0850, 80.2101);
+  assert(distApprox > 5 && distApprox < 8, `Haversine distance Chennai Central to Anna Nagar is ~6.5km (got ${distApprox.toFixed(2)})`);
+
+  const addr = formatNominatimAddress({
+    address: { suburb: 'Anna Nagar', city: 'Chennai', state: 'Tamil Nadu', postcode: '600040' }
+  });
+  assert(addr === 'Anna Nagar, Chennai, Tamil Nadu, 600040', 'Nominatim address formatted concisely');
+
+  assert(classifyCenter({ name: 'Sri Balaji e-Seva CSC' }) === 'Citizen Service Center (CSC)', 'Classifies CSC centers');
+  assert(classifyCenter({ amenity: 'internet_cafe', name: 'Net Zone' }) === 'Cyber Cafe / Internet', 'Classifies internet cafes');
+  assert(classifyCenter({ shop: 'copyshop', name: 'Fast Xerox' }) === 'Print & Xerox Center', 'Classifies print/xerox shops');
+
+  const sampleElements = [
+    { type: 'node', id: 1, lat: 13.1000, lon: 80.2707, tags: { name: 'Far Cyber', amenity: 'internet_cafe' } },
+    { type: 'node', id: 2, lat: 13.0830, lon: 80.2710, tags: { name: 'Nearest CSC', amenity: 'internet_cafe' } },
+    { type: 'way', id: 3, center: { lat: 13.0860, lon: 80.2720 }, tags: { name: 'Mid Print Shop', shop: 'copyshop' } },
+    { type: 'node', id: 4, lat: 13.0900, lon: 80.2750, tags: { name: 'Third Computer Center', shop: 'computer' } }
+  ];
+  const top3 = extractNearestCenters(sampleElements, 13.0827, 80.2707, 3);
+  assert(top3.length === 3, 'extractNearestCenters returns top 3 results');
+  assert(top3[0].name === 'Nearest CSC', 'Results are sorted closest first');
+  assert(top3[1].name === 'Mid Print Shop', 'Supports Overpass way center coordinates');
+  assert(
+    top3[0].directionsUrl === 'https://www.google.com/maps/dir/?api=1&destination=13.083,80.271',
+    'Generates Google Maps directions URL'
+  );
+}
+
 // ─── Runner ──────────────────────────────────────────────────────────────────
 
 async function run() {
@@ -459,6 +500,7 @@ async function run() {
     testXmlEscape();
     testQueryCleaning();
     await testAiFallbackChain();
+    testNearbyCentersHelpers();
   } catch (err) {
     console.error('\n💥 Unexpected error:', err.message, err.stack);
     failed++;
