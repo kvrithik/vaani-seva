@@ -911,7 +911,7 @@
       const col = document.createElement('div');
       col.className = 'col-12 col-md-6 col-lg-4';
       col.innerHTML = `
-        <div class="service-card">
+        <div class="service-card" role="button" tabindex="0" style="cursor: pointer;">
           <div class="card-body">
             <div class="d-flex align-items-center gap-3 mb-2">
               <div class="rounded-circle bg-primary-subtle text-primary p-2 d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
@@ -938,8 +938,15 @@
           </div>
         </div>
       `;
-      col.querySelector('.btn-view-service').addEventListener('click', () => {
+      const cardEl = col.querySelector('.service-card');
+      cardEl.addEventListener('click', () => {
         openServiceDetail(service, 'search');
+      });
+      cardEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openServiceDetail(service, 'search');
+        }
       });
       el.servicesGrid.appendChild(col);
     });
@@ -1348,50 +1355,73 @@
     const time = (s.processingTime && (s.processingTime[lang] || s.processingTime.en)) || '';
     const mode = (s.applicationMode && (s.applicationMode[lang] || s.applicationMode.en)) || '';
 
-    let speech = "";
-    if (lang === 'hi') {
-      speech = `${title} के लिए आधिकारिक शुल्क: ${fee}। समय: ${time}। आवेदन का तरीका: ${mode}। `;
-      if (s.noDocumentsRequired) {
-        speech += `इस सेवा के लिए कोई दस्तावेज़ आवश्यक नहीं है। `;
-      } else {
-        const rawPoi = (s.documents?.poi && (s.documents.poi[lang] || s.documents.poi.en)) || [];
-        if (rawPoi.length) speech += `पहचान प्रमाण: ${simplifyDocText(rawPoi[0])}। `;
+    const labels = {
+      hi: {
+        intro: `${title} के लिए आधिकारिक शुल्क: ${fee}। समय: ${time}। आवेदन का तरीका: ${mode}।`,
+        elig: 'पात्रता:',
+        noDocs: 'इस सेवा के लिए कोई दस्तावेज़ आवश्यक नहीं है।',
+        poi: 'पहचान प्रमाण:',
+        poa: 'पते का प्रमाण:',
+        dob: 'जन्म तिथि प्रमाण:',
+        inst: 'महत्वपूर्ण सरकारी निर्देश:'
+      },
+      kn: {
+        intro: `${title} ಅಧಿಕೃತ ಶುಲ್ಕ: ${fee}. ಸಮಯ: ${time}. ವಿಧಾನ: ${mode}.`,
+        elig: 'ಅರ್ಹತೆ:',
+        noDocs: 'ಈ ಸೇವೆಗೆ ಯಾವುದೇ ದಾಖಲೆಗಳ ಅಗತ್ಯವಿಲ್ಲ.',
+        poi: 'ಗುರುತಿನ ಪುರಾವೆ:',
+        poa: 'ವಿಳಾಸದ ಪುರಾವೆ:',
+        dob: 'ಜನ್ಮ ದಿನಾಂಕದ ಪುರಾವೆ:',
+        inst: 'ಪ್ರಮುಖ ಸರ್ಕಾರಿ ಸೂಚನೆಗಳು:'
+      },
+      ta: {
+        intro: `${title} கட்டணம்: ${fee}. காலம்: ${time}. முறை: ${mode}.`,
+        elig: 'தகுதி:',
+        noDocs: 'இந்த சேவைக்கு ஆவணங்கள் எதுவும் தேவையில்லை.',
+        poi: 'அடையாளச் சான்று:',
+        poa: 'முகவரிச் சான்று:',
+        dob: 'பிறந்த தேதி சான்று:',
+        inst: 'முக்கிய அரசு அறிவுறுத்தல்கள்:'
+      },
+      en: {
+        intro: `Official details for ${title}: Official fee is ${fee}. Processing time is ${time}. Application mode is ${mode}.`,
+        elig: 'Eligibility:',
+        noDocs: 'No documents are required for this service.',
+        poi: 'Proof of Identity:',
+        poa: 'Proof of Address:',
+        dob: 'Date of Birth Proof:',
+        inst: 'Important Government Instructions:'
       }
-      const inst = (s.govtInstructions && (s.govtInstructions[lang] || s.govtInstructions.en)) || [];
-      if (inst.length) speech += `महत्वपूर्ण निर्देश: ${inst[0]}। `;
-    } else if (lang === 'kn') {
-      speech = `${title} ಅಧಿಕೃತ ಶುಲ್ಕ: ${fee}. ಸಮಯ: ${time}. ವಿಧಾನ: ${mode}. `;
-      if (s.noDocumentsRequired) {
-        speech += `ಈ ಸೇವೆಗೆ ಯಾವುದೇ ದಾಖಲೆಗಳ ಅಗತ್ಯವಿಲ್ಲ. `;
-      } else {
-        const rawPoi = (s.documents?.poi && (s.documents.poi[lang] || s.documents.poi.en)) || [];
-        if (rawPoi.length) speech += `ಗುರುತಿನ ಪುರಾವೆ: ${simplifyDocText(rawPoi[0])}. `;
-      }
-      const inst = (s.govtInstructions && (s.govtInstructions[lang] || s.govtInstructions.en)) || [];
-      if (inst.length) speech += `ಪ್ರಮುಖ ಸೂಚನೆಗಳು: ${inst[0]}. `;
-    } else if (lang === 'ta') {
-      speech = `${title} கட்டணம்: ${fee}. காலம்: ${time}. முறை: ${mode}. `;
-      if (s.noDocumentsRequired) {
-        speech += `இந்த சேவைக்கு ஆவணங்கள் எதுவும் தேவையில்லை. `;
-      } else {
-        const rawPoi = (s.documents?.poi && (s.documents.poi[lang] || s.documents.poi.en)) || [];
-        if (rawPoi.length) speech += `அடையாளச் சான்று: ${simplifyDocText(rawPoi[0])}. `;
-      }
-      const inst = (s.govtInstructions && (s.govtInstructions[lang] || s.govtInstructions.en)) || [];
-      if (inst.length) speech += `முக்கிய அறிவுறுத்தல்கள்: ${inst[0]}. `;
-    } else {
-      speech = `Official details for ${title}: Official fee is ${fee}. Processing time is ${time}. Application mode is ${mode}. `;
-      if (s.noDocumentsRequired) {
-        speech += `No documents are required for this service. `;
-      } else {
-        const rawPoi = (s.documents?.poi && (s.documents.poi[lang] || s.documents.poi.en)) || [];
-        if (rawPoi.length) speech += `Key identity proof: ${simplifyDocText(rawPoi[0])}. `;
-      }
-      const inst = (s.govtInstructions && (s.govtInstructions[lang] || s.govtInstructions.en)) || [];
-      if (inst.length) speech += `Important instruction: ${inst[0]}. `;
+    };
+
+    const t = labels[lang] || labels.en;
+    const parts = [t.intro];
+
+    const elig = (s.eligibility && (s.eligibility[lang] || s.eligibility.en)) || [];
+    if (elig.length) {
+      parts.push(`${t.elig} ${elig.join('. ')}.`);
     }
 
-    speakText(speech, lang);
+    if (s.noDocumentsRequired) {
+      const reason = (s.noDocReason && (s.noDocReason[lang] || s.noDocReason.en)) || t.noDocs;
+      parts.push(reason);
+    } else {
+      const poi = (s.documents?.poi && (s.documents.poi[lang] || s.documents.poi.en)) || [];
+      if (poi.length) parts.push(`${t.poi} ${poi.map(simplifyDocText).join(', ')}.`);
+
+      const poa = (s.documents?.poa && (s.documents.poa[lang] || s.documents.poa.en)) || [];
+      if (poa.length) parts.push(`${t.poa} ${poa.map(simplifyDocText).join(', ')}.`);
+
+      const dob = (s.documents?.dob && (s.documents.dob[lang] || s.documents.dob.en)) || [];
+      if (dob.length) parts.push(`${t.dob} ${dob.map(simplifyDocText).join(', ')}.`);
+    }
+
+    const inst = (s.govtInstructions && (s.govtInstructions[lang] || s.govtInstructions.en)) || (s.rules && (s.rules[lang] || s.rules.en)) || [];
+    if (inst.length) {
+      parts.push(`${t.inst} ${inst.join('. ')}.`);
+    }
+
+    speakText(parts.join(' '), lang);
   }
 
   // --- DOCUMENT QUESTION ANSWERING (AI-powered) ---
@@ -1750,6 +1780,11 @@
     });
   }
 
+  function getProfileStorageKey(field) {
+    const accountKey = state.user?.id || state.user?.emailOrPhone || 'guest';
+    return `vaani_profile_${accountKey}_${field}`;
+  }
+
   function renderProfile() {
     if (!state.user) {
       renderSearchHistory();
@@ -2060,7 +2095,7 @@
 
     // Speaker Guide buttons
     el.btnReadWelcome.addEventListener('click', () => {
-      const guideText = "Welcome to Vaani Seva. You can ask by voice in Kannada, Tamil, Hindi, or English for required documents before visiting any government centre. Tap the mic button and speak.";
+      const guideText = "Welcome to Vaani Seva. You can ask by voice in Kannada, Tamil, Hindi, or English for required documents before visiting any government centre. Tap the mic button and speak. You can also tap Nearby Centers to find computer and service centres near you.";
       speakText(guideText, state.activeLang);
     });
 

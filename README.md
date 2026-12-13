@@ -1,28 +1,39 @@
-# 🎙️ Vaani Seva 
+# 🎙️ Vaani Seva
 
 > **A Voice-First Civic Document Guide for Everyday Citizens in India.**
 
-Vaani Seva bridges the digital divide for rural and semi-urban citizens navigating complex government documentation. By speaking in natural language or regional vernaculars (English, Hindi, Kannada, Tamil, etc.), citizens discover exact checklist requirements, fees, validity rules, and common rejection pitfalls for critical government certificates (Income Certificate, Caste Certificate, Aadhaar, PAN Card, Ration Card, Voter ID, Driving Licence, and more) before waiting in long lines at Seva Kendras.
+Vaani Seva bridges the digital divide for rural and semi-urban citizens navigating complex government documentation. By speaking in natural language or regional vernaculars (**English, Hindi, Kannada, and Tamil**), citizens discover exact document checklists, official fees, processing timelines, validity rules, common rejection pitfalls, and nearby Seva Kendras / CSCs before waiting in long lines.
 
 ---
 
-## 🚀 Quick Start (Zero-Key Setup)
+## 🌟 Key Features
 
-This prototype requires **NO API keys** to run. It runs out of the box with zero configuration!
-
-### Option 1: Run with Docker Compose (Recommended for Hackathon Evaluators)
-
-Start the app with a single command:
-```bash
-docker-compose up --build
-```
-Open **[http://localhost:3000](http://localhost:3000)** in your browser.
+1. **Multilingual Voice Search & Intent Recognition**
+   - Speak naturally in English, Hindi (`हिंदी`), Kannada (`ಕನ್ನಡ`), or Tamil (`தமிழ்`), including code-mixed queries (e.g., *"income certificate banwana hai"*, *"aadaya pramanapatra beku"*).
+   - Fast local phonetic/keyword intent matching (<10ms) backed by an AI intent classifier (`Gemini -> Groq -> Local JSON`).
+2. **13 Essential Civic Services Across 3 Categories**
+   - **Identity & Personal:** PAN Card (New & Correction), Aadhaar (Address, Demographic, Mobile Update), Driving Licence, Passport, Voter ID.
+   - **Household & Welfare:** Ration Card (New & Add Member), Old Age Pension.
+   - **Certificates:** Income Certificate, Caste Certificate.
+3. **In-Document AI Q&A Assistant ("Ask a Question")**
+   - Ask follow-up questions inside any service checklist (e.g., *"What is the fee?"*, *"Can I use an electricity bill as address proof?"*).
+   - Automatic AI fallback chain: **Google Gemini** → **Groq** → **Local `checklists.json` rule-based fallback**.
+4. **Natural Voice Narration (TTS)**
+   - Reads checklists and Q&A answers aloud using Microsoft Edge Neural TTS (`msedge-tts`) with browser Web Speech API fallback.
+5. **Nearby Seva Kendra & Print Shop Finder**
+   - Uses browser geolocation or manual area/pincode search with OpenStreetMap (Nominatim & Overpass APIs) to locate the nearest CSCs, Seva Kendras, internet cafés, and xerox/print shops with Google Maps directions.
+6. **Privacy-First Architecture (Anti-PII Guard)**
+   - Automatically detects and blocks 12-digit Aadhaar numbers and 10-character PAN numbers on both client and server (`/api` middleware) so citizens never accidentally submit sensitive IDs.
+7. **Resilient Storage & Zero-Key Setup**
+   - Works out of the box with **no API keys** and **no MongoDB required** (automatically falls back to local JSON storage for user accounts and saved checklist history).
 
 ---
 
-### Option 2: Run with Node.js Locally
+## 🚀 Quick Start
 
-**Prerequisites:** Node.js 18+ installed.
+### Option 1: Run with Node.js Locally
+
+**Prerequisites:** Node.js 18+
 
 ```bash
 # 1. Install dependencies
@@ -31,73 +42,98 @@ npm install
 # 2. Start the application
 npm start
 ```
+
+Open **[http://localhost:3000](http://localhost:3000)** in your browser.
+
+### Option 2: Run with Docker Compose
+
+```bash
+docker-compose up --build
+```
+
 Open **[http://localhost:3000](http://localhost:3000)** in your browser.
 
 ---
 
-## ⚙️ Environment Variables & Secrets Policy
+## ⚙️ Environment Variables
 
-The project conforms strictly to the zero-key evaluation policy:
-- **No secret keys required**: The application will start and render its full main screen without any `.env` file or API keys.
-- **Resilient Fallback Storage**: If MongoDB is not running locally, the server automatically defaults to resilient local JSON storage for user profiles and offline checklist saves.
-- **Optional `.env` file**: A `.env.example` template is provided with placeholder values for reference:
-  ```env
-  PORT=3000
-  JWT_SECRET=replace-this-with-a-random-string
-  MONGODB_URI=mongodb://127.0.0.1:27017/vaani_seva
-  GEMINI_API_KEY=your_gemini_api_key_here
-  GROQ_API_KEY=
-  GROQ_MODEL=llama-3.3-70b-versatile
-  ```
-- **Automatic AI Fallback Chain (`Gemini -> Groq -> Local JSON`)**: Voice intent and Q&A try Gemini first (10s timeout), automatically fail over to Groq (`GROQ_API_KEY` + `GROQ_MODEL`) on rate limits (`429`), errors, timeouts, or missing keys, and fall back to local `data/checklists.json` matching if neither API is available.
+The app starts and runs with zero configuration. To enable optional cloud AI or MongoDB persistence, copy `.env.example` to `.env`:
+
+```env
+PORT=3000
+JWT_SECRET=replace-this-with-a-random-string
+MONGODB_URI=mongodb://127.0.0.1:27017/vaani_seva
+GEMINI_API_KEY=your_gemini_api_key_here
+GROQ_API_KEY=
+GROQ_MODEL=llama-3.3-70b-versatile
+```
 
 ---
 
-## 🌟 Key Features
+## 🔌 API Endpoints
 
-1. **Multilingual Voice Search & Intent Recognition**
-   - Click the microphone and speak naturally (e.g., *"I need an Income Certificate"*, *"Aadhaar card update"*, *"How to apply for PAN"*).
-   - Built with smart phonetic and keyword matching across English, Hindi, Kannada, and Tamil terms.
-2. **Interactive Service Modals & Document Checklists**
-   - Step-by-step breakdown of mandatory documents, proof of address, identity proofs, fees, processing timelines, and official portal links.
-3. **"Ask a Question" In-Document Assistant**
-   - Inside any service checklist, citizens can type or speak questions (e.g., *"What is the fee?"*, *"Can I use electricity bill as address proof?"*).
-   - Instant voice narration of exact rules and guidelines.
-4. **Privacy-First Architecture (Anti-PII Guard)**
-   - Protects users by rejecting and clearing sensitive numbers (12-digit Aadhaar, 10-character PAN) on the client and server side.
-5. **Speech Synthesis (TTS)**
-   - Reads checklists aloud in the user's selected regional accent or local language.
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Server health & database connection status |
+| `GET` | `/api/services` | Returns all 13 civic services, categories, and multilingual checklists |
+| `POST` | `/api/ai/intent` | Matches a natural-language voice/text query to a `serviceId` |
+| `POST` | `/api/ai/ask` | Answers follow-up questions about a specific service |
+| `POST` | `/api/tts` | Generates `audio/wav` speech narration for a given text and language |
+| `GET` | `/api/centers` | Finds nearby CSCs, Seva Kendras, and print shops by `lat`/`lon` or `query` |
+| `POST` | `/api/auth/signup` | Creates a citizen account (MongoDB or local JSON fallback) |
+| `POST` | `/api/auth/login` | Authenticates and returns a JWT token |
+| `GET` | `/api/auth/me` | Returns the authenticated user's profile |
+| `PATCH` | `/api/auth/language` | Updates the user's preferred language (`en`, `hi`, `kn`, `ta`, `mixed`) |
 
 ---
 
-## 🧪 Architecture & Tech Stack
+## 🧪 Testing
 
-- **Frontend:** Responsive Vanilla HTML5 / Modern CSS3 / JavaScript (ES6+), Web Speech Recognition API & Web Speech Synthesis.
-- **Backend:** Node.js & Express.js.
-- **Security & Reliability:** Helmet (Content Security Policy), Rate Limiting, PII Regex sanitization, Net Socket Mongo fallback.
-- **Containerization:** Docker & Docker Compose exposing port `3000:3000`.
+```bash
+# Run the unit test suite (187 tests, no server required)
+npm test
+
+# Run the integration test suite (requires server running on port 3000)
+npm run test:integration
+```
+
+---
+
+## 🛠️ Tech Stack
+
+- **Frontend:** Vanilla HTML5, CSS3, ES6+ JavaScript, Web Speech Recognition API, Web Speech Synthesis
+- **Backend:** Node.js, Express.js
+- **AI & Voice:** Google Gemini API, Groq API, `msedge-tts`
+- **Database:** MongoDB (Mongoose) with automatic local JSON fallback
+- **Security:** `helmet` (CSP), `express-rate-limit`, `bcryptjs`, `jsonwebtoken`, Anti-PII regex middleware
+- **Maps & Location:** OpenStreetMap Nominatim & Overpass APIs
+- **DevOps:** Docker & Docker Compose
 
 ---
 
 ## 📁 Repository Structure
 
-```
+```text
 vaani-seva/
 ├── data/
-│   └── checklists.json       # Exhaustive civic document database & multi-language keywords
+│   └── checklists.json       # 13 civic services & multilingual keywords/checklists
+├── models/                   # Mongoose schemas & local JSON storage fallback
 ├── public/
-│   ├── css/                  # Styling & responsive design
-│   ├── js/                   # Voice recognition, TTS narration, and UI logic
-│   └── index.html            # Main citizen-facing dashboard
+│   ├── css/                  # Responsive styling
+│   ├── js/                   # Voice recognition, TTS, UI & nearby centers logic
+│   └── index.html            # Main citizen-facing web app
 ├── routes/
-│   ├── auth.js               # User management (with local JSON fallback)
-│   ├── services.js           # Document checklists & contextual Q&A handler
-│   └── tts.js                # Voice audio route
-├── .dockerignore
-├── .env.example              # Sample environment template
-├── docker-compose.yml        # One-command orchestration
-├── Dockerfile                # Production-ready Node container image
+│   ├── ai.js                 # /api/ai/intent and /api/ai/ask
+│   ├── auth.js               # /api/auth/* endpoints
+│   ├── centers.js            # /api/centers nearby Seva Kendra finder
+│   ├── services.js           # /api/services checklist data
+│   └── tts.js                # /api/tts voice synthesis
+├── services/                 # Shared helpers (AI fallback, intent matching, centers)
+├── tests/
+│   ├── unit.test.js          # 187 unit tests
+│   └── test.js               # Integration test suite
+├── docker-compose.yml
+├── Dockerfile
 ├── package.json
-├── server.js                 # Express server & fallback resilience logic
-└── README.md
+└── server.js
 ```
