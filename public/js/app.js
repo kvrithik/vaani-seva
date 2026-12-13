@@ -13,6 +13,9 @@
     activeLang: localStorage.getItem('vaani_lang') || 'mixed',
     servicesData: null,
     activeService: null,
+    activeView: 'viewHome',
+    navigationHistory: [],
+    isModalOpen: false,
     isListening: false,
     activeAudio: null,
     recognition: null,
@@ -54,7 +57,10 @@
       feeLabel: 'Official Fee',
       timelineLabel: 'Processing Timeline',
       docsLabel: 'Required Documents',
-      portalLabel: 'Official Portal'
+      portalLabel: 'Official Portal',
+      backLabel: 'Back',
+      clearAll: 'Clear All',
+      removeItem: 'Remove item'
     },
     hi: {
       checklistTitle: 'स्वीकृत दस्तावेज़ चेकलिस्ट',
@@ -74,7 +80,10 @@
       feeLabel: 'आधिकारिक शुल्क',
       timelineLabel: 'प्रसंस्करण समय',
       docsLabel: 'आवश्यक दस्तावेज़',
-      portalLabel: 'आधिकारिक पोर्टल'
+      portalLabel: 'आधिकारिक पोर्टल',
+      backLabel: 'वापस',
+      clearAll: 'सभी हटाएं',
+      removeItem: 'आइटम हटाएं'
     },
     kn: {
       checklistTitle: 'ಸ್ವೀಕೃತ ದಾಖಲೆಗಳ ಪಟ್ಟಿ',
@@ -94,7 +103,10 @@
       feeLabel: 'ಅಧಿಕೃತ ಶುಲ್ಕ',
       timelineLabel: 'ಪ್ರಕ್ರಿಯೆ ಸಮಯ',
       docsLabel: 'ಅಗತ್ಯ ದಾಖಲೆಗಳು',
-      portalLabel: 'ಅಧಿಕೃತ ಜಾಲತಾಣ'
+      portalLabel: 'ಅಧಿಕೃತ ಜಾಲತಾಣ',
+      backLabel: 'ಹಿಂದೆ',
+      clearAll: 'ಎಲ್ಲಾ ತೆರವುಗೊಳಿಸಿ',
+      removeItem: 'ಐಟಂ ತೆಗೆದುಹಾಕಿ'
     },
     ta: {
       checklistTitle: 'ஏற்கப்படும் ஆவணப் பட்டியல்',
@@ -114,7 +126,10 @@
       feeLabel: 'அதிகாரப்பூர்வ கட்டணம்',
       timelineLabel: 'செயலாக்க காலம்',
       docsLabel: 'தேவையான ஆவணங்கள்',
-      portalLabel: 'அதிகாரப்பூர்வ தளம்'
+      portalLabel: 'அதிகாரப்பூர்வ தளம்',
+      backLabel: 'பின்செல்',
+      clearAll: 'அனைத்தையும் அழி',
+      removeItem: 'உருப்படியை நீக்கு'
     }
   };
 
@@ -126,8 +141,10 @@
     authForm: document.getElementById('authForm'),
     authAlert: document.getElementById('authAlert'),
     authTitle: document.getElementById('authTitle'),
+    authSubtitle: document.getElementById('authSubtitle'),
     tabLogin: document.getElementById('tabLogin'),
     tabSignup: document.getElementById('tabSignup'),
+    signupFieldsRow: document.getElementById('signupFieldsRow'),
     groupName: document.getElementById('groupName'),
     groupSignupLang: document.getElementById('groupSignupLang'),
     inputName: document.getElementById('inputName'),
@@ -135,27 +152,9 @@
     inputPassword: document.getElementById('inputPassword'),
     selectSignupLang: document.getElementById('selectSignupLang'),
     btnAuthSubmit: document.getElementById('btnAuthSubmit'),
+    btnTogglePassword: document.getElementById('btnTogglePassword'),
+    btnContinueGuest: document.getElementById('btnContinueGuest'),
 
-    // Home UI
-    btnReadWelcome: document.getElementById('btnReadWelcome'),
-    lblHearGuide: document.getElementById('lblHearGuide'),
-    bottomNav: document.getElementById('bottomNav'),
-    navItems: document.querySelectorAll('.bottom-nav-item'),
-    views: document.querySelectorAll('.app-view'),
-    langPills: document.querySelectorAll('.lang-pill'),
-    lblActiveLang: document.getElementById('lblActiveLang'),
-    voiceStatusBadge: document.getElementById('voiceStatusBadge'),
-    voicePromptHelp: document.getElementById('voicePromptHelp'),
-    btnMainMic: document.getElementById('btnMainMic'),
-    micIcon: document.getElementById('micIcon'),
-    transcriptBox: document.getElementById('transcriptBox'),
-    transcriptText: document.getElementById('transcriptText'),
-    retryPrompt: document.getElementById('retryPrompt'),
-    btnRetrySpeak: document.getElementById('btnRetrySpeak'),
-    btnReadPrompt: document.getElementById('btnReadPrompt'),
-    btnStopAudio: document.getElementById('btnStopAudio'),
-    quickShortcutsRow: document.getElementById('quickShortcutsRow'),
-    linkViewAllServices: document.getElementById('linkViewAllServices'),
     // Home UI
     btnNearbyCenters: document.getElementById('btnNearbyCenters'),
     btnReadWelcome: document.getElementById('btnReadWelcome'),
@@ -163,6 +162,8 @@
     bottomNav: document.getElementById('bottomNav'),
     navItems: document.querySelectorAll('.bottom-nav-item'),
     views: document.querySelectorAll('.app-view'),
+    homeBackRow: document.getElementById('homeBackRow'),
+    backButtons: document.querySelectorAll('.btn-back-nav'),
     langPills: document.querySelectorAll('.lang-pill'),
     lblActiveLang: document.getElementById('lblActiveLang'),
     voiceStatusBadge: document.getElementById('voiceStatusBadge'),
@@ -199,6 +200,8 @@
     profileLangSelect: document.getElementById('profileLangSelect'),
     historyList: document.getElementById('historyList'),
     historyCountBadge: document.getElementById('historyCountBadge'),
+    btnClearHistory: document.getElementById('btnClearHistory'),
+    lblClearHistory: document.getElementById('lblClearHistory'),
     btnLogout: document.getElementById('btnLogout'),
     // Modal
     serviceDetailModal: new bootstrap.Modal(document.getElementById('serviceDetailModal')),
@@ -960,8 +963,38 @@
     return [];
   }
 
+  function applyBackButtonTranslations(lang = state.activeLang) {
+    const t = getModalCopy(lang);
+    const label = t.backLabel || 'Back';
+    el.backButtons.forEach(btn => {
+      btn.setAttribute('aria-label', label);
+      btn.setAttribute('title', label);
+      const span = btn.querySelector('.btn-back-label');
+      if (span) span.textContent = label;
+    });
+    if (el.lblClearHistory) {
+      el.lblClearHistory.textContent = t.clearAll || 'Clear All';
+    }
+    if (el.btnClearHistory) {
+      el.btnClearHistory.setAttribute('aria-label', t.clearAll || 'Clear All');
+    }
+    if (el.historyList) {
+      const removeLabel = t.removeItem || 'Remove item';
+      el.historyList.querySelectorAll('.btn-history-delete').forEach(btn => {
+        btn.setAttribute('aria-label', removeLabel);
+        btn.setAttribute('title', removeLabel);
+      });
+    }
+  }
+
   function applyModalTranslations(lang) {
     const t = getModalCopy(lang);
+    applyBackButtonTranslations(lang);
+    if (el.lblModalChecklistTitle) el.lblModalChecklistTitle.textContent = t.checklistTitle;
+    if (el.lblModalNoDocsTitle) el.lblModalNoDocsTitle.textContent = t.noDocsTitle;
+    if (el.lblModalPoiTitle) el.lblModalPoiTitle.textContent = t.poiTitle;
+    if (el.lblModalPoaTitle) el.lblModalPoaTitle.textContent = t.poaTitle;
+    if (el.lblModalDobTitle) el.lblModalDobTitle.textContent = t.dobTitle;
     if (el.lblModalShareChecklist) el.lblModalShareChecklist.textContent = t.shareBtn;
     if (el.lblSharePanelTitle) {
       el.lblSharePanelTitle.innerHTML = `<i class="bi bi-send-check-fill me-1"></i> ${t.sharePanelTitle}`;
@@ -1251,9 +1284,31 @@
     if (el.modalQuestionAnswer) el.modalQuestionAnswer.classList.add('d-none');
     if (el.modalQuestionInput) el.modalQuestionInput.value = '';
 
+    if (!state.isModalOpen) {
+      state.navigationHistory.push({
+        view: state.activeView,
+        scrollY: window.scrollY,
+        type: 'modal'
+      });
+      state.isModalOpen = true;
+      if (window.history && typeof window.history.pushState === 'function') {
+        window.history.pushState(
+          {
+            view: state.activeView,
+            modal: true,
+            serviceId: service.id,
+            depth: state.navigationHistory.length
+          },
+          '',
+          `#service-${service.id}`
+        );
+      }
+      updateBackButtonsVisibility();
+    }
+
     el.serviceDetailModal.show();
 
-    // Record action to backend history
+    // Record action to backend history or guest localStorage fallback
     if (state.token) {
       api('/api/services/history', {
         method: 'POST',
@@ -1263,6 +1318,8 @@
           languageUsed: state.activeLang
         }
       }).catch(err => console.warn('History record failed:', err));
+    } else {
+      recordGuestHistory(service, actionType);
     }
   }
 
@@ -1545,16 +1602,106 @@
     }
   }
 
-  function renderProfile() {
-    if (!state.user) return;
-    el.profileName.textContent = state.user.name;
-    el.profileAccount.textContent = state.user.emailOrPhone;
-    el.profileAvatar.textContent = (state.user.name || 'U').charAt(0).toUpperCase();
-    el.profileLangSelect.value = state.user.preferredLanguage || state.activeLang;
+  async function loadUserProfile() {
+    try {
+      const data = await api('/api/auth/me');
+      state.user = data.user;
+      renderProfile();
+    } catch (err) {
+      console.warn('Could not fetch user profile:', err);
+      logout();
+    }
+  }
 
-    // Render search history
-    const history = state.user.searchHistory || [];
+  const GUEST_HISTORY_KEY = 'vaani_guest_history';
+
+  function getGuestHistory() {
+    try {
+      const raw = localStorage.getItem(GUEST_HISTORY_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveGuestHistory(items) {
+    try {
+      localStorage.setItem(GUEST_HISTORY_KEY, JSON.stringify((items || []).slice(0, 25)));
+    } catch (e) {
+      console.warn('Guest history save failed:', e);
+    }
+  }
+
+  function recordGuestHistory(service, actionType = 'view') {
+    if (!service || !service.id) return;
+    const titleLang = state.activeLang === 'mixed' ? 'en' : state.activeLang;
+    const entry = {
+      serviceId: service.id,
+      serviceTitle: (service.title && (service.title[titleLang] || service.title.en)) || service.id,
+      actionType,
+      languageUsed: state.activeLang || 'mixed',
+      searchedAt: new Date().toISOString()
+    };
+    const next = [entry, ...getGuestHistory()].slice(0, 25);
+    saveGuestHistory(next);
+  }
+
+  async function deleteHistoryItem(item, index) {
+    if (!item) return;
+    if (state.token) {
+      try {
+        const qs = item.searchedAt ? `?searchedAt=${encodeURIComponent(item.searchedAt)}` : '';
+        const data = await api(`/api/auth/history/${encodeURIComponent(item.serviceId)}${qs}`, {
+          method: 'DELETE'
+        });
+        if (state.user) {
+          state.user.searchHistory = (data && data.searchHistory) || [];
+        }
+        renderSearchHistory();
+      } catch (err) {
+        console.warn('Failed to delete history item:', err);
+      }
+      return;
+    }
+
+    const guest = getGuestHistory();
+    guest.splice(index, 1);
+    saveGuestHistory(guest);
+    renderSearchHistory();
+  }
+
+  async function clearAllHistory() {
+    if (state.token) {
+      try {
+        const data = await api('/api/auth/history', { method: 'DELETE' });
+        if (state.user) {
+          state.user.searchHistory = (data && data.searchHistory) || [];
+        }
+        renderSearchHistory();
+      } catch (err) {
+        console.warn('Failed to clear history:', err);
+      }
+      return;
+    }
+
+    saveGuestHistory([]);
+    renderSearchHistory();
+  }
+
+  function renderSearchHistory() {
+    if (!el.historyList || !el.historyCountBadge) return;
+    const t = getModalCopy(state.activeLang);
+    const removeLabel = t.removeItem || 'Remove item';
+    const history = state.token && state.user ? (state.user.searchHistory || []) : getGuestHistory();
+
     el.historyCountBadge.textContent = `${history.length} searches`;
+    if (el.btnClearHistory) {
+      el.btnClearHistory.classList.toggle('d-none', history.length === 0);
+      if (el.lblClearHistory) el.lblClearHistory.textContent = t.clearAll || 'Clear All';
+      el.btnClearHistory.setAttribute('aria-label', t.clearAll || 'Clear All');
+    }
+
     el.historyList.innerHTML = '';
 
     if (history.length === 0) {
@@ -1564,7 +1711,7 @@
       return;
     }
 
-    history.forEach(item => {
+    history.forEach((item, index) => {
       const div = document.createElement('div');
       div.className = 'history-item';
       const timeFormatted = new Date(item.searchedAt).toLocaleDateString(undefined, {
@@ -1577,12 +1724,15 @@
       div.innerHTML = `
         <div class="overflow-hidden me-2">
           <div class="fw-semibold text-truncate text-dark">${item.serviceTitle}</div>
-          <small class="text-muted">${timeFormatted} • Lang: ${item.languageUsed.toUpperCase()}</small>
+          <small class="text-muted">${timeFormatted} • Lang: ${(item.languageUsed || 'mixed').toUpperCase()}</small>
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 flex-shrink-0">
           ${actionBadge}
-          <button class="btn btn-sm btn-outline-secondary rounded-pill py-1 px-2 btn-reopen" title="Re-open checklist">
-            <i class="bi bi-arrow-clockwise"></i>
+          <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill btn-reopen" title="Re-open checklist">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+          </button>
+          <button type="button" class="btn btn-sm btn-outline-danger rounded-pill btn-history-delete" aria-label="${removeLabel}" title="${removeLabel}">
+            <i class="bi bi-trash3" aria-hidden="true"></i>
           </button>
         </div>
       `;
@@ -1592,22 +1742,69 @@
           if (service) openServiceDetail(service, 'view');
         }
       });
+      div.querySelector('.btn-history-delete').addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteHistoryItem(item, index);
+      });
       el.historyList.appendChild(div);
     });
   }
 
+  function renderProfile() {
+    if (!state.user) {
+      renderSearchHistory();
+      return;
+    }
+    const savedLocalName = localStorage.getItem(getProfileStorageKey('name'));
+    const displayName = state.user.name || savedLocalName || 'User';
+
+    el.profileName.textContent = displayName;
+    el.profileAccount.textContent = state.user.emailOrPhone;
+    el.profileAvatar.textContent = displayName.charAt(0).toUpperCase();
+
+    el.profileLangSelect.value = state.user.preferredLanguage || state.activeLang;
+
+    renderSearchHistory();
+  }
+
   // --- AUTHENTICATION & SESSION ---
+  function renderGuestProfileState() {
+    if (el.profileName) el.profileName.textContent = 'Guest Citizen';
+    if (el.profileAccount) el.profileAccount.textContent = 'Browsing as guest (local history)';
+    if (el.profileAvatar) el.profileAvatar.textContent = 'G';
+    if (el.btnEditProfileName) el.btnEditProfileName.classList.add('d-none');
+    if (el.profileLangSelect) el.profileLangSelect.value = state.activeLang;
+    if (el.btnLogout) el.btnLogout.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i> Sign In / Create Account';
+    renderSearchHistory();
+  }
+
   function showAuthView() {
     el.authSection.classList.remove('d-none');
     el.appSection.classList.add('d-none');
     el.bottomNav.classList.add('d-none');
+    if (el.inputPassword && el.btnTogglePassword) {
+      el.inputPassword.type = 'password';
+      el.btnTogglePassword.setAttribute('aria-pressed', 'false');
+      el.btnTogglePassword.setAttribute('aria-label', 'Show password');
+      el.btnTogglePassword.setAttribute('title', 'Show password');
+      const icon = el.btnTogglePassword.querySelector('i');
+      if (icon) icon.className = 'bi bi-eye';
+    }
   }
 
   function showAppView() {
     el.authSection.classList.add('d-none');
     el.appSection.classList.remove('d-none');
     el.bottomNav.classList.remove('d-none');
-    loadUserProfile();
+    if (state.token) {
+      if (el.btnEditProfileName) el.btnEditProfileName.classList.remove('d-none');
+      if (el.btnLogout) {
+        el.btnLogout.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg><span>Log Out</span>';
+      }
+      loadUserProfile();
+    } else {
+      renderGuestProfileState();
+    }
     loadServicesData();
   }
 
@@ -1615,14 +1812,56 @@
     stopCurrentAudio();
     state.token = '';
     state.user = null;
+    state.navigationHistory = [];
+    state.activeView = 'viewHome';
+    state.isModalOpen = false;
     localStorage.removeItem('vaani_token');
     showAuthView();
   }
 
-  // --- VIEW SWITCHING ---
-  function switchView(viewId) {
+  // --- VIEW SWITCHING & NAVIGATION HISTORY ---
+  const VIEW_HASHES = {
+    viewHome: '#home',
+    viewServices: '#services',
+    viewProfile: '#profile',
+    viewHistory: '#history'
+  };
+  let closingModalFromPopstate = false;
+  let suppressNextPopstate = false;
+
+  function updateBackButtonsVisibility() {
+    if (el.homeBackRow) {
+      const showOnHome = state.activeView === 'viewHome' && state.navigationHistory.length > 0;
+      el.homeBackRow.classList.toggle('d-none', !showOnHome);
+    }
+  }
+
+  function switchView(viewId, options = {}) {
+    const { recordHistory = true, scrollY = null, fromPopstate = false } = options;
+
     // Immediately stop any voice playing when moving between pages/tabs
     stopCurrentAudio();
+
+    if (recordHistory && state.activeView && state.activeView !== viewId) {
+      state.navigationHistory.push({
+        view: state.activeView,
+        scrollY: window.scrollY,
+        type: 'view'
+      });
+      if (!fromPopstate && window.history && typeof window.history.pushState === 'function') {
+        window.history.pushState(
+          {
+            view: viewId,
+            modal: false,
+            depth: state.navigationHistory.length
+          },
+          '',
+          VIEW_HASHES[viewId] || '#home'
+        );
+      }
+    }
+
+    state.activeView = viewId;
 
     el.views.forEach(v => v.classList.add('d-none'));
     const target = document.getElementById(viewId);
@@ -1637,7 +1876,63 @@
     });
 
     if (viewId === 'viewProfile') {
-      loadUserProfile();
+      if (state.token) {
+        loadUserProfile();
+      } else {
+        renderSearchHistory();
+      }
+    }
+
+    updateBackButtonsVisibility();
+
+    if (typeof scrollY === 'number') {
+      requestAnimationFrame(() => window.scrollTo(0, scrollY));
+    } else if (recordHistory) {
+      window.scrollTo(0, 0);
+    }
+  }
+
+  function performBackNavigation(fromPopstate = false) {
+    if (state.isModalOpen) {
+      if (fromPopstate) {
+        closingModalFromPopstate = true;
+      }
+      el.serviceDetailModal.hide();
+
+      if (fromPopstate) {
+        if (
+          state.navigationHistory.length > 0 &&
+          state.navigationHistory[state.navigationHistory.length - 1].type === 'modal'
+        ) {
+          const prev = state.navigationHistory.pop();
+          if (prev.view && prev.view !== state.activeView) {
+            switchView(prev.view, { recordHistory: false, scrollY: prev.scrollY, fromPopstate: true });
+          } else {
+            requestAnimationFrame(() => window.scrollTo(0, prev.scrollY || 0));
+          }
+        }
+        updateBackButtonsVisibility();
+      }
+      return;
+    }
+
+    if (state.navigationHistory.length > 0) {
+      const prev = state.navigationHistory.pop();
+      switchView(prev.view || 'viewHome', {
+        recordHistory: false,
+        scrollY: prev.scrollY,
+        fromPopstate: true
+      });
+    } else if (state.activeView !== 'viewHome') {
+      switchView('viewHome', { recordHistory: false, scrollY: 0, fromPopstate: true });
+    }
+  }
+
+  function handleBackClick() {
+    if (window.history && window.history.state && window.history.state.depth > 0) {
+      window.history.back();
+    } else {
+      performBackNavigation(false);
     }
   }
 
@@ -1649,9 +1944,13 @@
       isSignupMode = false;
       el.tabLogin.classList.add('active');
       el.tabSignup.classList.remove('active');
+      if (el.signupFieldsRow) el.signupFieldsRow.classList.add('d-none');
       el.groupName.classList.add('d-none');
       el.groupSignupLang.classList.add('d-none');
       el.authTitle.textContent = 'Welcome Back to Vaani Seva';
+      if (el.authSubtitle) {
+        el.authSubtitle.textContent = 'Sign in to access your saved language preference and recent civic checklists.';
+      }
       el.btnAuthSubmit.textContent = 'Sign In';
       el.authAlert.classList.add('d-none');
     });
@@ -1660,12 +1959,40 @@
       isSignupMode = true;
       el.tabSignup.classList.add('active');
       el.tabLogin.classList.remove('active');
+      if (el.signupFieldsRow) el.signupFieldsRow.classList.remove('d-none');
       el.groupName.classList.remove('d-none');
       el.groupSignupLang.classList.remove('d-none');
       el.authTitle.textContent = 'Create Citizen Account';
+      if (el.authSubtitle) {
+        el.authSubtitle.textContent = 'Create a free citizen account to save your language preference and recent checklists.';
+      }
       el.btnAuthSubmit.textContent = 'Create Account';
       el.authAlert.classList.add('d-none');
     });
+
+    // Show / Hide Password toggle
+    if (el.btnTogglePassword && el.inputPassword) {
+      el.btnTogglePassword.addEventListener('click', () => {
+        const isHidden = el.inputPassword.type === 'password';
+        el.inputPassword.type = isHidden ? 'text' : 'password';
+        el.btnTogglePassword.setAttribute('aria-pressed', String(isHidden));
+        el.btnTogglePassword.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+        el.btnTogglePassword.setAttribute('title', isHidden ? 'Hide password' : 'Show password');
+        const icon = el.btnTogglePassword.querySelector('i');
+        if (icon) {
+          icon.className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+        }
+      });
+    }
+
+    // Continue without signing in (Guest mode)
+    if (el.btnContinueGuest) {
+      el.btnContinueGuest.addEventListener('click', () => {
+        state.token = '';
+        state.user = null;
+        showAppView();
+      });
+    }
 
     // Auth Form Submission
     el.authForm.addEventListener('submit', async (e) => {
@@ -1711,7 +2038,8 @@
         localStorage.setItem('vaani_lang', state.activeLang);
         el.lblActiveLang.textContent = LANG_CONFIG[state.activeLang].label;
 
-        // Re-render shortcuts and services
+        // Re-render shortcuts, services, and localized back buttons
+        applyBackButtonTranslations(state.activeLang);
         renderQuickShortcuts();
         renderServicesGrid('all');
 
@@ -1735,6 +2063,7 @@
       const guideText = "Welcome to Vaani Seva. You can ask by voice in Kannada, Tamil, Hindi, or English for required documents before visiting any government centre. Tap the mic button and speak.";
       speakText(guideText, state.activeLang);
     });
+
 
     // Share Checklist inside Modal
     if (el.btnModalShareChecklist) {
@@ -1809,6 +2138,25 @@
       modalElement.addEventListener('hide.bs.modal', () => {
         stopCurrentAudio();
       });
+      modalElement.addEventListener('hidden.bs.modal', () => {
+        state.isModalOpen = false;
+        if (closingModalFromPopstate) {
+          closingModalFromPopstate = false;
+          return;
+        }
+        if (
+          state.navigationHistory.length > 0 &&
+          state.navigationHistory[state.navigationHistory.length - 1].type === 'modal'
+        ) {
+          const prev = state.navigationHistory.pop();
+          requestAnimationFrame(() => window.scrollTo(0, prev.scrollY || 0));
+        }
+        updateBackButtonsVisibility();
+        if (window.history && window.history.state && window.history.state.modal) {
+          suppressNextPopstate = true;
+          window.history.back();
+        }
+      });
     }
 
     // Question button inside Modal
@@ -1879,6 +2227,19 @@
       });
     });
 
+    // Back arrow buttons & browser popstate sync
+    el.backButtons.forEach(btn => {
+      btn.addEventListener('click', handleBackClick);
+    });
+
+    window.addEventListener('popstate', () => {
+      if (suppressNextPopstate) {
+        suppressNextPopstate = false;
+        return;
+      }
+      performBackNavigation(true);
+    });
+
     // Navigation items
     el.navItems.forEach(item => {
       item.addEventListener('click', (e) => {
@@ -1943,7 +2304,13 @@
       }
       renderQuickShortcuts();
       renderServicesGrid('all');
+      applyBackButtonTranslations(newLang);
     });
+
+    // Clear all recently checked services
+    if (el.btnClearHistory) {
+      el.btnClearHistory.addEventListener('click', clearAllHistory);
+    }
 
     // Logout
     el.btnLogout.addEventListener('click', logout);
@@ -2156,6 +2523,10 @@
   function init() {
     initEvents();
 
+    if (window.history && typeof window.history.replaceState === 'function') {
+      window.history.replaceState({ view: 'viewHome', modal: false, depth: 0 }, '', '#home');
+    }
+
     // Check stored active language
     const currentConfig = LANG_CONFIG[state.activeLang] || LANG_CONFIG.mixed;
     el.lblActiveLang.textContent = currentConfig.label;
@@ -2163,6 +2534,8 @@
       if (p.dataset.lang === state.activeLang) p.classList.add('active');
       else p.classList.remove('active');
     });
+    applyBackButtonTranslations(state.activeLang);
+    updateBackButtonsVisibility();
 
     // Check initial auth state
     if (state.token) {

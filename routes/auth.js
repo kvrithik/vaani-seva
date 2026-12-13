@@ -202,6 +202,53 @@ router.patch('/profile', requireAuth, async (req, res, next) => {
   }
 });
 
+router.delete('/history/:id', requireAuth, async (req, res, next) => {
+  try {
+    const targetId = decodeURIComponent(req.params.id || '');
+    const targetTs = req.query.searchedAt ? String(req.query.searchedAt) : '';
+    const history = Array.isArray(req.user.searchHistory) ? req.user.searchHistory : [];
+
+    if (targetTs) {
+      const targetMs = new Date(targetTs).getTime();
+      let removed = false;
+      req.user.searchHistory = history.filter((item) => {
+        if (!removed && item.serviceId === targetId) {
+          const itemMs = new Date(item.searchedAt).getTime();
+          if (
+            (!Number.isNaN(targetMs) && itemMs === targetMs) ||
+            String(item.searchedAt) === targetTs
+          ) {
+            removed = true;
+            return false;
+          }
+        }
+        return true;
+      });
+    } else {
+      req.user.searchHistory = history.filter((item) => item.serviceId !== targetId);
+    }
+
+    req.user.markModified('searchHistory');
+    await req.user.save();
+    const updated = publicUser(req.user);
+    return res.json({ user: updated, searchHistory: updated.searchHistory });
+  } catch (err) {
+    return next(err);
+  }
+});
+
+router.delete('/history', requireAuth, async (req, res, next) => {
+  try {
+    req.user.searchHistory = [];
+    req.user.markModified('searchHistory');
+    await req.user.save();
+    const updated = publicUser(req.user);
+    return res.json({ user: updated, searchHistory: [] });
+  } catch (err) {
+    return next(err);
+  }
+});
+
 module.exports = router;
 module.exports.requireAuth = requireAuth;
 module.exports.LANGS = LANGS;
