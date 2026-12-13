@@ -40,40 +40,47 @@ async function tryGeminiTts(text) {
   if (!key) return null;
 
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent?key=${key}`;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{
-        parts: [{
-          text,
-          speech_metadata: {
-            style: 'Warm, clear, unhurried, helpful tone for rural citizens.'
-          }
-        }]
-      }],
-      generationConfig: {
-        responseModalities: ['AUDIO'],
-        speechConfig: {
-          voiceConfig: {
-            prebuiltVoiceConfig: {
-              voiceName: 'Kore'
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{
+          parts: [{
+            text,
+            speech_metadata: {
+              style: 'Warm, clear, unhurried, helpful tone for rural citizens.'
+            }
+          }]
+        }],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: {
+                voiceName: 'Kore'
+              }
             }
           }
         }
-      }
-    })
-  });
+      })
+    });
 
-  if (!res.ok) return null;
-  const data = await res.json().catch(() => null);
-  const inlineData = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-  if (!inlineData || !inlineData.data) return null;
+    if (!res.ok) return null;
+    const data = await res.json().catch(() => null);
+    const inlineData = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+    if (!inlineData || !inlineData.data) return null;
 
-  return {
-    mimeType: inlineData.mimeType || 'audio/wav',
-    buffer: Buffer.from(inlineData.data, 'base64')
-  };
+    return {
+      mimeType: inlineData.mimeType || 'audio/wav',
+      buffer: Buffer.from(inlineData.data, 'base64')
+    };
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 router.post('/', limiter, async (req, res) => {
