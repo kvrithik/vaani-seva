@@ -15,5 +15,15 @@
       }
     ],
     "createdAt": "2026-11-27T17:25:57.250Z"
+  },
+  {
+    "id": "usr_1797087659533_a20tio",
+    "name": "Hist Tester",
+    "emailOrPhone": "histtest1797087659419@example.com",
+    "passwordHash": "$2a$10$qFWHt0rJuOQPQNxIxjJMO.cmqW22WiGwPSj23bOq.bUNKNBFnSc9a",
+    "preferredLanguage": "en",
+    "avatarUrl": "",
+    "searchHistory": [],
+    "createdAt": "2026-12-12T15:00:59.533Z"
   }
 ]
